@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chimera — play along</title>
+<style>
+  :root { --bg:#0b0c0e; --fg:#e8e8ea; --dim:#8a8d93; --line:#23262b; --hit:#b6ff00; --warn:#ff6b6b; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--fg); display: flex; flex-direction: column;
+         font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; gap: 10px; align-items: center; padding: 8px 12px;
+           border-bottom: 1px solid var(--line); flex: 0 0 auto; flex-wrap: wrap; }
+  select, button { background: #15171a; color: var(--fg); border: 1px solid var(--line);
+                   border-radius: 7px; padding: 6px 11px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { border-color: #3a3f47; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.on { background: var(--hit); color: #0b0c0e; border-color: var(--hit); }
+  #say { color: var(--dim); margin-left: auto; text-align: right; }
+  #say.bad { color: var(--warn); }
+  main { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0,1fr) 300px; min-height: 0; }
+  #guide { width: 100%; height: 100%; display: block; }
+  aside { border-left: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
+  #face { width: 100%; flex: 1 1 auto; display: block; min-height: 0; }
+  #facenote { padding: 7px 10px; color: var(--dim); border-top: 1px solid var(--line); font-size: 12px; }
+  footer { flex: 0 0 auto; border-top: 1px solid var(--line); padding: 8px 12px; }
+  #keys { display: flex; gap: 2px; height: 46px; }
+  .k { flex: 1 1 0; border-radius: 0 0 4px 4px; background: #1b1e22; border: 1px solid var(--line);
+       border-top: 0; min-width: 0; }
+  .k.black { background: #101215; }
+  .k.want { background: #3d4a00; border-color: var(--hit); }
+  .k.down { background: var(--hit); border-color: var(--hit); }
+  kbd { background:#15171a; border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <select id="song" aria-label="Song"></select>
+  <button id="go" disabled>Play</button>
+  <button id="sound" disabled title="Chimera sings through this computer">Sound off</button>
+  <label style="color:var(--dim)">Lead <input id="lead" type="range" min="2" max="8" step="1" value="4"
+         style="vertical-align:middle"> <span id="leadn">4</span> beats</label>
+  <span id="say">Loading songs…</span>
+</header>
+
+<main>
+  <canvas id="guide"></canvas>
+  <aside>
+    <canvas id="face"></canvas>
+    <div id="facenote">Chimera's head. It moves with the voice when Sound is on.</div>
+  </aside>
+</main>
+
+<footer>
+  <div id="keys"></div>
+  <div style="color:var(--dim);padding-top:7px;font-size:12px">
+    Play the APC, or the computer keyboard <kbd>a w s e d f t g y h u j k</kbd> (one octave from C4),
+    <kbd>z</kbd>/<kbd>x</kbd> octave. <kbd>space</kbd> plays and stops.
+  </div>
+</footer>
+
+<script type="module">
+import { head } from "/karaoke/chimera-view.js";
+
+const $ = id => document.getElementById(id);
+const say = (t, bad) => { $("say").textContent = t; $("say").className = bad ? "bad" : ""; };
+const KEEP = "pc.chimera";
+const kept = JSON.parse(localStorage.getItem(KEEP) || "{}");
+const save = () => localStorage.setItem(KEEP, JSON.stringify(kept));
+
+// ---- the song ---------------------------------------------------------------------------------
+// One prepared song, as chimera/songs/<id>.song, read by the server. notes[] is every note in order,
+// each with the syllable it carries: that is both the guide and the order Chimera sings in.
+let song = null, notes = [];
+
+function flatten(s) {
+  const out = [];
+  for (const line of s.lines)
+    for (const syl of line.syllables)
+      syl.notes.forEach((n, i) => out.push({
+        start: n.start, len: n.len, pitch: n.pitch,
+        text: i === 0 ? syl.text : "",                 // a hold (~) carries no new word
+        hold: i > 0, line: s.lines.indexOf(line),
+      }));
+  return out.sort((a, b) => a.start - b.start);
+}
+
+async function pickSong(id) {
+  stop();
+  say("Loading " + id + "…");
+  const r = await fetch("/api/song/" + encodeURIComponent(id));
+  const got = await r.json();
+  if (!r.ok) { song = null; notes = []; $("go").disabled = true; return say(got.error || "could not load", true); }
+  song = got; notes = flatten(got); kept.song = id; save();
+  $("go").disabled = false;
+  say(`${song.title} — ${song.artist} · ${song.bpm} bpm · ${notes.length} notes`);
+}
+
+// ---- the clock --------------------------------------------------------------------------------
+// One clock for guide, keys and voice: beats since bar 1, from performance.now(). Nothing follows
+// anything else, so the words on screen cannot drift from the notes under them.
+let run = null;                                        // {zero, spb} while playing
+const beatNow = () => run ? (performance.now() - run.zero) / run.spb : null;
+
+function play() {
+  if (!song) return;
+  const spb = 60000 / song.bpm;
+  run = {zero: performance.now() + 4 * spb, spb};       // four beats of count-in
+  $("go").textContent = "Stop";
+}
+function stop() {
+  run = null;
+  if ($("go")) $("go").textContent = "Play";
+  for (const p of [...down]) noteOff(p);
+}
+$("go").onclick = () => run ? stop() : play();
+
+// ---- the guide --------------------------------------------------------------------------------
+// Notes fall from the top to a line near the bottom; they should be played as they cross it.
+// Lanes are the song's own pitch range, so every song fills the width.
+const guide = $("guide"), gx = guide.getContext("2d");
+let lead = +(kept.lead ?? 4);
+$("lead").value = lead; $("leadn").textContent = lead;
+$("lead").oninput = e => { lead = +e.target.value; $("leadn").textContent = lead; kept.lead = lead; save(); };
+
+function fitCanvas(c) {
+  const b = c.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  c.width = Math.max(1, Math.round(b.width * dpr));
+  c.height = Math.max(1, Math.round(b.height * dpr));
+  return dpr;
+}
+
+function drawGuide() {
+  const dpr = fitCanvas(guide), w = guide.width, h = guide.height;
+  gx.setTransform(1, 0, 0, 1, 0, 0);
+  gx.fillStyle = "#0b0c0e"; gx.fillRect(0, 0, w, h);
+  if (!song) return;
+
+  const lo = song.low - 1, hi = song.high + 1, span = Math.max(1, hi - lo);
+  const laneW = w / span, hitY = h * .78;
+  const xOf = p => (p - lo) * laneW;
+
+  gx.strokeStyle = "#1a1d21"; gx.lineWidth = 1 * dpr;
+  for (let p = lo; p <= hi; p++) {                      // a faint lane per semitone, darker for black keys
+    if ([1, 3, 6, 8, 10].includes(((p % 12) + 12) % 12)) { gx.fillStyle = "#101216"; gx.fillRect(xOf(p), 0, laneW, h); }
+    gx.beginPath(); gx.moveTo(xOf(p), 0); gx.lineTo(xOf(p), h); gx.stroke();
+  }
+
+  const b = beatNow();
+  if (b === null) {
+    gx.fillStyle = "#8a8d93"; gx.font = `${15 * dpr}px ui-sans-serif, system-ui, sans-serif`;
+    gx.textAlign = "center";
+    gx.fillText("Press Play. The notes fall; play each one as it reaches the line.", w / 2, h / 2);
+  }
+
+  const at = b === null ? -lead : b;                    // before playing, show the song's first notes
+  const pxPerBeat = hitY / lead;
+  for (const n of notes) {
+    const dy = (n.start - at) * pxPerBeat;              // 0 at the line, positive above it
+    const y = hitY - dy, high = Math.max(6 * dpr, n.len * pxPerBeat);
+    if (y + high < -40 || y - high > h + 40) continue;
+    const late = at - n.start, done = late > .25;
+    gx.fillStyle = n.hold ? "#2f4d00" : done ? "#1e2228" : "#6f9c00";
+    gx.fillRect(xOf(n.pitch) + 1 * dpr, y - high, laneW - 2 * dpr, high);
+    if (!done && Math.abs(late) < .25) { gx.fillStyle = "#b6ff00"; gx.fillRect(xOf(n.pitch) + 1 * dpr, y - high, laneW - 2 * dpr, high); }
+    if (n.text && high > 9 * dpr) {
+      gx.fillStyle = done ? "#5a5f66" : "#0b0c0e";
+      gx.font = `600 ${Math.min(13, Math.max(9, laneW / dpr / 3.2)) * dpr}px ui-sans-serif, system-ui, sans-serif`;
+      gx.textAlign = "center"; gx.textBaseline = "middle";
+      gx.fillText(n.text, xOf(n.pitch) + laneW / 2, y - high / 2, laneW - 4 * dpr);
+    }
+  }
+
+  gx.strokeStyle = "#b6ff00"; gx.lineWidth = 2 * dpr;   // the line
+  gx.beginPath(); gx.moveTo(0, hitY); gx.lineTo(w, hitY); gx.stroke();
+
+  for (const p of down) {                              // what is held right now
+    if (p < lo || p > hi) continue;
+    gx.fillStyle = "rgba(182,255,0,.17)"; gx.fillRect(xOf(p), hitY, laneW, h - hitY);
+  }
+
+  if (b !== null) {                                    // bar and beat, plain
+    gx.fillStyle = "#8a8d93"; gx.font = `${12 * dpr}px ui-monospace, monospace`;
+    gx.textAlign = "left"; gx.textBaseline = "top";
+    gx.fillText(b < 0 ? `count-in ${Math.ceil(-b)}` : `beat ${b.toFixed(1)}`, 8 * dpr, 8 * dpr);
+    if (b > song.beats + 2) stop();
+  }
+}
+
+// ---- the keyboard strip -----------------------------------------------------------------------
+const BLACK = [1, 3, 6, 8, 10];
+const LOWKEY = 48, NKEYS = 25;                          // the APC Key 25's own range, C3 up
+const keyEls = [];
+for (let i = 0; i < NKEYS; i++) {
+  const el = document.createElement("div");
+  el.className = "k" + (BLACK.includes((LOWKEY + i) % 12) ? " black" : "");
+  $("keys").append(el); keyEls.push(el);
+}
+function paintKeys() {
+  const b = beatNow(), want = new Set();
+  if (b !== null) for (const n of notes) if (n.start <= b + .3 && n.start + n.len > b - .1) want.add(n.pitch);
+  keyEls.forEach((el, i) => {
+    const p = LOWKEY + i;
+    el.classList.toggle("want", want.has(p));
+    el.classList.toggle("down", down.has(p));
+  });
+}
+
+// ---- the voice --------------------------------------------------------------------------------
+// Chimera's own engine, the same build the Pi uses (chimera/web/chimera, wasm). It only starts on a
+// secure page, which http://localhost is. Off until asked: the guide works without it.
+const down = new Set();
+let engine = null, sing = null, PRESETS = null, ready = false, voice = "male";
+
+async function startSound() {
+  if (ready) return true;
+  try {
+    say("Starting the voice…");
+    const [{engine: e}, s, {PRESETS: p}] = await Promise.all([
+      import("/karaoke/chimera/audio/AudioEngine.js"),
+      import("/karaoke/chimera/ui/singing.js"),
+      import("/karaoke/chimera/ui/body.js")]);
+    engine = e; sing = s; PRESETS = p;
+    await engine.start();
+    engine.setBody(PRESETS[voice]);
+    sing.ensureDictionary();
+    sing.useSing.getState().setLyrics(notes.filter(n => n.text).map(n => n.text).join(" "));
+    ready = true;
+    $("sound").textContent = "Sound on"; $("sound").classList.add("on");
+    say("Sound on. Each key sings the next syllable.");
+    return true;
+  } catch (err) {
+    say("The voice could not start: " + (err.message || err), true);
+    return false;
+  }
+}
+$("sound").onclick = () => startSound();
+
+function noteOn(pitch, velocity = 100) {
+  if (down.has(pitch)) return;
+  down.add(pitch);
+  if (ready) sing.singNoteOn(pitch, velocity / 127, PRESETS[voice]);
+}
+function noteOff(pitch) {
+  if (!down.delete(pitch)) return;
+  if (ready) sing.singNoteOff(pitch, PRESETS[voice]);
+}
+
+// the head: neutral until the engine runs, then it follows the voice
+const liveTele = {message: () => engine?.latest, indexAt: () => 0};
+head($("face"), () => ({voice, ring: false,
+                        tele: ready && engine.latest ? liveTele : null,
+                        t: ready && engine.latest ? 0 : null,
+                        syllable: ready ? sing.sungNow() : null}), true);
+
+// ---- what plays the notes ---------------------------------------------------------------------
+// The APC Key 25 mk2 shows two ports: its keys, and its pads and knobs. Only the keys play here.
+if (navigator.requestMIDIAccess) navigator.requestMIDIAccess({sysex: false}).then(access => {
+  const wire = () => {
+    const names = [];
+    for (const input of access.inputs.values()) {
+      names.push(input.name);
+      input.onmidimessage = m => {
+        const [s, d1, d2] = m.data, kind = s & 0xF0;
+        if (kind === 0x90 && d2 > 0) { startSound0(); noteOn(d1, d2); }
+        else if (kind === 0x80 || kind === 0x90) noteOff(d1);
+      };
+    }
+    if (names.length && !ready) say(`MIDI in: ${names.join(", ")}`);
+    if (!names.length) say("No MIDI keyboard found. The computer keyboard works too.");
+  };
+  access.onstatechange = wire; wire();
+}, () => say("MIDI is blocked. Allow it for this page in Chrome, then reload.", true));
+else say("This browser can't read MIDI. Open the page in Chrome.", true);
+
+// a key press is a gesture, so it may start the sound: only once, and only if it was asked for
+let autoSound = false;
+const startSound0 = () => { if (autoSound && !ready) startSound(); };
+$("sound").addEventListener("click", () => { autoSound = true; }, {once: true});
+
+const LETTERS = "awsedftgyhujk", BASE = 60;
+let octave = 0;
+addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  if (e.key === " ") { e.preventDefault(); return run ? stop() : play(); }
+  if (e.key === "z") return void (octave = Math.max(-2, octave - 1));
+  if (e.key === "x") return void (octave = Math.min(2, octave + 1));
+  const i = LETTERS.indexOf(e.key.toLowerCase());
+  if (i >= 0 && !e.repeat) { startSound0(); noteOn(BASE + i + 12 * octave); }
+});
+addEventListener("keyup", e => {
+  const i = LETTERS.indexOf(e.key.toLowerCase());
+  if (i >= 0) noteOff(BASE + i + 12 * octave);
+});
+
+// ---- go ---------------------------------------------------------------------------------------
+(function frame() { requestAnimationFrame(frame); drawGuide(); paintKeys(); })();
+
+(async function songs() {
+  try {
+    const list = await (await fetch("/api/songs")).json();
+    const ok = list.filter(s => !s.error);
+    $("song").innerHTML = ok.map(s => `<option value="${s.id}">${s.title} — ${s.artist}</option>`).join("");
+    for (const bad of list.filter(s => s.error)) console.warn("song skipped:", bad.id, bad.error);
+    if (!ok.length) return say("No prepared songs in chimera/songs.", true);
+    const want = ok.some(s => s.id === kept.song) ? kept.song : ok[0].id;
+    $("song").value = want;
+    $("sound").disabled = false;
+    await pickSong(want);
+  } catch (e) { say("Could not reach the server: " + e.message, true); }
+})();
+$("song").onchange = e => pickSong(e.target.value);
+</script>
+</body>
+</html>

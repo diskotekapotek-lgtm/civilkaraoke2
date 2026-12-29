@@ -1,6 +1,10 @@
-# karaoke-mac
+# chimera-mac
 
-A live karaoke night: the audience plays a synth, a guitar and an autotuned mic, and nobody
+Two things in one page: the **karaoke player**, where the audience plays along without being able
+to hit a wrong note, and **Chimera**, which sings a prepared song's own words as you play its
+notes. Switch between them with the buttons at the top, or <kbd>k</kbd> and <kbd>c</kbd>.
+
+The karaoke night: the audience plays a synth, a guitar and an autotuned mic, and nobody
 can play a wrong note. One MacBook runs it all — this player in Chrome, and Logic Pro for the
 sound. The full description is in **[docs/How the karaoke setup works.pdf](docs/How%20the%20karaoke%20setup%20works.pdf)**;
 this README only says how to start it and what works where.
@@ -10,11 +14,32 @@ this README only says how to start it and what works where.
     python serve.py        # Windows
     python3 serve.py       # macOS
 
-It opens http://localhost:8060/KaraokePlayer.html in your browser. Ctrl-C stops it.
+It opens http://localhost:8060 in your browser. Ctrl-C stops it.
 Use **Chrome** — Safari cannot send MIDI without an add-on.
 
-Double-clicking `KaraokePlayer.html` works too. The server is better because the songbook then
-belongs to one address, and *Get new songs* can reach the band form.
+Double-clicking `KaraokePlayer.html` opens the karaoke player on its own, which is fine for a
+quick look. Everything else needs the server: Chimera reads the prepared songs over http, and the
+player's songbook then belongs to one address instead of two.
+
+## The Chimera tab
+
+Pick one of the prepared songs, press **Play**, and its notes fall towards the line near the
+bottom — play each one as it arrives. The word under each note is printed on it, so you can see
+the syllable coming. The strip along the bottom is the APC Key 25's own 25 keys: the note you are
+meant to be playing lights up dim green, the ones you are holding light up bright.
+
+Press **Sound off** to turn Chimera's voice on. It then sings the song's syllables, one per key,
+through this computer — no Logic and no audio interface needed, because the engine runs in the
+browser. The head on the right moves with the voice. Without Sound the guide still works in full;
+it just stays silent.
+
+Plug the APC Key 25 into the computer and it is found on its own. The computer keyboard works too:
+`a w s e d f t g y h u j k` is one octave from C4, `z` and `x` shift the octave, `space` plays and
+stops. **Lead** sets how many beats ahead you can see.
+
+The prepared songs are in `chimera/songs/*.song` — words split into syllables with a note and a
+length for each, taken from the song's sheets. Seven are ready. They are a different songbook from
+the karaoke player's: that one holds chords and lyrics, this one holds a melody to sing.
 
 ## What you get without Logic
 
@@ -73,9 +98,14 @@ songs — linked to the script with *Learn Plug-in Parameter*.
 
 | File | What it is | Runs where |
 |---|---|---|
-| `KaraokePlayer.html` | the player | Chrome, Mac or Windows |
+| `index.html` | the two tabs | Chrome |
+| `KaraokePlayer.html` | the karaoke player | Chrome, Mac or Windows |
+| `chimera.html` | the Chimera tab: note guide, voice, head | Chrome |
 | `KaraokeKeyFollow.js` | the note-correcting script | Logic's Scripter, Mac only |
-| `serve.py` | serves this folder, opens the player | Python 3, either system |
+| `serve.py` | serves this folder, opens the page | Python 3, either system |
+| `chimera/songs/*.song` | the prepared songs | read by the server |
+| `chimera/song.py` | reads a `.song` and checks its bars | Python 3 |
+| `chimera/web/` | Chimera's engine for the browser (wasm) and the head | served under `/karaoke/` |
 | `song-to-karaoke.py` | turns recordings into songs | needs [uv](https://docs.astral.sh/uv/); `uv run song-to-karaoke.py song.mp3` |
 | `karaoke-form.js` | the web form bands enter songs in | the civilpolis.org server |
 | `karaoke-radio-setup.sh` | runs a server through Civil Radio at night | a Linux server; untested |
@@ -93,3 +123,10 @@ Only the player, only its MIDI messages, so Windows is covered as well as the Ma
   as the way to hear the drums with no MIDI at all
 
 Nothing else was touched — no timing, no note handling, no layout.
+
+`chimera/web/` is Chimera's browser build, copied from the `vision` repo and cut down to what the
+Chimera tab imports: the engine, the head, and the pronunciation dictionary. The Voice lab, the
+layer app, the Pi's own stage styles and their fonts were left out — 20 MB down to 6.8 MB. There
+is **no build step and no Rust**: the browser engine carries its own dictionary, so a clone of this
+repo plays as it stands. (Rendering a song to an mp3 ahead of time does need the Rust singer, which
+lives in the other repo.)

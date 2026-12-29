@@ -1,0 +1,116 @@
+// src/ui/render/expression.ts
+/** dyn/cm² in one cmH₂O (the engine's pressures are in dyn/cm²) */
+var CM_H2O = 980.665;
+var smooth = (a, b, x) => {
+	const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+	return t * t * (3 - 2 * t);
+};
+var clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+/** one step of x towards target with time constant tau (s) */
+var follow = (x, target, tau, dt) => x + (target - x) * (1 - Math.exp(-dt / tau));
+/** A damped spring: it overshoots a little, which is what makes cheeks and heads jiggle. */
+var Spring = class {
+	hz;
+	damping;
+	x = 0;
+	v = 0;
+	constructor(hz, damping) {
+		this.hz = hz;
+		this.damping = damping;
+	}
+	step(target, dt) {
+		const w = 2 * Math.PI * this.hz;
+		const n = Math.max(1, Math.ceil(dt / .008)), h = dt / n;
+		for (let i = 0; i < n; i++) {
+			this.v += (w * w * (target - this.x) - 2 * this.damping * w * this.v) * h;
+			this.x += this.v * h;
+		}
+		return this.x;
+	}
+};
+/**
+* The air pressure (cmH₂O) in the mouth just behind the lips: a node about a centimetre in from
+* the lips' end of the oral tube. Lips shut with the soft palate up (p, b) hold it near the lungs'
+* pressure; m lets it out through the nose, and t, k and vowels leave it near nothing.
+*/
+function mouthPressure(tele) {
+	const p = tele.t.pressureRms;
+	const i = tele.nPh + tele.nOr - 3;
+	return i >= tele.nPh && i < p.length ? p[i] / CM_H2O : 0;
+}
+var Expression = class {
+	/** cheeks: 0 at rest, 1 fully puffed (a spring: it overshoots a little either way on release) */
+	puff = 0;
+	/** brows: +1 raised high, −1 lowered and knit */
+	brow = 0;
+	/** eyelids: 0 open, 1 shut */
+	lid = 0;
+	/** extra gaze pitch (radians, up): the eyes roll up on high notes */
+	lookUp = 0;
+	/** being petted: 0..1, set by the view; the eyes close and the brows lift with pleasure */
+	content = 0;
+	/** 3D head: chin up (+) or down, radians */
+	nod = 0;
+	/** 3D head: tilted towards its right shoulder (+), radians */
+	tilt = 0;
+	clock = 0;
+	cheeks = new Spring(6.5, .32);
+	nodSpring = new Spring(2.4, .42);
+	tiltSpring = new Spring(3.2, .3);
+	/** the pitch's long-run level (log2 Hz) and its last fraction of a second, while voiced */
+	ref = NaN;
+	fast = NaN;
+	/** how long the pitch has held steady (s) */
+	held = 0;
+	hold = 0;
+	nextBlink = 1.5 + Math.random() * 2;
+	blinkAt = -1;
+	secondBlink = false;
+	lastStep = -1;
+	/** dt: the real time since the last update (s), not a frame-capped one, so a held note or a blink
+	*  lasts as long at a low frame rate */
+	update(tele, dt) {
+		this.clock += dt;
+		const t = tele?.t;
+		const voiced = !!t && t.voicing > .45 && t.gate > .3 && t.f0 > 30 && t.outRms > .004;
+		const puffTo = tele ? smooth(1.5, 7, mouthPressure(tele)) : 0;
+		this.puff = clamp(this.cheeks.step(puffTo, dt), -.35, 1.25);
+		let dev = 0, wobble = 0;
+		if (voiced) {
+			const l = Math.log2(t.f0);
+			if (!Number.isFinite(this.ref) || Math.abs(12 * (l - this.ref)) > 14) this.ref = this.fast = l;
+			this.ref = follow(this.ref, l, 5, dt);
+			if (Math.abs(12 * (l - this.fast)) > 2.5) {
+				this.fast = l;
+				this.held = 0;
+			}
+			this.fast = follow(this.fast, l, .35, dt);
+			this.held += dt;
+			dev = 12 * (l - this.ref);
+			wobble = 12 * (l - this.fast);
+		} else this.held = 0;
+		const browTo = (voiced ? clamp(dev / 6, -.7, 1) : 0) + .3 * this.content;
+		this.brow = follow(this.brow, browTo, voiced ? .12 : .45, dt);
+		this.lookUp = .32 * Math.max(0, this.brow);
+		const holdTo = voiced ? .92 * smooth(.9, 1.9, this.held) * smooth(.15, .55, this.brow) : 0;
+		this.hold = follow(this.hold, holdTo, holdTo > this.hold ? .35 : .08, dt);
+		if (this.clock >= this.nextBlink && this.hold < .2) {
+			this.blinkAt = this.clock;
+			this.secondBlink = !this.secondBlink && Math.random() < .18;
+			this.nextBlink = this.clock + (this.secondBlink ? .28 : 2 + Math.random() * 4.5);
+		}
+		const b = (this.clock - this.blinkAt) / .17;
+		const blink = this.blinkAt >= 0 && b < 1 ? Math.sin(Math.PI * b) ** .7 : 0;
+		this.lid = Math.max(blink, this.hold, .95 * this.content);
+		const step = tele?.beatStep ?? -1;
+		if (step >= 0 && this.lastStep >= 0 && step !== this.lastStep) {
+			const wrapped = step < this.lastStep;
+			if (wrapped || Math.floor(step / 4) !== Math.floor(this.lastStep / 4)) this.nodSpring.v -= wrapped || Math.floor(step / 16) !== Math.floor(this.lastStep / 16) ? 1.3 : .8;
+		}
+		this.lastStep = step;
+		this.nod = this.nodSpring.step(.13 * this.brow, dt);
+		const sway = smooth(.6, 2, this.held) * .07 * Math.sin(this.clock * 1.7);
+		this.tilt = this.tiltSpring.step(sway + .05 * clamp(wobble, -1.5, 1.5), dt);
+	}
+};
+export { Expression, mouthPressure };
