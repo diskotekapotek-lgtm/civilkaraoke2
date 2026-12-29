@@ -1,0 +1,13 @@
+# The songbook, if you save one next to the player
+karaoke-songs.txt
+
+# song-to-karaoke.py working files
+civil-radio/
+*.mp3
+*.wav
+*.m4a
+*.flac
+
+__pycache__/
+.venv/
+.DS_Store
