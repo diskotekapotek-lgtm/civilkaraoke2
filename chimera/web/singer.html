@@ -62,9 +62,9 @@
     mask-image: linear-gradient(#0000, #000 16%, #000 84%, #0000); }
   @container (max-aspect-ratio: 1) { #only { height: 28%; width: 60%; left: 0; } #lines { height: 78%; --line: .6; translate: -50%; width: calc(92cqw - 28px); } #shade { background: #0006; } }
   #full { position: absolute; z-index: 4; right: 10px; top: 10px; padding: 6px 12px; border: 1px solid #ffffff40; border-radius: 4px; background: #0008; color: #fff; font: inherit; font-size: 13px; cursor: pointer; opacity: .35; } #stage:hover #full, #full:focus-visible { opacity: 1; }
-  #stage:fullscreen { border-radius: 0; } #stage:fullscreen #full { display: none; } #stage:fullscreen.still { cursor: none; }
+  #stage:fullscreen { border-radius: 0; } #stage:fullscreen #full { display: none; }
   /* as the effect Singer (?stream, stream.py): only the stage */
-  .show body { overflow: hidden; cursor: none; } .show header, .show #set, .show #full { display: none; } .show main { display: block; height: 100vh; padding: 0; } .show #stage { height: 100%; border-radius: 0; }
+  .show body { overflow: hidden; } .show header, .show #set, .show #full { display: none; } .show main { display: block; height: 100vh; padding: 0; } .show #stage { height: 100%; border-radius: 0; }
   /* inside the karaoke player (?kit): only the stage, and the settings behind a button */
   .kit body { overflow: hidden; background: #000; } .kit header, .kit #full, .kit #s-play, .kit #s-song, .kit #s-ring, .kit #s-view, .kit #s-sound .set:nth-of-type(n+2), html:not(.kit) .kit-only { display: none !important; }
   .kit main { display: block; height: 100vh; padding: 0; } .kit #stage { height: 100%; border-radius: 0; }
@@ -406,20 +406,42 @@ function hereTick(m) {
   const on = m.playing(), s = m.status(), wait = !m.running(), now = [on, s.text, wait, hereIn, hereBad].join("|"); if (now === hereSeen) return; hereSeen = now;
   $("play").textContent = on ? "Pause" : "Play"; $("play").disabled = false; $("stop").disabled = !on && !m.time();
   say(s.bad ? s.text : wait ? "Click Play to start the sound." : /^(Loading|Starting)/.test(s.text) ? s.text : on ? "Play the notes as they land on the keys." : "Ready", s.bad);
-  $("here-in").className = "hint" + (hereBad ? " bad" : ""); $("here-in").textContent = hereBad || (hereIn.length ? "Keyboard: " + hereIn.join(", ") : "No MIDI keyboard found yet. Plug one in, or use the computer keys A–K (W, E, T, Y, U are the black keys, Z and X change octave).");
+  $("here-in").className = "hint" + (hereBad ? " bad" : ""); $("here-in").textContent = hereBad || (hereIn.length ? "Keyboard: " + hereIn.join(", ") : "No MIDI keyboard found yet. Plug one in, or use " + PC_HINT);
 }
-// the computer's own keys, for a try without a keyboard: sent the same way as the keyboard on the Pi
-const PC_KEYS = "awsedftgyhujk", pcDown = {}; let pcBase = null;
+// The computer's own keys, for a try without a keyboard: sent the same way as the keyboard on the Pi.
+//
+// A W S E D F T G Y H U J K is one octave from C, the letters in the places they sit on a piano:
+// the home row is the white keys and the row above holds the black ones. Thirteen keys is one
+// octave, so the whole two-octave span the map draws is reached an octave at a time: Z moves the
+// keys down an octave and X moves them up. From C3, one press of X puts A on C4 and K on C5.
+//
+// Keys are read by their PLACE on the keyboard (e.code), not the letter printed on them, so the
+// shape is the same on a Swedish keyboard as on an American one. The letters below are the
+// American ones, which is where each key sits.
+const PC_CODES = ["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT",
+                  "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ", "KeyK"];
+const PC_KEYS = Object.fromEntries(PC_CODES.map((c, i) => [c, i]));
+const PC_HINT = "the computer keys A-K (W, E, T, Y and U are the black keys). Z and X move them " +
+                "down and up an octave, so X then A-K plays the octave above.";
+const PC_LOW = 24, PC_HIGH = 84;
+const pcDown = {}; let pcBase = 48;              // C3, where the APC Key 25's own keys start
 const pcSend = (type, note) => kit ? kit.mode === "key" && kit.press(type === "on", note) : fetch(api + "key", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({type, note, velocity: 100})}).catch(() => {});
+function pcKey(e) {                               // what this key press should do; exported for testing
+  if (e.code === "KeyZ") return {octave: -12};
+  if (e.code === "KeyX") return {octave: +12};
+  const step = PC_KEYS[e.code];
+  return step === undefined ? null : {step};
+}
 addEventListener("keydown", e => {
   if (kit && e.key === "Escape") { e.preventDefault(); if (document.documentElement.classList.contains("open")) kitOpen(false); else parent.leaveChimera?.(); return; }
-  if (set.view !== "play" || show || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /SELECT|TEXTAREA/.test(e.target.tagName)) return;
-  const k = e.key.toLowerCase(), i = PC_KEYS.indexOf(k); pcBase ??= set.voice === "male" ? 48 : 60;
-  if (k === "z") pcBase = Math.max(24, pcBase - 12); else if (k === "x") pcBase = Math.min(84, pcBase + 12);
-  else if (i >= 0 && k.length === 1 && !(k in pcDown)) pcSend("on", pcDown[k] = pcBase + i);
+  if (set.view !== "play" || show || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const what = pcKey(e);
+  if (!what) return;
+  if (what.octave) { pcBase = Math.min(PC_HIGH, Math.max(PC_LOW, pcBase + what.octave)); return; }
+  if (!(e.code in pcDown)) { e.preventDefault(); pcSend("on", pcDown[e.code] = pcBase + what.step); }
 });
-const pcUp = k => { if (k in pcDown) { pcSend("off", pcDown[k]); delete pcDown[k]; } };
-addEventListener("keyup", e => pcUp(e.key.toLowerCase())); addEventListener("blur", () => Object.keys(pcDown).forEach(pcUp));
+const pcUp = code => { if (code in pcDown) { pcSend("off", pcDown[code]); delete pcDown[code]; } };
+addEventListener("keyup", e => pcUp(e.code)); addEventListener("blur", () => Object.keys(pcDown).forEach(pcUp));
 
 // Inside the karaoke player (kit.js). mode "key": sung on the keyboard, heard. mode "tuned": the written melody presses the keys by itself
 // and nothing is heard here; the player sends the same notes to Logic, where they tune the singer's microphone.
@@ -532,5 +554,11 @@ try {
   if (!kit) setInterval(async () => { try { const before = info.state[key()]; info = await getJson(api + "singer"); if (info.state[key()] !== before || typeof before === "number") state(); } catch { say("No connection to the Pi.", true); } }, 1500);
 } catch (e) { console.error(e); say("No connection to the Pi. Reload the page.", true); if (kit) $("kit-note").textContent = "Chimera could not be opened: " + e.message; }
 </script>
+<script>
+// The back arrow leaves Chimera the same way Escape does, by telling the player above.
+window.goBack = () => parent.leaveChimera?.();
+window.goBackShown = () => parent !== window;
+</script>
+<script src="/shell.js"></script>
 </body>
 </html>

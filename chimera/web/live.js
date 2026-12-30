@@ -8,7 +8,14 @@
 import { head } from "/karaoke/chimera-view.js";
 
 const KEEP = "chimera-live", OWN_WORDS = "Lights go low and the room starts to hum, every key a little voice, here we come.";
-const KEYS = "awsedftgyhujk", BASE = 60;              // computer keyboard: C4 upwards
+// A W S E D F T G Y H U J K is one octave from C, the letters sitting where those keys sit on a
+// piano: the home row is the white keys and the row above holds the black ones. One octave at a
+// time, with Z and X moving the whole set down and up, so X then A-K plays the octave above.
+// Keys are read by their PLACE (e.code), so this is the same shape on a Swedish keyboard.
+const PC_CODES = ["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT",
+                  "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ", "KeyK"];
+const KEYS = Object.fromEntries(PC_CODES.map((c, i) => [c, i]));
+const BASE = 48;                                      // C3, where the APC Key 25's own keys start
 const KNOBS = {                                         // APC knob (control change) -> what it changes
   48: {name: "Volume", apply: (e, v) => e.setVolume(v / 127)},
   49: {name: "Vibrato", apply: (e, v, s) => s.setVibrato(Math.round(v / 127 * 100))},
@@ -108,7 +115,7 @@ export async function live(ui) {
   setMode(kept.mode);
 
   // where the keys come from
-  const sources = {pi: "APC on the Pi: looking…", here: "", keys: "Computer keyboard: A–K, Z/X octave"};
+  const sources = {pi: "APC on the Pi: looking…", here: "", keys: "Computer keyboard: A–K one octave, Z/X an octave down and up"};
   const showSources = () => { ui.sources.textContent = Object.values(sources).filter(Boolean).join(" · "); };
   (function listen() {
     const es = new EventSource("/karaoke/api/midi");
@@ -132,12 +139,12 @@ export async function live(ui) {
   const down = new Set();
   addEventListener("keydown", e => {
     if (!ui.active() || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-    const k = e.key.toLowerCase(), i = KEYS.indexOf(k);
-    if (k === "z") { st.octave = Math.max(-2, st.octave - 1); return; }
-    if (k === "x") { st.octave = Math.min(2, st.octave + 1); return; }
-    if (i >= 0 && !down.has(k)) { down.add(k); noteOn(BASE + i); e.preventDefault(); }
+    if (e.code === "KeyZ") { st.octave = Math.max(-2, st.octave - 1); return; }
+    if (e.code === "KeyX") { st.octave = Math.min(2, st.octave + 1); return; }
+    const i = KEYS[e.code];
+    if (i !== undefined && !down.has(e.code)) { down.add(e.code); noteOn(BASE + i); e.preventDefault(); }
   });
-  addEventListener("keyup", e => { const k = e.key.toLowerCase(), i = KEYS.indexOf(k); if (i >= 0 && down.delete(k)) noteOff(BASE + i); });
+  addEventListener("keyup", e => { const i = KEYS[e.code]; if (i !== undefined && down.delete(e.code)) noteOff(BASE + i); });
 
   say(window.isSecureContext ? "Press Start, or just play: the first key starts the voice." : "Live sound needs the browser flag first (see Start).");
   return {voiceChanged, stop: () => { for (const n of [...st.held.keys()]) noteOff(n); sing.stopSinging(); speech.stopSpeaking(); }};

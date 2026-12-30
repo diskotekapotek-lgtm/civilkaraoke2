@@ -27,7 +27,9 @@
   #say { margin-left: auto; color: #8ea3b5; font-size: .88rem; }
   #say.bad { color: #ff9b9b; }
 
-  main { flex: 1; display: grid; grid-template-columns: 30fr 34fr 36fr; min-height: 0; }
+  /* position: relative so the knob panel can sit in the stage's own top-left corner. It cannot go
+     inside a box, because a box hides whatever overflows it. */
+  main { flex: 1; position: relative; display: grid; grid-template-columns: 30fr 34fr 36fr; min-height: 0; }
   .box { position: relative; min-width: 0; overflow: hidden; }
   .box + .box { border-left: 1px solid #141c24; }
 
@@ -42,6 +44,8 @@
 
   /* The piano and the notes falling onto it. */
   #keys { width: 100%; height: 100%; display: block; }
+
+  /* The APC's knobs are drawn by knobs.js, which both players share. */
 </style>
 </head>
 <body>
@@ -69,6 +73,7 @@
   <div class="box"><canvas id="keys"></canvas></div>
 </main>
 
+<script src="knobs.js"></script>
 <script type="module">
 // Everything here is Chimera's own code, as the Pi's singer page uses it:
 //   lab-layer  the song, the voice, the clock, and the falling notes over the piano
@@ -117,6 +122,43 @@ const openHead = () => {
     .then(mod => mod.figure($("deep"), $("words"), now))
     .catch(e => { console.error(e); say("The 3D singer could not be opened here.", true); });
 };
+
+// The APC's knobs, drawn only while they are being turned. knobs.js does the drawing and
+// listens for the knobs itself; the karaoke player shows the same panel the same way.
+chimeraKnobs(document.body.appendChild(document.createElement("div")));
+
+// ---------- the computer's own keys ----------
+// A W S E D F T G Y H U J K is one octave from C, the letters sitting where those keys sit on a
+// piano: the home row is the white keys and the row above holds the black ones. Z and X move the
+// whole set down and up an octave, so one press of X puts A on C4 and K on C5, which is the top of
+// the keyboard map. Keys are read by their PLACE (e.code), so this is the same shape on a Swedish
+// keyboard as on an American one.
+//
+// The note does not go straight into the engine, because the engine takes notes from one place
+// only: the stream of MIDI messages at /karaoke/api/midi, which it opens when it starts. On the Pi
+// that stream carries the APC. Here the server passes a key press posted to /karaoke/api/key
+// straight back out of it, so a key played here arrives exactly as a key played on the APC does.
+const PC_CODES = ["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT",
+                  "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ", "KeyK"];
+const PC_KEYS = Object.fromEntries(PC_CODES.map((c, i) => [c, i]));
+const pcDown = {};
+let pcBase = 48;                   // C3, where the APC Key 25's own keys start
+const pcSend = (type, note) =>
+  fetch("/karaoke/api/key", {method: "POST", headers: {"Content-Type": "application/json"},
+                             body: JSON.stringify({type, note, velocity: 100})}).catch(() => {});
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.code === "KeyZ") { pcBase = Math.max(24, pcBase - 12); return; }
+  if (e.code === "KeyX") { pcBase = Math.min(84, pcBase + 12); return; }
+  const step = PC_KEYS[e.code];
+  if (step === undefined || e.code in pcDown) return;
+  e.preventDefault();
+  pcSend("on", pcDown[e.code] = pcBase + step);
+});
+const pcUp = code => { if (code in pcDown) { pcSend("off", pcDown[code]); delete pcDown[code]; } };
+addEventListener("keyup", e => pcUp(e.code));
+addEventListener("blur", () => Object.keys(pcDown).forEach(pcUp));
 
 function fit(canvas) {
   const box = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
@@ -195,6 +237,20 @@ try {
   });
 
   globalThis.player = m;          // so the page can be looked at from the outside while it runs
+  // One knob you can turn: how loud Chimera sings. 100 % is where the engine starts, and it goes
+  // half as loud again, the same range the Chimera slider has on its own page. The recording under
+  // the singing is passed through at full, which is where it already was, so this moves the voice
+  // and nothing else. Where it is left is remembered for next time.
+  const VOICE_VOL = "kp2-voice-volume";
+  let voiceVol = Math.min(1.5, Math.max(0, parseFloat(localStorage.getItem(VOICE_VOL)) || 1));
+  const setVoiceVol = v => { voiceVol = v; m.setLevels(v, 1); localStorage.setItem(VOICE_VOL, String(v)); };
+  chimeraKnob(document.body.appendChild(document.createElement("div")), {
+    name: "Voice", min: 0, max: 1.5, value: voiceVol,
+    show: v => Math.round(v * 100) + "%",
+    onChange: setVoiceVol,
+  });
+  setVoiceVol(voiceVol);
+
   m.setVoice(voice);
   m.computerKeys();              // despite the name, this turns MIDI on: an APC or keyboard
                                  // plugged into this computer plays the song's syllables
@@ -206,5 +262,6 @@ try {
   say("Chimera could not start here: " + (e && e.message || e), true);
 }
 </script>
+<script src="shell.js"></script>
 </body>
 </html>

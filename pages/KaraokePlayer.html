@@ -74,7 +74,7 @@ h1,h2,button,#search,.ttl,.num,.facts,#head b,.lyr,#count{font-family:Orbitron,s
 #go{font-size:1.8rem}
 
 /* play */
-#play{grid-template-rows:auto auto 1fr auto;gap:2vh;cursor:none}
+#play{grid-template-rows:auto auto 1fr auto;gap:2vh}
 #head{display:flex;gap:2vw;font-size:1.4rem;color:var(--soft);align-items:baseline}
 /* On the projector the audience wants the words and the chords and nothing else, so the line of
    title, key, tempo and the backing-track box is put away. It comes back on leaving full screen. */
@@ -608,6 +608,10 @@ $("beats").textContent="4/4: "+Object.keys(BEATS).filter(b=>BEATS[b].beats===4).
 // every MIDI event of a performance, in beats from the first bar
 function buildEvents(s,shift,oct=0){
   const ev=[],B=s.beats,pat=BEATS[s.beat].p,key={pc:(s.key.pc+shift+12)%12,minor:s.key.minor};
+  // How finely this beat is written: four steps to the beat for the straight beats, three for
+  // the shuffle, whose eighths are swung. The fill at the end of every eighth bar has to be
+  // played on the same grid, or it lands between the beat's own notes all the way through a song.
+  const grid=Math.max(1,...Object.values(pat).map(p=>p.length/B));
   const hit=(t,n,v)=>ev.push({t,type:"drum",n,v});
   ev.push({t:-s.count*B,type:"key",key});
   for(let i=0;i<s.count*B;i++) hit(i-s.count*B,R,i%B?80:110);
@@ -618,7 +622,7 @@ function buildEvents(s,shift,oct=0){
       const at=i*B/a.length;
       if(c!=="."&&!(fill&&at>=B-1)) hit(b*B+at,+n,c==="X"?105:62);
     });
-    if(fill) for(let i=0;i<4;i++) hit(b*B+B-1+i/4,S,70+i*12);
+    if(fill) for(let i=0;i<grid;i++) hit(b*B+B-1+i/grid,S,70+Math.round(i*36/Math.max(1,grid-1)));
   }
   if(s.beat!=="none"){hit(s.end,K,110);hit(s.end,CR,105);}
   s.chords.forEach(c=>ev.push({t:c.t,type:"chord",name:shiftChord(c.name,shift,key)}));
@@ -1135,5 +1139,20 @@ addEventListener("message",e=>{
   if(e.data?.type==="projector") document.body.classList.toggle("projector",!!e.data.on);
 });
 </script>
+<!-- The APC's knobs, drawn only while they are being turned. -->
+<script>
+// What the back arrow (shell.js) does here: one screen back towards the song list. The list itself
+// is the first screen, so the arrow is taken away there rather than left doing nothing.
+window.goBackShown=()=>document.body.dataset.screen!=="menu";
+window.goBack=()=>{
+  const at=document.body.dataset.screen;
+  if(at==="chimera") leaveChimera();
+  else if(at==="play"){stop();facts();show("ready")}
+  else home();
+};
+</script>
+<script src="knobs.js"></script>
+<script>chimeraKnobs(document.body.appendChild(document.createElement("div")));</script>
+<script src="shell.js"></script>
 </body>
 </html>

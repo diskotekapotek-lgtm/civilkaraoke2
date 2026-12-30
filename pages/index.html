@@ -112,25 +112,51 @@
     else document.documentElement.requestFullscreen().catch(() => {});
   }
   document.addEventListener("fullscreenchange", () => {
-    bar.hidden = !!document.fullscreenElement;
+    barShow(!document.fullscreenElement);
     tellFrame();                       // so the page inside puts its own controls away too
   });
 
   // A page inside a frame cannot ask for full screen itself — the frames are not given that
   // permission — so each one sends word up here instead when Esc is pressed inside it.
-  addEventListener("message", e => { if (e.data === "fullscreen") fullscreen(); });
+  addEventListener("message", e => {
+    if (e.data === "fullscreen") return fullscreen();
+    // A player sits in a frame, and a frame keeps the keyboard and the mouse to itself, so each one
+    // passes the bar's own keys and "the mouse moved" up here (shell.js). Without that the bar went
+    // deaf the moment you clicked into a player.
+    if (e.data && e.data.type === "shell-key") { wake(); barKey(e.data.key); }
+    if (e.data && e.data.type === "shell-wake") wake();
+  });
+
+  // The bar takes itself away when the mouse has been still for a while, and comes back the moment
+  // it moves again. h puts it away for good until h is pressed again, and full screen hides it too.
+  const IDLE = 2500;
+  let away = false, idle = 0;
+  function barShow(on) { bar.hidden = !on || away || !!document.fullscreenElement; }
+  function wake() {
+    clearTimeout(idle);
+    barShow(true);
+    idle = setTimeout(() => barShow(false), IDLE);
+  }
+  addEventListener("mousemove", wake);
+  bar.addEventListener("mouseenter", wake);
+
+  function barKey(key) {
+    if (key === "k") show("karaoke");
+    else if (key === "c") show("chimera");
+    else if (key === "v") show("video");
+    else if (key === "h") { away = !away; barShow(!away); }
+  }
 
   addEventListener("keydown", e => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey) return;
-    if (e.key === "k") show("karaoke");
-    if (e.key === "c") show("chimera");
-    if (e.key === "v") show("video");
-    if (e.key === "Escape") fullscreen();
-    if (e.key === "h") bar.hidden = !bar.hidden;
+    if (e.key === "Escape") { fullscreen(); return; }
+    wake();
+    barKey(e.key.toLowerCase());
   });
 
   setShape(shape);                     // which draws the view, so show() need not be called as well
   show(read("view", "karaoke"));
+  wake();                            // the bar is there to begin with, then fades out
 </script>
 </body>
 </html>

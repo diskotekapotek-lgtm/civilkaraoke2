@@ -36,6 +36,12 @@
 # page 1, under bars 31-34; those words ("But I'm not the only one", "I hope some-day you'll
 # join us") are read off bars 51-54, which are the same music printed again on page 2 with the
 # words intact, and their syllable splits come from there.
+# Corrected on 2026-12-30: five syllables were written with the sheet's trailing dots in
+# them - "day...", "ah...", "peace...", "world...", "You...". The dots are the engraver's
+# way of showing that the note is held; the hold is already written here as the ~ that follows
+# each of them, so the dots said nothing extra and made the word something no dictionary has.
+# Sing mode looks each syllable up to turn it into sounds, so those five stopped the words
+# moving on. No other song has them: every other one carries only commas and question marks.
 title: Imagine
 artist: John Lennon
 key: C
@@ -74,7 +80,7 @@ _/1 _/0.75 A-/.25/G3 bove/.25/G3 us/0.75/G3 on-/.5/B3 ly/.25/B3 sky/.25/B3 | ~/.
 [Pre-Chorus]
 # bars 13-16
 _/.5 _/.25 I-/.25/A3 ma-/.25/C4 gine/.5/A3 all/1/C4 _/.25 the/.5/E4 peo-/.5/E4 | ple/.25/D4 ~/.25/C4 ~/.5/A3 _/1 _/2 |
-Li-/.5/B3 ving/1.5/B3 for/1/B3 to-/.5/C4 day.../.5/D4 | ~/1.5/D4 _/.5 Aha-/.5/E4 ah.../1/G4 ~/.25/E4 ~/.25/D4 | ~/.5/C4
+Li-/.5/B3 ving/1.5/B3 for/1/B3 to-/.5/C4 day/.5/D4 | ~/1.5/D4 _/.5 Aha-/.5/E4 ah/1/G4 ~/.25/E4 ~/.25/D4 | ~/.5/C4
 
 [Verse 2]
 # bars 17-24. Bar 17 opens with the last note of the "ah..." melisma, written at the end of the
@@ -87,7 +93,7 @@ _/1 _/.25 And/.25/G3 no/.25/G3 re-/.25/G3 li-/.5/G3 gion,/1/B3 too/.25/B3 ~/.25/
 [Pre-Chorus]
 # bars 25-28
 _/.5 I-/.5/A3 ma-/.5/C4 gine/.5/A3 all/1/C4 the/.5/E4 peo-/.5/E4 | ple/.25/D4 ~/.25/C4 ~/.5/A3 _/1 _/2 |
-Li-/.5/B3 ving/1.5/B3 life/1/B3 in/.5/C4 peace.../.5/D4 | ~/1.5/D4 _/.5 You.../.5/E4 ~/1/G4 ~/.25/E4 ~/.25/D4 | ~/.5/C4
+Li-/.5/B3 ving/1.5/B3 life/1/B3 in/.5/C4 peace/.5/D4 | ~/1.5/D4 _/.5 You/.5/E4 ~/1/G4 ~/.25/E4 ~/.25/D4 | ~/.5/C4
 
 [Chorus]
 # bars 29-36. Bar 29 opens with the last note of the "You..." melisma, written at the end of the
@@ -107,7 +113,7 @@ _/0.75 A/.25/G3 bro-/.25/G3 ther-/.25/G3 hood/1/G3 _/.5 of/.5/B3 man/.25/B3 ~/.2
 [Pre-Chorus]
 # bars 45-48
 _/0.75 I-/.25/A3 ma-/.5/C4 gine/.5/A3 all/1/C4 the/.5/E4 peo-/.5/E4 | ple/.25/D4 ~/.25/C4 ~/.5/A3 _/3 |
-Sha-/.5/B3 ring/1.5/B3 all/1/B3 the/.5/C4 world.../.5/D4 | ~/1.5/D4 _/.5 You.../.5/E4 ~/1/G4 ~/.25/E4 ~/.25/D4 | ~/.5/C4
+Sha-/.5/B3 ring/1.5/B3 all/1/B3 the/.5/C4 world/.5/D4 | ~/1.5/D4 _/.5 You/.5/E4 ~/1/G4 ~/.25/E4 ~/.25/D4 | ~/.5/C4
 
 [Chorus]
 # bars 49-57. Bar 49 opens with the last note of the "You..." melisma, written at the end of the

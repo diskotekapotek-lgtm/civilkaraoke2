@@ -23,9 +23,11 @@ import http.server
 import json
 import mimetypes
 import os
+import queue
 import re
 import socketserver
 import sys
+import threading
 import webbrowser
 from pathlib import Path
 from urllib.parse import unquote
@@ -39,6 +41,42 @@ SONGBOOK = HERE / "songs" / "karaoke-songs.txt"     # every song's karaoke chart
 
 sys.path.insert(0, str(HERE / "chimera"))
 import song as songs                        # noqa: E402  (the .song reader and the song store)
+
+
+class Keys:
+    """Passes key presses from a page to Chimera's engine, which is listening for them.
+
+    Chimera takes notes from one place only: a stream of MIDI messages at /karaoke/api/midi, which
+    on the Pi carries whatever is plugged into the Pi. Its engine opens that stream as soon as it
+    starts. Here there is no Pi, so the stream was missing and a page had no way to play a note
+    except through a real MIDI keyboard.
+
+    So this is the Pi's part, done here: a page posts a key press to /karaoke/api/key and it comes
+    straight back out of /karaoke/api/midi, where the engine is already waiting. Nothing is stored
+    and nothing is remembered; a message goes to whoever is listening at that moment, and no one
+    else ever hears it."""
+
+    def __init__(self):
+        self.listeners = set()
+        self.lock = threading.Lock()
+
+    def listen(self):
+        q = queue.Queue()
+        with self.lock:
+            self.listeners.add(q)
+        return q
+
+    def stop(self, q):
+        with self.lock:
+            self.listeners.discard(q)
+
+    def send(self, message):
+        with self.lock:
+            for q in list(self.listeners):
+                q.put(message)
+
+
+KEYS = Keys()
 
 
 def one(song_id):
@@ -146,6 +184,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def do_POST(self):
+        """A key press from a page, on its way to Chimera's engine through /karaoke/api/midi."""
+        path = self.path.split("?")[0]
+        if path != "/karaoke/api/key":
+            return self.send_error(404, "No such address")
+        try:
+            size = int(self.headers.get("Content-Length") or 0)
+            message = json.loads(self.rfile.read(size) or b"{}")
+        except (ValueError, TypeError):
+            return self.send_json(400, {"error": "That was not a key press this server understands."})
+        if not isinstance(message, dict):
+            return self.send_json(400, {"error": "That was not a key press this server understands."})
+        KEYS.send(message)
+        return self.send_json(200, {"sent": True})
+
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if path in ("/api/songs", "/karaoke/api/songs"):
@@ -164,6 +217,33 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 except Exception:                          # one song that cannot be read hides none of the rest
                     pass
             return self.send_json(200, out)
+        if path == "/karaoke/api/midi":
+            # The stream Chimera's engine opens when it starts. It stays open for as long as the
+            # page is there, so a comment is sent every now and then: without something going down
+            # it, a quiet connection is closed by the machine in the middle and the page goes deaf.
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "keep-alive")
+            self.end_headers()
+            q = KEYS.listen()
+            try:
+                self.wfile.write(b": listening\n\n")
+                self.wfile.flush()
+                while True:
+                    try:
+                        message = q.get(timeout=15)
+                    except queue.Empty:
+                        self.wfile.write(b": still here\n\n")     # keeps the connection open
+                        self.wfile.flush()
+                        continue
+                    self.wfile.write(b"data: " + json.dumps(message).encode() + b"\n\n")
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, OSError):
+                pass                                   # the page went away, which is not a problem
+            finally:
+                KEYS.stop(q)
+            return
         if path == "/karaoke/singer":               # Chimera's own page, which the player opens in a frame
             return self.send_file(WEB / "singer.html")
         if path == "/karaoke/api/videos":
