@@ -164,10 +164,21 @@ BEATS = {"rock": 4, "ballad": 4, "disco": 4, "shuffle": 4, "bossa": 4, "rumba": 
          "waltz": 3, "waltzrock": 3, "none": None}
 
 
+# What a song gets when its song file says nothing. A silent "none" used to be the default, on the
+# grounds that a song played along to its own record wants no drums of its own. But a night is played
+# live as often as not, and a chart with no beat left the player quietly choosing rock for every 4/4
+# song anyway — so the choice is made here instead, where it is written into the chart and can be seen.
+# Write a  beat:  line in the song file to say otherwise; beat: none still means no drums at all.
+def guess_beat(per_bar):
+    """The beat a song gets when nobody has said which one it should have."""
+    return "waltz" if per_bar == 3 else "rock"
+
+
 def read_beat(told, per_bar, path):
-    """The drum beat for the chart. A song file that says nothing gets "none", so that a song made from
-    sheets never sends a beat nobody asked for; put a beat: line in the song file to have one."""
-    beat = (told or "none").strip().lower()
+    """The drum beat for the chart, which the player sends to Logic on channel 10. A song file with no
+    beat: line of its own gets the plain beat for its time signature, and the run says so, so that the
+    choice is visible rather than silently made by the player."""
+    beat = (told or guess_beat(per_bar)).strip().lower()
     if beat not in BEATS:
         names = ", ".join(b for b in BEATS if b != "none")
         raise SystemExit(f'{path.name}: there is no drum beat called "{beat}". '
@@ -348,8 +359,14 @@ def main():
                     f"along with the record, write  bpm: {real:g}  in the head of {path.name}; over "
                     f"{len(one['bars'])} bars that difference is {abs(real - one['bpm']) * len(one['bars']) * per_bar / (one['bpm'] / 60) / 60:.1f} seconds of drift.")
         if beat == "none":
-            say("No drums from the player: the recording brings its own. To have the player send a beat "
-                f"to Logic on channel 10 instead, put a line such as  beat: rock  in the head of {path.name}.")
+            say("No drums from the player: the song file asks for none, so the recording brings its own. "
+                f"To have the player send a beat to Logic on channel 10 instead, put a line such as "
+                f"beat: rock  in the head of {path.name}.")
+        elif not one["beat"]:
+            say(f"No beat: line in {path.name}, so the chart gets the plain {beat} beat for a "
+                f"{per_bar}/4 song, sent to Logic on channel 10. Write a beat: line to pick another — "
+                f"{', '.join(b for b in BEATS if b != 'none' and BEATS[b] == per_bar)} — or beat: none "
+                "for no drums at all, which is what a song played along to its own record wants.")
         else:
             say(f"The player sends the {beat} beat to Logic on channel 10, on top of whatever the "
                 "recording already plays.")

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video from the Pi</title>
+<style>
+  :root { --bg:#0b0c0e; --fg:#e8e8ea; --dim:#8a8d93; --line:#23262b; --hit:#b6ff00; --bad:#ff6b5e; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--fg); display: flex; flex-direction: column;
+         font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+         padding: 7px 11px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+  button, input { background: #15171a; color: var(--fg); border: 1px solid var(--line);
+           border-radius: 7px; padding: 6px 11px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover { border-color: #3a3f47; }
+  button[aria-current="true"] { background: var(--hit); color: #0b0c0e; border-color: var(--hit); }
+  input { width: 13ch; }
+  #paths { display: flex; gap: 6px; flex-wrap: wrap; }
+  #paths button { padding: 4px 9px; font-size: 12px; }
+  #say { color: var(--dim); margin-left: auto; font-size: 12px; text-align: right; }
+  #say.bad { color: var(--bad); }
+  #stage { flex: 1 1 auto; min-height: 0; background: #000; }
+  video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+</style>
+</head>
+<body>
+
+<nav id="bar">
+  <label>Pi <input id="host" value="192.168.1.18"></label>
+  <button id="follow" aria-current="true">Follow the Pi</button>
+  <span id="paths"></span>
+  <button id="off">Stop</button>
+  <span id="say">starting…</span>
+</nav>
+
+<div id="stage"><video id="v" autoplay muted playsinline></video></div>
+
+<script>
+// What the Pi is showing, shown here. The Pi publishes its camera and each effect to MediaMTX, which
+// serves them over WebRTC on 8889; which of those is the live picture is decided by the dashboard on
+// 8080, not by the names, so this page asks it rather than guessing.
+//
+// Following the Pi means repeating the dashboard's own choice, from two of its endpoints:
+//   /api/config  the tasks, each with the stream it publishes to
+//   /api/state   what is running now, which look and singer are on, and which streams are really up
+// The rule is the dashboard's: the running effect decides the task, a look or the singer override the
+// task's own stream, and only a stream that is really up is opened.
+const $ = id => document.getElementById(id);
+const WEBRTC = 8889, DASH = 8080, EVERY = 2000;
+let pc = null, showing = "", follow = true, tasks = null, timer = 0;
+
+const say = (t, bad = false) => { $("say").textContent = t; $("say").classList.toggle("bad", bad); };
+const host = () => $("host").value.trim();
+const get = async path => (await fetch(`http://${host()}:${DASH}${path}`, {cache: "no-store"})).json();
+
+// The dashboard's own rule for which stream is the live picture, kept in step with it.
+function programStream(state) {
+  const running = state.running || [], up = state.up || {};
+  const effect = running.filter(t => t !== "feed").pop() || (running.includes("feed") ? "feed" : null);
+  if (!effect) return {stream: "", label: "nothing running"};
+  const base = state.source ? {id: "source", label: "Video", stream: "aw-source"} : null;
+  const t = (effect === "feed" && base) ? base : (tasks || []).find(x => x.id === effect);
+  if (!t) return {stream: "", label: effect};
+  // A look or the singer puts its own stream in front of the task's, exactly as on the projector.
+  const wanted = [state.lookOn === t.id && "aw-vhs", state.singerOn === t.id && "aw-singer", t.stream];
+  return {stream: wanted.filter(Boolean).find(s => up[s]) || "", label: t.label || t.id};
+}
+
+async function poll() {
+  clearTimeout(timer);
+  try {
+    if (!tasks) tasks = (await get("/api/config")).tasks || [];
+    const state = await get("/api/state");
+    const up = Object.keys(state.up || {});
+    // The buttons are the streams that really exist, so a hand-picked one is never a dead path.
+    $("paths").replaceChildren(...up.map(name => {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.setAttribute("aria-current", String(!follow && name === showing));
+      b.onclick = () => { follow = false; $("follow").setAttribute("aria-current", "false"); play(name); };
+      return b;
+    }));
+    if (follow) {
+      const {stream, label} = programStream(state);
+      if (!stream) { stop(); say(`the Pi is showing ${label}, but no stream for it is up yet`); }
+      else if (stream !== showing) { say(`the Pi switched to ${label}`); await play(stream, label); }
+      else if (pc?.connectionState === "connected") say(`following the Pi: ${label} (${stream})`);
+    }
+  } catch {
+    say(`cannot reach the Pi at ${host()}:${DASH}`, true);
+  }
+  timer = setTimeout(poll, EVERY);
+}
+
+async function play(path, label = "") {
+  close();
+  showing = path;
+  try {
+    pc = new RTCPeerConnection();
+    pc.addTransceiver("video", {direction: "recvonly"});
+    pc.addTransceiver("audio", {direction: "recvonly"});
+    pc.ontrack = e => { $("v").srcObject = e.streams[0]; };
+    pc.onconnectionstatechange = () => {
+      if (!pc) return;
+      if (pc.connectionState === "connected") say(follow ? `following the Pi: ${label || path}` : `playing ${path}`);
+      if (pc.connectionState === "failed") say(`the connection to ${path} failed`, true);
+    };
+    await pc.setLocalDescription(await pc.createOffer());
+    const r = await fetch(`http://${host()}:${WEBRTC}/${path}/whep`,
+      {method: "POST", headers: {"Content-Type": "application/sdp"}, body: pc.localDescription.sdp});
+    if (!r.ok) throw new Error(`the Pi answered ${r.status} for ${path}`);
+    await pc.setRemoteDescription({type: "answer", sdp: await r.text()});
+  } catch (e) {
+    close();
+    say(e.message, true);
+  }
+}
+
+function close() { if (pc) { pc.close(); pc = null; } $("v").srcObject = null; }
+function stop() { close(); showing = ""; }
+
+$("follow").onclick = () => { follow = true; $("follow").setAttribute("aria-current", "true"); showing = ""; poll(); };
+$("off").onclick = () => { follow = false; $("follow").setAttribute("aria-current", "false"); stop(); say("stopped"); };
+$("host").onchange = () => { tasks = null; showing = ""; poll(); };
+addEventListener("keydown", e => { if (e.key === "Escape") parent.postMessage("fullscreen", "*"); });
+poll();
+</script>
+</body>
+</html>

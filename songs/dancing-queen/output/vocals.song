@@ -14,12 +14,20 @@
 title: Dancing Queen
 artist: ABBA
 key: A
-beat: none
+# beat: four on the floor all the way through, and the song disco is named for.
+beat: disco
 bpm: 100
 time: 4/4
 bars: 97
 track: ABBA - Dancing Queen.mp3
 sheet: lyrics chords.pdf
+# track start: where bar 1 falls in the recording. The sheet's bar 1 is a whole-bar rest - the
+# piano glissando the record opens with, which is not the vocal line and so is not notated - and the
+# recording's first sound is at 0.16 s, so bar 1 is the top of the record. tools/find-start.py could
+# not settle it (its best answer beat the next by 1.05x, which is noise), and the vocal entry could
+# not be heard out of a mix this dense, so this is read off the start of the recording rather than
+# measured. If the words run early or late, move this line by ear; one beat here is 0.6 s.
+track start: 0.2
 
 [Intro]
 # bars 1-9: the piano and band, no words

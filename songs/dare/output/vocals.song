@@ -12,7 +12,8 @@
 title: DARE
 artist: Gorillaz
 key: Gm
-beat: none
+# beat: a four-on-the-floor funk groove rather than a backbeat.
+beat: disco
 bpm: 120
 time: 4/4
 bars: 122

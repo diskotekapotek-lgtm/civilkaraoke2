@@ -1,0 +1,68 @@
+# Sweet Caroline, from input/lyrics chords.pdf.
+#
+# That page's heading says "Key: B", tuning E A D G B E with no capo, and 127 bpm, so its chords are
+# already in the key the notation is written in: five sharps, B major. Nothing had to be moved.
+# Listening agreed - output/heard.txt says B, 126.4 bpm, 4/4 - but the sheet is what this follows.
+#
+# Where a bar line falls is read off input/vocals.pdf, which is the half of the song that knows the
+# beats; the chords page only prints chord names over words, with no bars of its own. The notation's
+# own bar numbers give the sections:
+#
+#     Intro      bars 1-7     a seven-bar multirest
+#     Verse 1    bars 8-23
+#     Pre-Chorus bars 24-33
+#     Chorus     bars 34-45
+#     Verse 2    bars 46-61
+#     Pre-Chorus bars 62-71
+#     Chorus     bars 72-83
+#     Interlude  bars 84-90   a seven-bar multirest
+#     Outro      bars 91-106
+#
+# The verses are firm: each printed line of words is two bars, and the chord changes with the line.
+# Two places are a reading rather than a certainty, and are worth a check by ear:
+#   * the three chords the page prints together over "But now I" at the end of each chorus (E, D#m7,
+#     C#m7). They are put in the last two bars of the chorus, 44-45 and 82-83.
+#   * the intro and the interlude, which are multirests with no words to hang a chord on. The page
+#     prints F#7 for both, and it is held for all seven bars.
+
+[Intro]
+# bars 1-7
+| F#7 | - | - | - | - | - | - |
+
+[Verse 1]
+# bars 8-23
+| B | - | E | - | B | - | F# | - |
+| B | - | E | - | B | - | F# | - |
+
+[Pre-Chorus]
+# bars 24-33
+| B | - | G#m/B | - | F#7 | - | E | - | F# | - |
+
+[Chorus]
+# bars 34-45
+| B | E | F# | - | - | - |
+| B | E | F# | - | E D#m7 | C#m7 |
+
+[Verse 2]
+# bars 46-61
+| B | - | E | - | B | - | F# | - |
+| B | - | E | - | B | - | F# | - |
+
+[Pre-Chorus]
+# bars 62-71
+| B | - | G#m/B | - | F#7 | - | E | - | F# | - |
+
+[Chorus]
+# bars 72-83
+| B | E | F# | - | - | - |
+| B | E | F# | - | E D#m7 | C#m7 |
+
+[Interlude]
+# bars 84-90
+| F#7 | - | - | - | - | - | - |
+
+[Outro]
+# bars 91-106
+| B | E | F# | - | - | - |
+| B | E | F# | - | - | - |
+| B | E | F# | - |

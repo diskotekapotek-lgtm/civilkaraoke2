@@ -32,8 +32,15 @@
 # has "oh oh oh"; the missing two are written in here, because that is what is sung.
 title: Dancing On My Own
 artist: Robyn
+# track start: where bar 1 falls in the recording. Robyn's record begins at 0.40 s and the sheet
+# opens with four bars of rest before the first word, so bar 1 is the top of the record. Treat this
+# as a placeholder: the sheet is Calum Scott's cover and the recording is Robyn's, at a different
+# tempo and a different length, so no single number can make the two line up. tools/find-start.py
+# was asked and said so itself - its best answer beat the next by 1.02x, which is nothing.
+track start: 0.4
 key: Db
-beat: none
+# beat: four-on-the-floor synth pop; the kick is on every beat.
+beat: disco
 # bpm below is the one thing here that does NOT come from the sheet. The sheet's own tempo mark is
 # 113, which is Calum Scott's cover; 116.9 is what listening to input/Robyn - Dancing on My Own.mp3
 # measured, written down in output/heard.txt. The user chose the recording's tempo for now, knowing

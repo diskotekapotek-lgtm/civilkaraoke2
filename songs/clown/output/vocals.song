@@ -5,6 +5,8 @@ bpm: 82
 time: 4/4
 bars: 95
 key: A
+# beat: 82 bpm and unhurried, so the plain rock beat would push it.
+beat: ballad
 track: parts/no_vocals.mp3
 # where bar 1 is in the recordings, in seconds
 track start: -2.701

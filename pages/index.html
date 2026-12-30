@@ -25,7 +25,8 @@
 <nav id="bar">
   <button data-v="karaoke" aria-current="false">Karaoke</button>
   <button data-v="chimera" aria-current="false">Chimera</button>
-  <span id="hint"><b>k</b> karaoke · <b>c</b> chimera · <b>esc</b> full screen · <b>←</b> back · <b>h</b> hide this bar</span>
+  <button data-v="video" aria-current="false">Video</button>
+  <span id="hint"><b>k</b> karaoke · <b>c</b> chimera · <b>v</b> video · <b>esc</b> full screen · <b>←</b> back · <b>h</b> hide this bar</span>
 </nav>
 <div id="view"></div>
 
@@ -39,6 +40,9 @@
     // never opens, though it works when its own tab opens it.
     karaoke: `<iframe src="KaraokePlayer.html" allow="midi; autoplay; microphone; speaker-selection; screen-wake-lock; clipboard-write"></iframe>`,
     chimera: `<iframe src="KaraokePlayer2.html" allow="midi; autoplay"></iframe>`,
+    // The Pi's camera and its effects, over WebRTC. This is the proving ground: if the picture
+    // arrives here it will arrive behind the menu later. Nothing else on this page needs it.
+    video: `<iframe src="VideoTest.html" allow="autoplay"></iframe>`,
   };
   const view = document.getElementById("view"), bar = document.getElementById("bar");
   const keep = (k, v) => localStorage.setItem("mac." + k, v);
@@ -71,6 +75,7 @@
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey) return;
     if (e.key === "k") show("karaoke");
     if (e.key === "c") show("chimera");
+    if (e.key === "v") show("video");
     if (e.key === "Escape") fullscreen();
     if (e.key === "h") bar.hidden = !bar.hidden;
   });

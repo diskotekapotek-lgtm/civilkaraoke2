@@ -20,7 +20,8 @@
 title: California Dreamin'
 artist: The Mamas & The Papas
 key: C#m
-beat: none
+# beat: folk rock in straight eighths, with the backbeat on 2 and 4.
+beat: rock
 bpm: 112
 time: 4/4
 bars: 74

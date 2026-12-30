@@ -81,6 +81,15 @@ often, and a decision kept only in a command is lost the first time it is.
 makes the player pick `rock` for any 4/4 song without saying so, which is why `song-to-songbook.py` now
 always writes the line.
 
+A song file with no `beat:` line of its own gets the plain beat for its time signature — `rock` for 4/4,
+`waltz` for 3/4 — and the run says that it chose rather than was told. It used to get `none`, on the
+grounds that a song played along to its own record wants no drums; but the night is played live as often
+as not, and `none` only meant the player picked `rock` silently a moment later. Writing `beat: none` in
+the song file still means no drums at all, and is the right line for a song that really does play to its
+record. The beats are `rock`, `ballad`, `disco`, `shuffle`, `bossa` and `rumba` for 4/4, `waltz` and
+`waltzrock` for 3/4. Which one a song wants is a musical judgement, so it belongs in the song file with a
+comment saying why, not in a command line.
+
 Pitch is required by `chimera/song.py` but read only by the Chimera tab, for the singing and the falling-note
 guide. The songbook entry depends on the words, their syllable splits and their beats, and nothing else.
 
