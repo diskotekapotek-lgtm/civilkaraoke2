@@ -670,6 +670,23 @@ addEventListener("keydown",e=>{
 addEventListener("keyup",e=>{if(document.body.dataset.screen==="play"&&e.key===" "){e.preventDefault();tapKey(false)}});
 addEventListener("beforeunload",e=>{if(run){stop();e.preventDefault()}});
 $("bGet").hidden=!cfg.url;reload();home();openMidi();
+
+// Puts songs into the songbook without being asked. A song the songbook already holds is left
+// exactly as it is, with whatever edits and timing it has, so this is safe to run every time.
+function bringIn(text){
+  if(!text) return;
+  const have=new Set(book.map(songId)),fresh=splitBook(text).filter(s=>!have.has(songId(s))&&have.add(songId(s)));
+  if(fresh.length){book.push(...fresh);saveBook();home();}
+}
+// Songs baked into this page by make-standalone.py, for the single file that needs no server.
+const BUNDLED="";
+bringIn(BUNDLED);
+// Songs made by song-to-songbook.py are written to karaoke-songs.txt beside this page. When the page
+// is served (python serve.py, or start.cmd) they are picked up on their own, so a song you have just
+// made is in the list on the front page without being fetched by hand. Opened as a plain file there
+// is nothing to fetch, and only the bundled songs and whatever is already saved show up.
+if(location.protocol.startsWith("http")) fetch("karaoke-songs.txt",{cache:"no-store"})
+  .then(r=>r.ok?r.text():"").then(bringIn).catch(()=>{});
 </script>
 </body>
 </html>

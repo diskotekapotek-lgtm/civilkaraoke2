@@ -25,6 +25,7 @@
 <nav id="bar">
   <button data-v="karaoke" aria-current="false">Karaoke</button>
   <button data-v="chimera" aria-current="false">Chimera</button>
+  <button data-v="play" aria-current="false">New player</button>
   <span id="hint"><b>k</b> karaoke · <b>c</b> chimera · <b>f</b> full screen · <b>h</b> hide this bar</span>
 </nav>
 <div id="view"></div>
@@ -35,6 +36,7 @@
   const SRC = {
     karaoke: `<iframe src="KaraokePlayer.html" allow="midi; screen-wake-lock; clipboard-write"></iframe>`,
     chimera: `<iframe src="chimera.html" allow="midi; autoplay"></iframe>`,
+    play: `<iframe src="KaraokePlayer2.html" allow="midi; autoplay"></iframe>`,
   };
   const view = document.getElementById("view"), bar = document.getElementById("bar");
   const keep = (k, v) => localStorage.setItem("mac." + k, v);

@@ -7,6 +7,8 @@ time: 4/4
 bars: 122
 # the text that scrolls over a video
 sheet: lyrics chords.pdf
+# where bar 1 falls in the recording, found by find-start.py and worth checking by ear
+track start: 0.73
 
 [Intro]
 _/.5 It's/.5/Bb3 co-/.25/Bb3 ming/.25/Bb3 up,/.5/Bb3 _/.5 it's/.5/Bb3 co-/.25/Bb3 ming/.25/Bb3 up/.5/Bb3 |

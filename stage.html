@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chimera — the stage</title>
+<script type="importmap">{"imports": {"three": "/karaoke/chimera/three/three.module.js", "three/addons/": "/karaoke/chimera/three/addons/"}}</script>
+<style>
+  :root { --bg:#000; --fg:#e8e8ea; --dim:#8a8d93; --line:#23262b; --hit:#b6ff00; --warn:#ff6b6b; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #0b0c0e; color: var(--fg); display: flex; flex-direction: column;
+         font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; gap: 10px; align-items: center; padding: 8px 12px;
+           border-bottom: 1px solid var(--line); flex: 0 0 auto; flex-wrap: wrap; }
+  select, button { background: #15171a; color: var(--fg); border: 1px solid var(--line);
+                   border-radius: 7px; padding: 6px 11px; font: inherit; }
+  button { cursor: pointer; } button:hover:not(:disabled) { border-color: #3a3f47; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.on { background: var(--hit); color: #0b0c0e; border-color: var(--hit); }
+  #say { color: var(--dim); margin-left: auto; text-align: right; } #say.bad { color: var(--warn); }
+
+  /* The stage: the head bottom left, the words down the middle, the keys bottom right. */
+  #stage { flex: 1 1 auto; position: relative; overflow: hidden; background: var(--bg); min-height: 0; container-type: size; }
+  #shade { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+           background: radial-gradient(50cqh 52cqh at 18cqh 80%, #000000b8 35%, #0000), linear-gradient(90deg, #0000, #00000078 28%, #00000078 72%, #0000); }
+  #only { position: absolute; z-index: 3; mix-blend-mode: screen; height: 56%; width: max(46cqh, 30cqw); left: 1%; bottom: 0; pointer-events: none; }
+  #only canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #only.roam, #only.body { height: 86%; width: max(62cqh, 36cqw); }
+  #lines { --line: .5; position: absolute; z-index: 3; height: 100%; top: 0; left: 50%; translate: -39%;
+           width: min(56cqw, 100cqh); box-sizing: content-box; padding-right: 28px;
+           mask-image: linear-gradient(#0000, #000 16%, #000 84%, #0000); }
+  #keys { position: absolute; z-index: 4; right: 1.5%; bottom: 2%; width: 32%; height: 34%; pointer-events: none; }
+  #count { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none;
+           font: 700 22vh/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 4vh #000; }
+  #count[hidden] { display: none; }
+  @container (max-aspect-ratio: 1) { #only { height: 30%; width: 60%; left: 0; } #lines { height: 78%; --line: .6; translate: -50%; width: calc(92cqw - 28px); } }
+  @font-face { font-family: Hershey; src: url(/karaoke/chimera/fonts/AVHersheySimplexLight.otf); font-weight: 100 400; }
+  @font-face { font-family: Hershey; src: url(/karaoke/chimera/fonts/AVHersheySimplexMedium.otf); font-weight: 401 900; }
+  @font-face { font-family: Archivo; src: url(/karaoke/chimera/fonts/archivo-latin.woff2); font-weight: 100 900; }
+</style>
+</head>
+<body>
+<header>
+  <select id="song" aria-label="Song"></select>
+  <button id="go" disabled>Play</button>
+  <button id="sound" disabled title="Chimera sings through this computer">Sound off</button>
+  <select id="look" aria-label="How Chimera is drawn">
+    <option value="head">Head</option><option value="roam">Roaming</option><option value="body">Whole body</option>
+  </select>
+  <span id="say">Loading songs…</span>
+</header>
+
+<div id="stage">
+  <div id="only"><canvas id="deep"></canvas><canvas id="words"></canvas></div>
+  <canvas id="lines"></canvas>
+  <canvas id="keys"></canvas>
+  <div id="shade"></div>
+  <div id="count" hidden></div>
+</div>
+
+<script type="module">
+import { head, pitch } from "/karaoke/chimera-view.js";
+import { text } from "/karaoke/backdrop.js";
+
+const $ = id => document.getElementById(id);
+const say = (t, bad) => { $("say").textContent = t; $("say").className = bad ? "bad" : ""; };
+const KEEP = "pc.stage", kept = JSON.parse(localStorage.getItem(KEEP) || "{}");
+const save = () => localStorage.setItem(KEEP, JSON.stringify(kept));
+
+// ---- the song ---------------------------------------------------------------------------------
+// notes[] is every note in order with the syllable it carries, in seconds, which is what the
+// falling-note screen and the scrolling words both want.
+let song = null, notes = [], voice = "male";
+
+function flatten(s) {
+  const sec = 60 / s.bpm, out = [];
+  s.lines.forEach((line, li) => line.syllables.forEach(syl => syl.notes.forEach((n, i) => out.push({
+    t0: n.start * sec, t1: (n.start + n.len) * sec, midi: n.pitch,
+    text: i === 0 ? syl.text : "", hold: i > 0, line: li,
+  }))));
+  return out.sort((a, b) => a.t0 - b.t0);
+}
+
+async function pickSong(id) {
+  stop();
+  say("Loading " + id + "…");
+  const r = await fetch("/api/song/" + encodeURIComponent(id)), got = await r.json();
+  if (!r.ok) { song = null; notes = []; $("go").disabled = true; return say(got.error || "could not load", true); }
+  song = got; notes = flatten(got); kept.song = id; save(); $("go").disabled = false;
+  const had = await words.set(song);                  // false when the song has no scrolling words yet
+  say(`${song.title} — ${song.artist} · ${song.bpm} bpm · ${notes.length} notes` +
+      (had ? "" : " · no scrolling words: run make-lyrics.py for this song"), !had);
+}
+
+// ---- the clock --------------------------------------------------------------------------------
+// Seconds since bar 1, from performance.now(), with four beats of count-in. Everything on the stage
+// reads this one clock, so the words cannot drift from the notes under them.
+let run = null;
+const secNow = () => run ? (performance.now() - run.zero) / 1000 : null;
+
+function play() {
+  if (!song) return;
+  run = {zero: performance.now() + 4 * 60000 / song.bpm};
+  $("go").textContent = "Stop";
+}
+function stop() { run = null; $("go").textContent = "Play"; for (const p of [...down]) noteOff(p); $("count").hidden = true; }
+$("go").onclick = () => run ? stop() : play();
+
+// ---- the three screens ------------------------------------------------------------------------
+// now(): what every screen reads. t is seconds from bar 1, or null before Play.
+const liveTele = {message: () => engine?.latest, indexAt: () => 0};
+const now = () => ({
+  voice, ring: false, look: $("look").value,
+  tele: ready && engine.latest ? liveTele : null,
+  t: secNow(), from: 0,
+  syllable: ready ? sing.sungNow() : null,
+  beat: run && song ? secNow() * song.bpm / 60 : null,
+});
+
+const words = text($("lines"), now, () => {});        // the scrolling words from the "lyrics chords" PDF
+pitch($("keys"), now, () => notes);                   // the falling notes over the keyboard
+let deep = null, flat = null;
+function look() {                                     // 3D if it will run here, the drawn head if not
+  $("only").className = $("look").value;
+  deep ??= import("/karaoke/chimera-3d.js")
+    .then(m => m.figure($("deep"), $("words"), now))
+    .catch(e => { console.error(e); flat ??= head($("deep"), now, true); say("The 3D head could not start here, so the drawn one is used.", true); });
+}
+$("look").value = kept.look ?? "head";
+$("look").onchange = () => { kept.look = $("look").value; save(); look(); };
+
+// the count-in, so you know when bar 1 arrives
+requestAnimationFrame(function tick() {
+  requestAnimationFrame(tick);
+  const t = secNow();
+  if (t === null || t >= 0) return void ($("count").hidden = true);
+  $("count").hidden = false;
+  $("count").textContent = Math.ceil(-t * song.bpm / 60);
+});
+
+// ---- the voice --------------------------------------------------------------------------------
+let engine = null, sing = null, PRESETS = null, ready = false;
+const down = new Set();
+
+async function startSound() {
+  if (ready) return true;
+  try {
+    say("Starting the voice…");
+    const [{engine: e}, s, {PRESETS: p}] = await Promise.all([
+      import("/karaoke/chimera/audio/AudioEngine.js"),
+      import("/karaoke/chimera/ui/singing.js"),
+      import("/karaoke/chimera/ui/body.js")]);
+    engine = e; sing = s; PRESETS = p;
+    await engine.start(); engine.setBody(PRESETS[voice]); sing.ensureDictionary();
+    sing.useSing.getState().setLyrics(notes.filter(n => n.text).map(n => n.text).join(" "));
+    ready = true; $("sound").textContent = "Sound on"; $("sound").classList.add("on");
+    say("Sound on. Each key sings the next syllable.");
+    return true;
+  } catch (err) { say("The voice could not start: " + (err.message || err), true); return false; }
+}
+$("sound").onclick = () => startSound();
+
+function noteOn(p, v = 100) { if (down.has(p)) return; down.add(p); if (ready) sing.singNoteOn(p, v / 127, PRESETS[voice]); }
+function noteOff(p) { if (!down.delete(p)) return; if (ready) sing.singNoteOff(p, PRESETS[voice]); }
+
+// ---- what plays the notes -----------------------------------------------------------------------
+// The APC Key 25 mk2 shows two ports: its keys, and its pads and knobs. Only the keys play here.
+let autoSound = false;
+const maybeSound = () => { if (autoSound && !ready) startSound(); };
+$("sound").addEventListener("click", () => { autoSound = true; }, {once: true});
+
+if (navigator.requestMIDIAccess) navigator.requestMIDIAccess({sysex: false}).then(access => {
+  const wire = () => {
+    const names = [];
+    for (const input of access.inputs.values()) {
+      names.push(input.name);
+      input.onmidimessage = m => {
+        const [s, d1, d2] = m.data, kind = s & 0xF0;
+        if (kind === 0x90 && d2 > 0) { maybeSound(); noteOn(d1, d2); } else if (kind === 0x80 || kind === 0x90) noteOff(d1);
+      };
+    }
+    if (names.length && !ready) say(`MIDI in: ${names.join(", ")}`);
+  };
+  access.onstatechange = wire; wire();
+}, () => say("MIDI is blocked. Allow it for this page in Chrome, then reload.", true));
+
+const LETTERS = "awsedftgyhujk", BASE = 60;
+let octave = 0;
+addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.key === " ") { e.preventDefault(); return run ? stop() : play(); }
+  if (e.key === "z") return void (octave = Math.max(-2, octave - 1));
+  if (e.key === "x") return void (octave = Math.min(2, octave + 1));
+  const i = LETTERS.indexOf(e.key.toLowerCase());
+  if (i >= 0 && !e.repeat) { maybeSound(); noteOn(BASE + i + 12 * octave); }
+});
+addEventListener("keyup", e => {
+  const i = LETTERS.indexOf(e.key.toLowerCase());
+  if (i >= 0) noteOff(BASE + i + 12 * octave);
+});
+
+// ---- start ---------------------------------------------------------------------------------------
+look();
+try {
+  const list = await (await fetch("/api/songs")).json();
+  $("song").innerHTML = list.map(s => `<option value="${s.id}">${s.title} — ${s.artist}</option>`).join("");
+  if (!list.length) throw new Error("there are no songs in chimera/songs");
+  $("song").value = list.some(s => s.id === kept.song) ? kept.song : list[0].id;
+  $("song").onchange = () => pickSong($("song").value);
+  await pickSong($("song").value);
+} catch (e) { say("Could not read the songs: " + (e.message || e), true); }
+</script>
+</body>
+</html>

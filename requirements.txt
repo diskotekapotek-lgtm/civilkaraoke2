@@ -1,0 +1,31 @@
+# The sheet path needs nothing at all beyond Python 3.11 or newer: serve.py,
+# song-to-songbook.py and chimera/song.py are standard library only.
+#
+#     python serve.py
+#     python song-to-songbook.py songs/frank/my-way.song --chords songs/frank/chords.txt
+#
+# The two listening scripts, mp3-to-karaoke.py and song-to-karaoke.py, already carry the
+# list below inside them (PEP 723) and are meant to be run with uv, which installs it into
+# a throwaway environment and picks the CPU build of torch on Linux:
+#
+#     uv run mp3-to-karaoke.py "My song.mp3"
+#
+# The same set is spelled out here for pip, if uv is not an option. Those two scripts want
+# Python 3.11 or 3.12 — not 3.13 or newer — and on Linux add
+#     --extra-index-url https://download.pytorch.org/whl/cpu
+# or pip will fetch the much larger CUDA build of torch.
+numpy<2.3
+scipy
+setuptools<81
+torch>=2.4,<2.9
+torchaudio>=2.4,<2.9
+torchcodec<0.8
+demucs==4.1.0
+beat-this==1.1.0
+lv-chordia==1.1.0
+faster-whisper==1.2.1
+imageio-ffmpeg
+certifi
+
+# Only for writing a song file by hand: renders a vocals PDF large enough to read the notes.
+pymupdf

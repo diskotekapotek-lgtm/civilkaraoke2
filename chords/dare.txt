@@ -1,0 +1,52 @@
+# Dare, from songs/gorillaz/lyrics chords.pdf (Ultimate Guitar, official). 122 bars.
+# key: Gm        <- update.py passes this to song-to-songbook.py, so a rebuild keeps it.
+#                   Without it the key is worked out from the chords, which gives G major here:
+#                   G and Bb are both major triads and do not spell a minor key on their own.
+# The whole song is G and Bb. The chords page puts a name above a word rather than on a bar line,
+# so each change is written on the bar holding the word it sits over.
+
+[Intro]
+          | G | G | G | G | G | G | G | G |
+          | Bb | G | G | G |
+
+[Chorus]
+          | G | G | G | G |
+          | Bb | G | G | G |
+          | G | G | G | Bb |
+          | Bb | G | G | G |
+          | G |
+
+[Verse 1]
+          | G | G | G | G |
+          | Bb | Bb | G | G |
+          | G | G | G | G |
+          | Bb | G | G | G |
+
+[Chorus]
+          | G | G | G | G |
+          | Bb | G | G | G |
+          | G | G | G | Bb |
+          | Bb | G | G | G |
+
+[Verse 2]
+          | G | G | G | G |
+          | Bb | Bb | G | G |
+          | G | G | G | G |
+          | Bb | Bb | G | G |
+          | G |
+
+[Chorus]
+          | G | G | G | G |
+          | Bb | G | G | G |
+          | G | G | G | Bb |
+          | Bb | G | G | G |
+
+[Chorus]
+          | G | G | G | G |
+          | Bb | G | G | G |
+          | G | G | G | Bb |
+          | Bb | G | G | G |
+
+[Outro]
+          | G | Bb | G | G | G | G |
+          | G | G | G | G | G | G |

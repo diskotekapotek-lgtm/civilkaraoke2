@@ -1,0 +1,2 @@
+artist: Frank Sinatra
+title: My Way
