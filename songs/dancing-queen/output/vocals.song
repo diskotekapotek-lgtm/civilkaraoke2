@@ -1,0 +1,113 @@
+# Dancing Queen, read by hand from songs/dancing-queen/input/vocals.pdf on 2026-12-30.
+# Format: see README.md
+# Ultimate Guitar vocal sheets are guitar notation: they sound an octave lower than they are
+# written. Every note below is written one octave down from the printed one, so the first sung
+# note, printed on the second ledger line above the staff as C6, is C5 here.
+# The key signature is three sharps and the chords page says "Key: A", so key: A is read off the
+# sheet. Listening to the recording agreed: output/heard.txt says A, 100.8 bpm, 4/4.
+# The sheet's tempo mark is a quarter note = 100, and the chords page says 100 bpm too.
+# beat: none because Dancing Queen is played along to its own record, which has drums of its own.
+# The sheet's last numbered bar is 96 and it carries a two-bar multirest, so the song is 97 bars.
+# The intro, bars 1-9, is printed as notes with no words under them, so it is written as rests.
+# The words of bars 32, 33, 61, 62 and 63 are cut off at the foot of a page in this PDF, so their
+# spelling is taken from input/lyrics chords.pdf, which prints the same lines whole.
+title: Dancing Queen
+artist: ABBA
+key: A
+beat: none
+bpm: 100
+time: 4/4
+bars: 97
+track: ABBA - Dancing Queen.mp3
+sheet: lyrics chords.pdf
+
+[Intro]
+# bars 1-9: the piano and band, no words
+_/4 | _/4 | _/4 | _/4 | _/4 | _/4 | _/4 | _/4 | _/4 |
+
+[Chorus]
+# bars 10-19
+You/.75/C5 can/.25/B4 ~/.5/B4 dance/.5/B4 ~/2/B4 |
+You/.75/C5 can/.25/B4 ~/.5/B4 jive/.5/B4 ~/1/B4 ~/1/C5 |
+Ha-/.6667/A4 ving/.6667/B4 the/.6667/G4 time/.6667/A4 of/.6667/B4 your/.6667/G4 |
+life/.25/A4 ~/.25/G4 ~/.5/F4 ~/1/F4 ~/.6667/C5 ~/.6667/B4 ~/.6667/A4 |
+See/.75/G4 that/.25/A4 ~/.5/A4 girl/.5/A4 ~/2/A4 |
+Watch/.75/G4 that/.25/A4 ~/.5/A4 scene/.5/A4 ~/1/A4 Dig/.25/B4 in/.5/A4 the/.25/A4 |
+dan-/.75/G4 cing/.25/A4 ~/.5/A4 queen/.5/A4 ~/2/A4 | ~/4/A4 |
+_/4 | _/4 |
+
+[Verse 1]
+# bars 20-37
+Fri-/.5/C4 day/.25/E4 night/.25/E4 ~/.25/E4 and/.5/E4 the/.25/E4 lights/.5/E4 are/.5/E4 low/1/F4 | ~/4/F4 |
+Loo-/.25/C4 king/.5/E4 out/.25/E4 ~/.25/E4 for/.5/E4 a/.25/C4 place/.5/E4 to/.5/E4 go/.5/B3 ~/.5/C4 | ~/3/C4 ~/.25/C4 ~/.25/B3 ~/.5/A3 |
+Where/.5/B3 they/.25/B3 play/.25/B3 ~/.25/B3 the/.25/B3 right/.5/B3 mu-/.5/C4 sic/.5/C4 _/1 |
+Get-/.5/B3 ting/.25/B3 in/.25/B3 ~/.25/B3 the/.25/B3 swing/.5/C4 ~/1/C4 You/.3333/B3 come/.3333/A3 to/.3333/G3 |
+look/.75/E3 for/.25/F3 a/.5/F3 king/.5/F3 ~/2/F3 |
+_/4 |
+A-/.5/C4 ny-/.25/E4 bo-/.25/E4 ~/.25/E4 dy/.5/E4 could/.25/E4 be/.5/E4 that/.5/E4 guy/1/F4 | ~/4/F4 |
+Night/.25/C4 is/.5/E4 young/.25/E4 ~/.25/E4 and/.5/E4 the/.25/C4 mu-/.5/E4 sic's/.5/E4 high/.5/B3 ~/.5/C4 | ~/3/C4 ~/.25/C4 ~/.25/B3 ~/.5/A3 |
+With/.5/B3 a/.25/B3 bit/.25/B3 ~/.25/B3 of/.25/B3 rock/.5/B3 mu-/.5/C4 sic/.5/C4 _/1 |
+Ev-/.5/B3 'ry-/.25/B3 thing/.25/B3 ~/.25/B3 is/.25/B3 fine/.5/C4 ~/1/C4 You're/.3333/B3 in/.3333/A3 the/.3333/G3 |
+mood/.75/E3 for/.25/F3 a/.5/F3 dance/.5/F3 ~/2/F3 |
+_/2 And/.6667/A3 when/.6667/B3 you/.6667/C4 |
+get/.75/C4 the/.25/D4 ~/.5/D4 chance/.5/D4 ~/.25/D4 ~/.25/C4 ~/.5/B3 ~/1/B3 |
+_/2 You/.6667/E4 are/.6667/F4 the/.6667/G4 |
+
+[Chorus]
+# bars 38-57
+dan-/.75/G4 cing/.25/A4 ~/.5/A4 queen/.5/A4 ~/2/A4 |
+Young/.75/G4 and/.25/A4 ~/.5/A4 sweet/.5/A4 ~/1/A4 On-/.5/B4 ly/.5/A4 |
+se-/.75/G4 ven-/.25/A4 ~/.5/A4 teen/.5/A4 ~/2/A4 |
+_/4 |
+Dan-/.75/G4 cing/.25/A4 ~/.5/A4 queen/.5/A4 ~/2/A4 |
+Feel/.75/G4 the/.25/A4 ~/.5/A4 beat/.5/A4 ~/.5/A4 from/.5/B4 ~/.25/B4 the/.75/A4 |
+tam-/.75/B4 bou-/.25/C5 ~/.5/C5 rine/.5/C5 ~/1/C5 ~/1/B4 | ~/.25/C5 ~/.25/B4 ~/.5/A4 ~/3/A4 |
+You/.75/C5 can/.25/B4 ~/.5/B4 dance/.5/B4 ~/2/B4 |
+You/.75/C5 can/.25/B4 ~/.5/B4 jive/.5/B4 ~/1/B4 ~/1/C5 |
+Ha-/.6667/A4 ving/.6667/B4 the/.6667/G4 time/.6667/A4 of/.6667/B4 your/.6667/G4 |
+life/.25/A4 ~/.25/G4 ~/.5/F4 ~/1/F4 ~/.6667/C5 ~/.6667/B4 ~/.6667/A4 |
+See/.75/G4 that/.25/A4 ~/.5/A4 girl/.5/A4 ~/2/A4 |
+Watch/.75/G4 that/.25/A4 ~/.5/A4 scene/.5/A4 ~/1/A4 Dig/.25/B4 in/.5/A4 the/.25/A4 |
+dan-/.75/G4 cing/.25/A4 ~/.5/A4 queen/.5/A4 ~/2/A4 | ~/4/A4 | ~/4/A4 |
+_/4 | _/4 | _/4 |
+
+[Verse 2]
+# bars 58-67
+You're/.5/C4 a/.25/E4 tea-/.25/E4 ~/.25/E4 ser,/.5/E4 you/.25/E4 turn/.5/E4 'em/.5/E4 on/1/F4 | ~/4/F4 |
+Leave/.25/C4 'em/.5/E4 bur-/.25/E4 ~/.25/E4 ning/.5/E4 and/.25/C4 then/.5/E4 you're/.5/E4 _/1 |
+gone/3/B3 ~/.25/C4 ~/.25/B3 ~/.5/A3 |
+Loo-/.5/B3 king/.25/B3 out/.25/B3 ~/.25/B3 for/.25/B3 a-/.5/B3 no-/.5/C4 ther/.5/C4 _/1 |
+A-/.5/B3 ny-/.25/B3 one/.25/B3 ~/.25/B3 will/.25/B3 do/.5/C4 ~/1/C4 You're/.3333/B3 in/.3333/A3 the/.3333/G3 |
+mood/.75/E3 for/.25/F3 a/.5/F3 dance/.5/F3 ~/2/F3 |
+_/2 And/.6667/A3 when/.6667/B3 you/.6667/C4 |
+get/.75/C4 the/.25/D4 ~/.5/D4 chance/.5/D4 ~/2/D4 | ~/2/D4 You/.75/E4 are/.25/F4 ~/.5/F4 the/.5/G4 |
+
+[Chorus]
+# bars 68-84
+dan-/.75/G4 cing/.25/A4 ~/.5/A4 queen/.5/A4 ~/2/A4 |
+Young/.75/G4 and/.25/A4 ~/.5/A4 sweet/.5/A4 ~/1/A4 On-/.5/B4 ly/.5/A4 |
+se-/.75/G4 ven-/.25/A4 ~/.5/A4 teen/.5/A4 ~/2/A4 |
+_/4 |
+Dan-/.75/G4 cing/.25/A4 ~/.5/A4 queen/.5/A4 ~/2/A4 |
+Feel/.75/G4 the/.25/A4 ~/.5/A4 beat/.5/A4 ~/.5/A4 from/.5/B4 ~/.25/B4 the/.75/A4 |
+tam-/.75/B4 bou-/.25/C5 ~/.5/C5 rine/.5/C5 ~/1/C5 ~/1/B4 | ~/.25/C5 ~/.25/B4 ~/.5/A4 ~/3/A4 |
+You/.75/C5 can/.25/B4 ~/.5/B4 dance/.5/B4 ~/2/B4 |
+You/.75/C5 can/.25/B4 ~/.5/B4 jive/.5/B4 ~/1/B4 ~/1/C5 |
+Ha-/.6667/A4 ving/.6667/B4 the/.6667/G4 time/.6667/A4 of/.6667/B4 your/.6667/G4 |
+life/.25/A4 ~/.25/G4 ~/.5/F4 ~/1/F4 ~/.6667/C5 ~/.6667/B4 ~/.6667/A4 |
+See/.75/G4 that/.25/A4 ~/.5/A4 girl/.5/A4 ~/2/A4 |
+Watch/.75/G4 that/.25/A4 ~/.5/A4 scene/.5/A4 ~/1/A4 Dig/.25/B4 in/.5/A4 the/.25/A4 |
+dan-/.75/G4 cing/.25/A4 ~/.5/A4 queen/.5/A4 ~/2/A4 |
+_/4 | _/4 |
+
+[Outro]
+# bars 85-97
+_/3 Dig/.25/B4 in/.5/A4 the/.25/A4 |
+dan-/.75/G4 cing/.25/A4 ~/.5/A4 queen/.5/A4 ~/2/A4 | ~/3/A4 _/1 |
+_/4 |
+_/3 Dig/.25/B4 in/.5/A4 the/.25/A4 |
+dan-/.75/G4 cing/.25/A4 ~/.5/A4 queen/.5/A4 ~/2/A4 | ~/3/A4 _/1 |
+_/4 |
+_/3 Dig/.25/B4 in/.5/A4 the/.25/A4 |
+dan-/.75/G4 cing/.25/A4 ~/.5/A4 queen/.5/A4 ~/2/A4 | ~/3/A4 _/1 |
+_/4 | _/4 |

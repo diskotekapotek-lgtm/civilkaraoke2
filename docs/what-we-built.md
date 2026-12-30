@@ -213,6 +213,24 @@ never heard. Everything up to the moment of making a sound is known to work.
 
 ## Known problems, worst first
 
+**Dancing on My Own has a sheet and a recording from two different performances, and its tempo is
+provisional.** Both PDFs in `songs/dancing-on-my-own/input/` are the Calum Scott cover — the notation
+is headed "OFFICIAL DANCING ON MY OWN CHORDS & TABS by Calum Scott" and the chords page says
+"Capo: 1st fret, Key: Db" — while `input/Robyn - Dancing on My Own.mp3` is Robyn's original, which
+listening measured at key B, 116.9 bpm, 136 bars. The sheet is 120 bars at 113. So the song file
+describes one performance and the recording beside it is another: the falling notes and the words are
+right for the sheet, and playing that mp3 underneath them will not line up.
+
+Asked to decide, the user chose to go on with what is in the folder, and to **assume the recording's
+tempo for now** — `bpm: 116.9` is written in the head of `output/vocals.song` in place of the sheet's
+113, with a comment saying so. **That number is expected to need fixing.** Only the tempo was taken
+from the recording; every beat position is still the sheet's, which is the project's rule.
+
+Settling it properly means deciding which performance this song is for, and then either putting a
+Calum Scott recording in `input/` and finding `track start:` against it, or finding Robyn sheets and
+transcribing again. Until then the song is usable for a band playing live off the chart — the key and
+the chords reach Logic and nothing depends on the record — and not usable for playing along to.
+
 **Dare has no `track start:`.** The chart's bar 1 and the recording's bar 1 are not the same
 moment, so the falling notes sit slightly ahead of or behind the record. Two attempts to find the
 offset by measurement both failed, and the second one failed usefully: matching the chart's own

@@ -1,0 +1,46 @@
+# Dancing Queen, read by hand from songs/dancing-queen/input/lyrics chords.pdf on 2026-12-30.
+# That page prints a chord name only where it changes, above the word it falls on, so each change
+# below is placed in the bar that word is sung in, and the bars in between carry the chord before
+# them on, written -. Where two or more changes land inside one bar they are written side by side
+# and share the bar evenly.
+# The page's own heading says Key: A, which is why the song file says so too.
+# A # comment has to be a whole line here, so the bar numbers sit above their row, not beside it.
+# Two readings were judgement calls, and both are marked below where they happen.
+
+[Intro]
+# bars 1-9. The page prints eleven chords for these nine bars, so the last four, the descending
+# bass A E/G# D/F# A/E, are paired up two to a bar.
+| A | D/A | A | D/A | A | D/A | C#m/A | A E/G# | D/F# A/E |
+
+[Chorus]
+# bars 10-19
+| E | C#/F | F#m | D#dim | D | Bm E | A D/A | A D/A | A D/A | A D/A |
+
+[Verse 1]
+# bars 20-37. Bar 37 is the fill under "You are the": the page prints E E6 E7 E Eadd9 there, and
+# the second E is left out so the bar holds four.
+| A | D/A | A | F#m | E Esus4 | E Esus4 | E F#m | E F#m |
+| A | D/A | A | F#m | E Esus4 | E Esus4 | E F#m | E F#m |
+| Bsus2 Bm | E E6 E7 Eadd9 |
+
+[Chorus]
+# bars 38-57
+| A | D/A A | - | D/A | A | D/A | C#m/A | A E/G# D/F# A/E |
+| E | C#/F | F#m | D#dim | D | Bm E | A D/A |
+| A | D/A A | D/A A | D/A | A |
+
+[Verse 2]
+# bars 58-67
+| A | D/A | A | F#m | E Esus4 | E Esus4 | E F#m | E F#m |
+| Bsus2 Bm | E E6 E7 Eadd9 |
+
+[Chorus]
+# bars 68-84
+| A | D/A A | - | D/A | A | D/A | C#m/A | A E/G# D/F# A/E |
+| E | C#/F | F#m | D#dim | D | Bm | A | D/A A | D/A |
+
+[Outro]
+# bars 85-97: the dancing queen vamp, A over a D bass, to the end
+| - | A D/A | A | D/A |
+| - | A D/A | A | D/A |
+| - | A D/A | A | D/A A | D/A |

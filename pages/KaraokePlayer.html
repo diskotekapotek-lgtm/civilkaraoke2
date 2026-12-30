@@ -158,12 +158,13 @@ dialog [hidden]{display:none}
 </section>
 
 <section class="screen" id="play">
-  <div id="head"><b id="pTitle"></b><span id="pKey"></span><span id="pBpm"></span><span id="pTime"></span><span id="pTap" class="push"></span></div>
+  <div id="head"><b id="pTitle"></b><span id="pKey"></span><span id="pBpm"></span><span id="pTime"></span><label id="pTrackWrap" hidden><input type="checkbox" id="pTrack"> Backing track</label><span id="pTap" class="push"></span></div>
   <div id="cue"><b id="cWord"></b><span id="cDots"></span><span id="cInfo"></span><span id="count"></span></div>
   <div id="words"><div id="cur" class="lyr"></div><div id="next" class="lyr"></div></div>
   <div id="lane"></div>
 </section>
 
+<audio id="backing" preload="auto"></audio>
 <video id="cam" muted playsinline></video>
 <div id="chimeraBox"></div>
 
@@ -298,7 +299,7 @@ function chordPitches(name){
 
 /* ---------- song text -> timed song ---------- */
 function parseSong(src){
-  const s={src,title:"Untitled",artist:"",bpm:100,beats:4,beat:"",count:0,per:1,timing:null,mel:[],errors:[]};
+  const s={src,title:"Untitled",artist:"",bpm:100,beats:4,beat:"",count:0,per:1,timing:null,mel:[],track:"",start:0,errors:[]};
   let keyText="";
   const body=src.split(/\r?\n/).filter(l=>{
     if(/^\s*#/.test(l)) return false;
@@ -316,6 +317,8 @@ function parseSong(src){
       case"count":s.count=parseInt(v)||0;break;
       case"timing":s.timing=v.split(",").map(x=>x.split("-").map(Number));break;
       case"melody":s.mel=v.split(",").filter(x=>x.trim()).map(x=>x.split("-").map(Number));break;   // start-end-note, in beats and MIDI notes
+      case"track":s.track=v;break;              // the song's folder, so its recording can be fetched
+      case"start":s.start=parseFloat(v)||0;break;  // the second of that recording where bar 1 falls
     }
     return false;
   }).join("\n").trim();
@@ -615,7 +618,7 @@ function buildEvents(s,shift,oct=0){
 
 /* ---------- storage and settings ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const cfg=Object.assign({port:"",drums:true,chords:true,melody:true,lead:30,sound:false,off:0,url:"",cam:"",pi:"192.168.0.10",dark:45},store.get("karaoke.cfg",{}));
+const cfg=Object.assign({port:"",drums:true,chords:true,melody:true,lead:30,sound:false,off:0,url:"",cam:"",pi:"192.168.0.10",dark:45,track:false},store.get("karaoke.cfg",{}));
 let book=store.get("karaoke.book",null)||splitBook(STARTER);
 let songs=[];
 function reload(){songs=book.map((src,i)=>({...parseSong(src),i})).sort((a,b)=>a.title.localeCompare(b.title,"sv"));songs.forEach((s,n)=>s.no=n+1);}
@@ -720,6 +723,39 @@ const MODE={regular:0,tuned:1,key:2};
 let mode="regular",song=null,shift=0,oct=0,bpm=100,run=null,lock=null;
 const keyNow=()=>({pc:(song.key.pc+shift+12)%12,minor:song.key.minor});
 
+// The song's own recording, played under the chart and switched on or off while it is playing.
+// The chart's {track:} names the song's folder, so the recording comes from the server at
+// /karaoke/track/<folder>/music; {start:} is the second of that recording where bar 1 falls. Opened
+// as a file rather than through the server there is nowhere to fetch it from, so the box stays
+// hidden. The chart is the clock either way: the recording is moved to match it, never the reverse.
+let syncedAt=0;
+function trackCanPlay(){return served&&!!song&&!!song.track}
+function trackShow(){
+  $("pTrackWrap").hidden=!trackCanPlay();
+  $("pTrack").checked=cfg.track&&trackCanPlay();
+}
+function trackLoad(){
+  const el=$("backing"),want=trackCanPlay()?`/karaoke/track/${encodeURIComponent(song.track)}/music`:"";
+  if(!want){el.removeAttribute("src");return}
+  if(el.getAttribute("src")!==want){el.setAttribute("src",want);el.load()}
+}
+// Puts the recording where the chart has got to. force seeks even when it is nearly right, which is
+// what a fresh switch-on wants; otherwise it only corrects a drift big enough to hear.
+function trackSync(force=false){
+  const el=$("backing");
+  if(!run||!cfg.track||!trackCanPlay()){if(!el.paused)el.pause();return}
+  trackLoad();
+  const at=song.start+(performance.now()-run.zero)/1000;
+  if(at<0||!isFinite(at)){if(!el.paused)el.pause();return}     // still counting in
+  if(el.duration&&at>=el.duration){if(!el.paused)el.pause();return}
+  if(force||Math.abs(el.currentTime-at)>0.2){try{el.currentTime=at}catch{}}
+  if(el.paused)el.play().catch(()=>{});
+}
+function trackTick(){
+  const now=performance.now();
+  if(now-syncedAt<250) return;
+  syncedAt=now;trackSync();
+}
 function start(tap=false,how="regular"){
   if(!song||!song.bars) return;
   if(cfg.sound) audio();
@@ -736,6 +772,7 @@ function start(tap=false,how="regular"){
   $("cDots").replaceChildren(...Array.from({length:song.beats},()=>document.createElement("i")));
   $("pTitle").textContent=song.title;$("pKey").textContent=keyName(keyNow());$("pBpm").textContent=bpm+" BPM";$("pTime").textContent=song.beats+"/4";
   $("pTap").textContent=tap?"Hold space for each syllable":"";
+  trackShow();trackLoad();syncedAt=0;
   $("cur").replaceChildren();$("next").replaceChildren();
   modeOut(run.mode);
   if(run.mode==="regular"){show("play");requestAnimationFrame(draw)}
@@ -743,6 +780,7 @@ function start(tap=false,how="regular"){
   navigator.wakeLock?.request("screen").then(l=>lock=l).catch(()=>{});
 }
 function pump(){
+  trackTick();
   if(!run) return;
   const now=performance.now();
   while(run&&run.i<run.events.length){
@@ -760,6 +798,7 @@ function stop(){
   opening=0;if(!run) return;
   if(run.mode!=="regular"){stage.stop();modeOut("regular")}
   run=null;tick=()=>{};
+  {const el=$("backing");el.pause();try{el.currentTime=0}catch{}}
   const t=performance.now()+AHEAD+20;
   chordOut(null,t);melodyOut(null,t);
   for(const c of [CH.chords,CH.drums,CH.melody]) send([0xb0|c,123,0],t+5);
@@ -1018,6 +1057,12 @@ $("bGet").onclick=async()=>{
 $("bSet").onclick=()=>{midiStatus();$("sDrums").checked=cfg.drums;$("sChords").checked=cfg.chords;$("sSound").checked=cfg.sound;$("sMel").checked=cfg.melody;$("sLead").value=cfg.lead;$("sOff").value=cfg.off;$("sUrl").value=cfg.url;$("sCam").value=cfg.cam;$("sPi").value=cfg.pi;$("sDark").value=cfg.dark;$("set").showModal()};
 $("set").onchange=()=>{cfg.port=$("sPort").value;cfg.drums=$("sDrums").checked;cfg.chords=$("sChords").checked;cfg.sound=$("sSound").checked;cfg.melody=$("sMel").checked;cfg.lead=Math.max(0,Math.min(200,+$("sLead").value||0));cfg.off=+$("sOff").value||0;cfg.url=$("sUrl").value.trim();cfg.cam=$("sCam").value;cfg.pi=$("sPi").value.trim().replace(/^\w+:\/\//,"").replace(/[:\/].*$/,"");cfg.dark=Math.max(0,Math.min(90,+$("sDark").value||0));camera();$("bGet").hidden=!cfg.url;store.set("karaoke.cfg",cfg);midiStatus()};
 $("bDone").onclick=()=>$("set").close();$("set").onclose=()=>$("search").focus();
+// Switching it on part-way through drops the needle where the chart already is, rather than
+// starting the recording from its beginning; switching it off stops it where it stands.
+$("pTrack").onchange=()=>{
+  cfg.track=$("pTrack").checked;store.set("karaoke.cfg",cfg);
+  if(cfg.track) trackSync(true); else $("backing").pause();
+};
 $("bTest").onclick=()=>{if(cfg.sound)audio();const t=performance.now()+50;keyOut({pc:0,minor:false},t);drum(K,110,t);drum(S,110,t+500);};
 addEventListener("resize",()=>{if(run){fit();run.row=-1}});
 addEventListener("keydown",e=>{

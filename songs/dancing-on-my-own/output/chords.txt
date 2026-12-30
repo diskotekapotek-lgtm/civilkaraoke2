@@ -1,0 +1,90 @@
+# Dancing On My Own, read by hand from songs/dancing-on-my-own/input/lyrics chords.pdf on 2026-12-30.
+# That page prints a chord name only where it changes, over the word it falls on. Each change below
+# is put in the bar that word is sung in, going by the bars of output/vocals.song; the bars in
+# between carry the chord before them on, written -. Where the page puts two changes over one bar's
+# worth of words they share the bar, written side by side.
+#
+# The page's heading says "Capo: 1st fret" and "Key: Db", which disagree with each other: D shapes
+# with a capo on the 1st fret sound E flat, not D flat. The chords are written here exactly as the
+# page prints them - D, A, G, Bm, Gmaj7 - so a guitarist with a capo plays what the page says. The
+# song file's  key: Db  follows the notation instead, which spells D flat major all the way through.
+# See the head of output/vocals.song: both sheets are the Calum Scott cover, while the recording in
+# this song's folder is Robyn's original in a different key again.
+#
+# A # comment has to be a whole line here, so the bar numbers sit above their row, not beside it.
+
+[Intro]
+# bars 1-4
+| D | - | - | - |
+
+[Verse 1]
+# bars 5-8   Somebody said you got a new friend
+| D | A D | - | - |
+# bars 9-12   But does she love you better than I can?
+| G D | A D | G | - |
+# bars 13-16   And there's a big black sky over my town
+| D | A D | G | - |
+# bars 17-20   I know where you're at, I bet she's around
+| D | A D | G | - |
+
+[Chorus]
+# bars 21-24   And yeah, I know it's stupid / But I just gotta see it for myself
+| Bm | A | G | - |
+# bars 25-28   I'm in the corner, watching you kiss her, oh oh oh
+| D | A | G | - |
+# bars 29-32   And I'm right over here, why can't you see me, oh oh oh
+| D | A | G | - |
+# bars 33-36   And I'm giving it my all, But I'm not the guy you're taking home, ooh
+| Bm | A | G | - |
+# bars 37-40   I keep dancing on my own
+| Bm | A | G | - |
+
+[Verse 2]
+# bars 41-44   I'm just wanna dance all night
+| D | A D | - | - |
+# bars 45-48   And I'm all messed up, I'm so out of line, yeah
+| G D | A D | G | - |
+
+[Chorus]
+# bars 49-52   Stilettos and broken bottles / I'm spinning around in circles
+| Bm | A | G | - |
+# bars 53-56   And I'm in the corner, watching you kiss her, oh
+| D | A | G | - |
+# bars 57-60   And I'm right over here, why can't you see me, oh
+| D | A | G | - |
+# bars 61-64   And I'm giving it my all, But I'm not the guy you're taking home, ooh
+| Bm | A | G | - |
+# bars 65-68   And I keep dancing on my own / And oh no
+| Bm | A | G | D |
+
+[Solo]
+# bars 69-76   the page prints A G D A on one line and G on the next
+| A | G | D | A | G | - | - | - |
+
+[Bridge]
+# bars 77-80   So far away, but still so near / The lights come up, the music dies
+| Gmaj7 | A | Bm | A |
+# bars 81-84   But you don't see me standing here / I just came to say goodbye
+| Gmaj7 | A | Bm | A |
+
+[Chorus]
+# bars 85-88   I'm in the corner, watching you kiss her, oh
+| D | - | - | D |
+# bars 89-92   And I'm giving it my all, But I'm not the guy you're taking home, ooh
+| Bm | A | G | - |
+# bars 93-96   And I keep dancing on my own / And oh no
+| Bm | A | G | D |
+# bars 97-100   Sit down in the corner, watching you kiss her, oh no
+| - | A | G | - |
+# bars 101-104   And I'm right over here, why can't you see me, oh no
+| D | A | G | - |
+# bars 105-108   And I'm giving it my all, But I'm not the guy you're taking home, ooh
+| D | A | G | - |
+# bars 109-112   And I keep dancing on my own
+| D | A | G | - |
+
+[Outro]
+# bars 113-116   So far away, but still so near / The lights come up, the music dies
+| D | A | G | - |
+# bars 117-120   But you don't see me standing here
+| Bm | A | G | - |

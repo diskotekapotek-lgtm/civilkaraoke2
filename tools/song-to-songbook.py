@@ -267,6 +267,13 @@ def write_song(one, line, key, per_bar, drums):
     if notes:
         head.append("{melody: " + ",".join(
             f"{max(0, a):g}-{max(a + 0.05, z):g}-{int(round(m))}" for a, z, m in notes) + "}")
+    # The song's own recording, so the player can offer to play it under the chart. {track:} is the
+    # song's folder name, which is what the server's /karaoke/track/<id>/music wants; {start:} is the
+    # second of that recording where bar 1 falls, from the song file's  track start:  line. A song
+    # with no recording gets neither line, and the player then offers no backing track for it.
+    if one.get("tracks", {}).get("music"):
+        head.append(f"{{track: {one['id']}}}")
+        head.append(f"{{start: {one.get('trackStart', 0):g}}}")
     return "\n".join(head) + "\n" + text + "\n", len(timing)
 
 
