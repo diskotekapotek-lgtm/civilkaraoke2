@@ -1,0 +1,127 @@
+# Sweet Caroline, read by hand from songs/sweet-caroline/input/vocals.pdf on 2026-12-30.
+# Format: see README.md
+#
+# Ultimate Guitar vocal sheets are guitar notation: they sound an octave lower than they are
+# written. Every note below is written one octave down from the printed one, so the first sung
+# note, printed in the fourth space as D sharp 4, is D#3 here.
+#
+# The sheet has five sharps and the chords page's heading says "Key: B", tuning E A D G B E with no
+# capo, so key: B is read off the sheet. Listening agreed: output/heard.txt says B, 126.4 bpm, 4/4.
+# The sheet's tempo mark is a quarter note = 127 and the chords page says 127 bpm too, so the timing
+# here follows 127; the recording's 126.4 is close enough to be the same reading twice.
+#
+# The sheet carries a swing-eighths sign beside the tempo mark, so the eighths are played long-short.
+# This format has no way to write swing, so every rhythm below is written straight and the feel is
+# carried by  beat: shuffle , which is what the player sends to Logic on channel 10.
+#
+# The sheet's last numbered bar is 106: one bar more than output/heard.txt counted. It is real -
+# four notes under a diminuendo to ppp and the final double bar, carrying "ne-ver seemed so" - and
+# the song simply stops there, unfinished, the way the record fades.
+#
+# How the song is laid out, read off the notation's own bar numbers:
+#     Intro      1-7     a seven-bar multirest
+#     Verse 1    8-23      Pre-Chorus 24-33     Chorus 34-45
+#     Verse 2    46-61     Pre-Chorus 62-71     Chorus 72-83
+#     Interlude  84-90   a seven-bar multirest
+#     Outro      91-106
+# Verse 2 and the second pre-chorus and chorus are note for note the same as their first appearances,
+# bar for bar; only the words differ, and the second chorus ends "Oh, no, no" where the first ends
+# "But now I". That was checked bar by bar against the engraving, not assumed.
+#
+# Two things here were not measured off the page and are worth a check by ear:
+#   * bar 26's held "hands", and bar 64's "warm", are written G#3. The engraving puts the two eighths
+#     before them on G sharp, and the pre-chorus climbs a step at a time - F#3, G#3, A#3, B3, C#4,
+#     measured at bars 24, 28, 30 and 31 - so the held note is taken to stay on G sharp.
+#   * bar 83's "no, no" is written F#3 E3, the same as bar 45's "now I", which it matches in position
+#     and in chords (E D#m7 into C#m7).
+#
+# Bar 14's "strong" is F#2, which is very low. It was measured twice - the notehead sits ten steps
+# below the top staff line, on the third ledger line below the staff, printed F#3 - so it is what the
+# sheet says, but it is the one note worth hearing against the record before trusting it.
+#
+# The lyric line is cut off at the foot of both pages of this PDF, at bars 45-49 and again at 94-99.
+# Those words are taken from input/lyrics chords.pdf, which prints the lines whole, and are spelled
+# the way that page spells them.
+title: Sweet Caroline
+artist: Neil Diamond
+key: B
+# beat: shuffle for the swung eighths the sheet asks for; the record swings hard and rock would
+# flatten it.
+beat: shuffle
+bpm: 127
+time: 4/4
+bars: 106
+track: Neil Diamond - Sweet Caroline.mp3
+sheet: lyrics chords.pdf
+# track start: where bar 1 falls in the recording, worked out rather than heard. At 127 bpm a 4/4 bar
+# is 1.890 s, so the seven-bar intro takes 13.23 s and the first word, "Where" on beat 3 of bar 8,
+# falls 14.17 s after bar 1. The recording's first sound is at 0.47 s and the sheet's bar 1 is the
+# start of that intro, so bar 1 is the top of the record and the first word lands at 14.64 s, which
+# is where it is heard. If the words run early or late, move this line by ear; a beat here is 0.47 s.
+track start: 0.47
+
+[Intro]
+# bars 1-7: the band alone, no words
+_/4 | _/4 | _/4 | _/4 | _/4 | _/4 | _/4 |
+
+[Verse 1]
+# bars 8-23
+_/2 Where/.5/D#3 it/.5/E3 be-/.5/F#3 gan/.5/F#3 | ~/1/F#3 _/3 |
+_/2 I/.75/C#3 can't/.75/D#3 be-/.5/E3 | gin/1/E3 to/.5/E3 know-/1/D#3 in'/1/C#3 _/.5 |
+_/2 But/.5/B2 then/.5/C#3 I/.5/D#3 know/.5/D#3 | ~/1/D#3 it's/.5/D#3 grow-/1/C#3 ing/1.5/B2 | strong/2/F#2 _/2 | _/4 |
+_/2 Was/.5/D#3 in/.5/E3 the/.5/F#3 spring/.5/F#3 | ~/1/F#3 _/3 |
+_/2 And/.75/C#3 spring/.75/D#3 be-/.5/E3 | came/1/E3 the/.5/E3 sum-/1/D#3 mer/1/C#3 _/.5 |
+_/2 Who'd/.5/B2 have/.5/C#3 be-/.5/D#3 lieved/.5/D#3 | ~/1/D#3 you'd/.5/D#3 come/1/C#3 a-/1.5/B2 | long/2/C#3 _/2 | _/4 |
+
+[Pre-Chorus]
+# bars 24-33
+Hands,/4/F#3 | _/4 | _/1 touch-/.5/G#3 in'/.5/G#3 hands/2/G#3 | _/4 |
+_/1.5 Reach-/.5/A#3 in'/1/A#3 out,/1/A#3 | _/4 |
+_/.5 touch-/.6667/B3 in'/.6667/B3 me,/.6666/B3 ~/1.5/B3 | _/2 touch-/1/B3 in'/1/C#4 |
+you/4/C#4 | _/4 |
+
+[Chorus]
+# bars 34-45
+Sweet/2/D#4 Ca-/1/F#3 ro-/.5/G#3 line/.5/G#3 | ~/2/G#3 _/2 |
+_/2 Good/.5/G#3 times/1.5/E4 | ne-/.5/E4 ver/1/D#4 seemed/1.5/C#4 so/1/B3 | good/4/F#3 | _/4 |
+I've/2/D#4 been/.5/F#3 in-/1/G#3 clined/.5/G#3 | ~/2/G#3 _/2 |
+_/2 To/.5/G#3 be-/1.5/E4 | lieve/.5/E4 they/1.5/D#4 ne-/.5/C#4 ver/1.5/B3 |
+would/2/C#4 But/2/B3 | now/2/F#3 I/2/E3 |
+
+[Verse 2]
+# bars 46-61
+_/2 Look/.5/D#3 at/.5/E3 the/.5/F#3 night/.5/F#3 | ~/1/F#3 _/3 |
+_/2 And/.75/C#3 it/.75/D#3 don't/.5/E3 | seem/1/E3 so/.5/E3 lone-/1/D#3 ly/1/C#3 _/.5 |
+_/2 We/.5/B2 fill/.5/C#3 it/.5/D#3 up/.5/D#3 | ~/1/D#3 with/.5/D#3 on-/1/C#3 ly/1.5/B2 | two/2/F#2 _/2 | _/4 |
+_/2 And/.5/D#3 when/.5/E3 I/.5/F#3 hurt/.5/F#3 | ~/1/F#3 _/3 |
+_/2 Hurt-/.75/C#3 in'/.75/D#3 runs/.5/E3 | off/1/E3 my/.5/E3 shoul-/1/D#3 ders/1/C#3 _/.5 |
+_/2 How/.5/B2 can/.5/C#3 I/.5/D#3 hurt/.5/D#3 | ~/1/D#3 when/.5/D#3 hold-/1/C#3 ing/1.5/B2 | you?/2/C#3 _/2 | _/4 |
+
+[Pre-Chorus]
+# bars 62-71
+Warm,/4/F#3 | _/4 | _/1 touch-/.5/G#3 in'/.5/G#3 warm/2/G#3 | _/4 |
+_/1.5 Reach-/.5/A#3 in'/1/A#3 out,/1/A#3 | _/4 |
+_/.5 touch-/.6667/B3 in'/.6667/B3 me,/.6666/B3 ~/1.5/B3 | _/2 touch-/1/B3 in'/1/C#4 |
+you/4/C#4 | _/4 |
+
+[Chorus]
+# bars 72-83
+Sweet/2/D#4 Ca-/1/F#3 ro-/.5/G#3 line/.5/G#3 | ~/2/G#3 _/2 |
+_/2 Good/.5/G#3 times/1.5/E4 | ne-/.5/E4 ver/1/D#4 seemed/1.5/C#4 so/1/B3 | good/4/F#3 | _/4 |
+I've/2/D#4 been/.5/F#3 in-/1/G#3 clined/.5/G#3 | ~/2/G#3 _/2 |
+_/2 To/.5/G#3 be-/1.5/E4 | lieve/.5/E4 they/1.5/D#4 ne-/.5/C#4 ver/1.5/B3 |
+would/2/C#4 Oh,/2/B3 | no,/2/F#3 no/2/E3 |
+
+[Interlude]
+# bars 84-90
+_/4 | _/4 | _/4 | _/4 | _/4 | _/4 | _/4 |
+
+[Outro]
+# bars 91-106: the chorus phrase three times, the last one cut short
+Sweet/2/D#4 Ca-/1/F#3 ro-/.5/G#3 line/.5/G#3 | ~/2/G#3 _/2 |
+_/2 Good/.5/G#3 times/1.5/E4 | ne-/.5/E4 ver/1/D#4 seemed/1.5/C#4 so/1/B3 | good/4/F#3 | _/4 |
+# bar 97 is engraved with the eighth and the quarter the other way round from bar 91.
+Sweet/2/D#4 Ca-/.5/F#3 ro-/1/G#3 line/.5/G#3 | ~/2/G#3 _/2 |
+_/2 I/.5/G#3 be-/1.5/E4 | lieve/.5/E4 they/1.5/D#4 ne-/.5/C#4 ver/1.5/B3 | could/4/F#3 | _/4 |
+Sweet/2/D#4 Ca-/1/F#3 ro-/.5/G#3 line/.5/G#3 | ~/2/G#3 _/2 |
+_/2 Good/.5/G#3 times/1.5/E4 | ne-/.5/E4 ver/1/D#4 seemed/1.5/C#4 so/1/B3 |

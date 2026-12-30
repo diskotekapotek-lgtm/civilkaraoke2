@@ -149,6 +149,7 @@ dialog [hidden]{display:none}
     <button data-mode="regular">Regular</button><button data-mode="tuned">Tuned</button><button data-mode="key">Key Chimera</button>
   </div>
   <p class="note" id="why"></p>
+  <p class="note"><label id="rTrackWrap" hidden><input type="checkbox" id="rTrack"> Play the song's own recording underneath</label></p>
   <div class="row">
     <button id="bBack">Back to songs (esc)</button>
     <button id="bEdit">Edit song</button>
@@ -730,9 +731,14 @@ const keyNow=()=>({pc:(song.key.pc+shift+12)%12,minor:song.key.minor});
 // hidden. The chart is the clock either way: the recording is moved to match it, never the reverse.
 let syncedAt=0;
 function trackCanPlay(){return served&&!!song&&!!song.track}
+// The box is offered in two places and they are the same switch: on the song's own screen before it
+// starts, so it can be armed while the song is being set up, and in the head bar while it plays, so
+// it can be turned on and off mid-song. A song with no recording, or a page opened as a file rather
+// than served, gets neither.
 function trackShow(){
-  $("pTrackWrap").hidden=!trackCanPlay();
-  $("pTrack").checked=cfg.track&&trackCanPlay();
+  const can=trackCanPlay();
+  for(const id of ["pTrackWrap","rTrackWrap"]) $(id).hidden=!can;
+  for(const id of ["pTrack","rTrack"]) $(id).checked=cfg.track&&can;
 }
 function trackLoad(){
   const el=$("backing"),want=trackCanPlay()?`/karaoke/track/${encodeURIComponent(song.track)}/music`:"";
@@ -979,7 +985,7 @@ function list(){
 }
 function home(){stop();$("search").value="";sel=0;list();show("menu");}
 function facts(){$("rKey").textContent=keyName(keyNow());$("rBpm").textContent=bpm+" BPM";$("rTime").textContent=song.beats+"/4";$("rVoice").hidden=!song.mel.length;$("rOct").textContent="Melody "+(oct?`${Math.abs(oct)} octave${Math.abs(oct)>1?"s":""} ${oct>0?"up":"down"}`:"as written");keyOut(keyNow());}
-function pick(s){song=s;shift=0;oct=0;bpm=s.bpm;$("rTitle").textContent=s.title;$("rArtist").textContent=s.artist;mode=store.get("karaoke.mode","regular");facts();modes();show("ready");if(!canChimera())openStage().catch(()=>{});}
+function pick(s){song=s;shift=0;oct=0;bpm=s.bpm;$("rTitle").textContent=s.title;$("rArtist").textContent=s.artist;mode=store.get("karaoke.mode","regular");facts();modes();trackShow();trackLoad();show("ready");if(!canChimera())openStage().catch(()=>{});}
 function edit(i){editing=i;$("text").value=i<0?"{title: }\n{artist: }\n{key: C}\n{bpm: 100}\n{time: 4/4}\n{beat: rock}\n\n":book[i];$("bDel").hidden=i<0;show("edit");check();$("text").focus();}
 function check(){
   const s=parseSong($("text").value);$("eTitle").textContent=s.title;
@@ -1059,8 +1065,9 @@ $("set").onchange=()=>{cfg.port=$("sPort").value;cfg.drums=$("sDrums").checked;c
 $("bDone").onclick=()=>$("set").close();$("set").onclose=()=>$("search").focus();
 // Switching it on part-way through drops the needle where the chart already is, rather than
 // starting the recording from its beginning; switching it off stops it where it stands.
-$("pTrack").onchange=()=>{
-  cfg.track=$("pTrack").checked;store.set("karaoke.cfg",cfg);
+for(const id of ["pTrack","rTrack"]) $(id).onchange=()=>{
+  cfg.track=$(id).checked;store.set("karaoke.cfg",cfg);
+  trackShow();                                        // keep the other box in step with this one
   if(cfg.track) trackSync(true); else $("backing").pause();
 };
 $("bTest").onclick=()=>{if(cfg.sound)audio();const t=performance.now()+50;keyOut({pc:0,minor:false},t);drum(K,110,t);drum(S,110,t+500);};
