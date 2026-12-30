@@ -5,18 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Karaoke and Chimera</title>
 <style>
-  :root { --bg:#0b0c0e; --fg:#e8e8ea; --dim:#8a8d93; --line:#23262b; --hit:#b6ff00; }
+  :root { --bg:#0b0c0e; --fg:#e8e8ea; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body { background: var(--bg); color: var(--fg); display: flex; flex-direction: column;
          font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  #bar { display: flex; gap: 8px; align-items: center; padding: 7px 11px;
-         border-bottom: 1px solid var(--line); flex: 0 0 auto; }
-  button { background: #15171a; color: var(--fg); border: 1px solid var(--line);
-           border-radius: 7px; padding: 6px 13px; font: inherit; cursor: pointer; }
-  button:hover { border-color: #3a3f47; }
-  button[aria-current="true"] { background: var(--hit); color: #0b0c0e; border-color: var(--hit); }
-  #hint { color: var(--dim); margin-left: auto; font-size: 12px; }
   #view { flex: 1 1 auto; min-height: 0; }
   iframe { width: 100%; height: 100%; border: 0; display: block; }
   /* The projector's shape. "fill" gives the page the whole window, which is right when the window
@@ -24,77 +17,62 @@
      either side, for a projector whose shape is not the window's - a 4:3 beamer fed from a 16:9
      laptop - so that nothing is stretched and nothing falls off the edge. */
   #view.shape { display: grid; place-items: center; background: #000; container-type: size; }
-  #view.shape > .pen { aspect-ratio: var(--ar);
-                       width: min(100cqw, calc(100cqh * var(--ar))); }
-  #shape { display: flex; gap: 4px; }
-  #shape button { padding: 4px 9px; font-size: 12px; }
+  /* The shape is put on the frame itself rather than on a box around it. Moving a frame from one
+     parent to another reloads the page inside it, and the buttons for this are now in that page, so
+     a box would have meant reloading the very page you pressed the button on. */
+  #view.shape > iframe { aspect-ratio: var(--ar); height: auto;
+                         width: min(100cqw, calc(100cqh * var(--ar))); }
 </style>
 </head>
 <body>
-<nav id="bar">
-  <button data-v="karaoke" aria-current="false">Karaoke</button>
-  <button data-v="chimera" aria-current="false">Chimera</button>
-  <button data-v="video" aria-current="false">Video</button>
-  <span id="shape">
-    <button data-ar="fill" aria-current="true">Fill</button>
-    <button data-ar="1.7778">16:9</button>
-    <button data-ar="1.3333">4:3</button>
-  </span>
-  <span id="hint"><b>k</b> karaoke · <b>c</b> chimera · <b>v</b> video · <b>esc</b> full screen · <b>h</b> hide this bar</span>
-</nav>
 <div id="view"></div>
 
 <script>
-  // One view at a time, each with the whole window: both pages size themselves from the viewport,
-  // and in a narrow frame they lay out quite differently from how they do on a screen.
+  // This page is only a window for the others: it has no bar and nothing to click. The karaoke
+  // player is what you see, and everything you can do is done there - the song list is the way in,
+  // its Video button opens the Pi's picture, and the back arrow on that page comes back here. The
+  // bar that used to sit along the top is gone, and with it the separate Chimera tab: Chimera is
+  // reached by picking a song and choosing Tuned or Key Chimera, which is the only route that knows
+  // which song to sing.
   const SRC = {
-    // The karaoke player opens Chimera itself, in a frame inside this one, for Tuned and Key Chimera.
-    // A frame can only hand on what it was given, so everything that inner frame asks for has to be
-    // allowed here too: without autoplay, microphone and speaker-selection Chimera is refused them and
-    // never opens, though it works when its own tab opens it.
+    // The karaoke player opens Chimera itself, in a frame inside this one. A frame can only hand on
+    // what it was given, so everything that inner frame asks for has to be allowed here too: without
+    // autoplay, microphone and speaker-selection Chimera is refused them and never opens.
     karaoke: `<iframe src="KaraokePlayer.html" allow="midi; autoplay; microphone; speaker-selection; screen-wake-lock; clipboard-write"></iframe>`,
-    chimera: `<iframe src="KaraokePlayer2.html" allow="midi; autoplay"></iframe>`,
-    // The Pi's camera and its effects, over WebRTC. This is the proving ground: if the picture
-    // arrives here it will arrive behind the menu later. Nothing else on this page needs it.
+    // What the Pi is throwing at the projector, with its own controls for picking an effect.
     video: `<iframe src="VideoTest.html" allow="autoplay"></iframe>`,
   };
-  const view = document.getElementById("view"), bar = document.getElementById("bar");
+  const view = document.getElementById("view");
   const keep = (k, v) => localStorage.setItem("mac." + k, v);
   const read = (k, d) => localStorage.getItem("mac." + k) ?? d;
 
   let now = "karaoke", shape = read("shape", "fill");
 
   function show(name) {
-    if (name === "play") name = "chimera";      // what the Chimera tab used to be called here
     if (!SRC[name]) name = "karaoke";
     now = name;
-    // In a shape the frame goes inside a box of that shape, with black around it; filling, it is
-    // the whole of the view as before. Leaving a view throws its frame away, so nothing keeps
-    // playing behind the one you can see.
-    view.innerHTML = shape === "fill" ? SRC[name] : `<div class="pen">${SRC[name]}</div>`;
-    for (const b of bar.querySelectorAll("[data-v]"))
-      b.setAttribute("aria-current", String(b.dataset.v === name));
+    // Leaving a view throws its frame away, so nothing keeps playing behind the one you can see.
+    view.innerHTML = SRC[name];
     keep("view", name);
     tellFrame();
   }
-  for (const b of bar.querySelectorAll("[data-v]")) b.onclick = () => show(b.dataset.v);
 
   // The projector's shape. It changes two things at once, which is the point of having one setting
   // rather than two: the box this page draws its view in, and the shape the Pi composites its own
   // picture at, because the Pi has its own idea of 4:3 (its /stage page's "camera" layout) and the
-  // two would otherwise disagree.
+  // two would otherwise disagree. The buttons for it are in the karaoke player's song menu, which
+  // asks for a change from inside its frame; this page is where the setting is kept.
   function setShape(v) {
+    if (!["fill", "1.7778", "1.3333"].includes(v)) return;
     shape = v; keep("shape", v);
     view.classList.toggle("shape", v !== "fill");
     if (v !== "fill") view.style.setProperty("--ar", v);
-    for (const b of bar.querySelectorAll("[data-ar]"))
-      b.setAttribute("aria-current", String(b.dataset.ar === v));
-    show(now);                                   // the frame has to be rebuilt inside or outside the box
+    tellFrame();                                 // the page inside draws its own picture at this shape too
   }
-  for (const b of bar.querySelectorAll("[data-ar]")) b.onclick = () => setShape(b.dataset.ar);
 
   // What the page in the frame is told: whether this is the projector now, so it can put its own
-  // controls away, and which shape to draw at. Each page decides for itself what that means.
+  // controls away, and which shape to draw at. Each page decides for itself what that means, and the
+  // karaoke player uses the shape to mark which of its three buttons is the one in force.
   function tellFrame() {
     const f = view.querySelector("iframe");
     if (!f) return;
@@ -104,59 +82,34 @@
     send();                                      // in case it is loaded already
   }
 
-  // Full screen is the whole window, this bar and all, so it behaves the same whichever tab is in
-  // front. Esc asks for it; Esc again leaves, which is the browser's own doing and cannot be taken
-  // away. The bar hides itself while full screen and comes back afterwards.
+  // Full screen is the whole window, so it behaves the same whichever page is in front. Esc asks for
+  // it; Esc again leaves, which is the browser's own doing and cannot be taken away.
   function fullscreen() {
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen().catch(() => {});
   }
-  document.addEventListener("fullscreenchange", () => {
-    barShow(!document.fullscreenElement);
-    tellFrame();                       // so the page inside puts its own controls away too
-  });
+  document.addEventListener("fullscreenchange", tellFrame);
 
-  // A page inside a frame cannot ask for full screen itself — the frames are not given that
-  // permission — so each one sends word up here instead when Esc is pressed inside it.
+  // A page inside a frame cannot ask for full screen itself - the frames are not given that
+  // permission - so each one sends word up here instead when Esc is pressed inside it. The same way,
+  // a frame keeps the keyboard to itself, so the pages pass the two keys that move between them up
+  // here (shell.js), and the back arrow on the video page asks for the karaoke player.
   addEventListener("message", e => {
     if (e.data === "fullscreen") return fullscreen();
-    // A player sits in a frame, and a frame keeps the keyboard and the mouse to itself, so each one
-    // passes the bar's own keys and "the mouse moved" up here (shell.js). Without that the bar went
-    // deaf the moment you clicked into a player.
-    if (e.data && e.data.type === "shell-key") { wake(); barKey(e.data.key); }
-    if (e.data && e.data.type === "shell-wake") wake();
+    if (e.data?.type === "shell-key") {
+      if (e.data.key === "k") show("karaoke");
+      else if (e.data.key === "v") show("video");
+    }
+    if (e.data?.type === "shape") setShape(e.data.ar);
   });
-
-  // The bar takes itself away when the mouse has been still for a while, and comes back the moment
-  // it moves again. h puts it away for good until h is pressed again, and full screen hides it too.
-  const IDLE = 2500;
-  let away = false, idle = 0;
-  function barShow(on) { bar.hidden = !on || away || !!document.fullscreenElement; }
-  function wake() {
-    clearTimeout(idle);
-    barShow(true);
-    idle = setTimeout(() => barShow(false), IDLE);
-  }
-  addEventListener("mousemove", wake);
-  bar.addEventListener("mouseenter", wake);
-
-  function barKey(key) {
-    if (key === "k") show("karaoke");
-    else if (key === "c") show("chimera");
-    else if (key === "v") show("video");
-    else if (key === "h") { away = !away; barShow(!away); }
-  }
 
   addEventListener("keydown", e => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey) return;
-    if (e.key === "Escape") { fullscreen(); return; }
-    wake();
-    barKey(e.key.toLowerCase());
+    if (e.key === "Escape") fullscreen();
   });
 
-  setShape(shape);                     // which draws the view, so show() need not be called as well
+  setShape(shape);
   show(read("view", "karaoke"));
-  wake();                            // the bar is there to begin with, then fades out
 </script>
 </body>
 </html>

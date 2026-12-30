@@ -1,5 +1,6 @@
 artist: Broder Daniel
 title: Shoreline
+from: C:\Users\User\Documents\repos\chimera-mac\songs\shoreline\input\Broder Daniel - Shoreline.mp3
 
 # What came in from outside. The pipeline reads these lines to decide what it can make for this song,
 # so a file not named here is a file it will not use. Run  python tools/make-song.py <id>  to write
@@ -7,3 +8,4 @@ title: Shoreline
 vocals: vocals.pdf
 chords: lyrics chords.pdf
 backing: backing vocals 1.pdf
+recording: Broder Daniel - Shoreline.mp3

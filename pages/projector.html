@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What the projector is showing</title>
+<style>
+  /* Nothing but the picture. This page is meant to be dragged onto the beamer and left there, so it
+     has no controls of its own: black everywhere the picture does not reach, and black while there
+     is no picture at all, which is the right thing to throw at a wall when the Pi is not answering. */
+  html, body { height: 100%; margin: 0; background: #000; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+  /* What went wrong, for whoever is standing at the laptop. Faint, and out of the way of the
+     picture: on the projector itself it reads as nothing much, and it says nothing at all while the
+     Pi is answering. */
+  #say { position: fixed; left: 10px; bottom: 8px; z-index: 2; margin: 0;
+         color: #8d9299; font: 12px/1.4 ui-sans-serif, system-ui, sans-serif;
+         text-shadow: 0 1px 3px #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<iframe id="pic" allow="autoplay" title="What the projector is showing"></iframe>
+<p id="say"></p>
+
+<script src="pistage.js"></script>
+<script>
+  // The Pi's address is the one the karaoke player keeps, so there is one setting and not two. This
+  // page is served from the same place as that one, so it can simply read it.
+  function host() {
+    try { return (JSON.parse(localStorage.getItem("karaoke.cfg") || "{}").pi) || "192.168.1.18"; }
+    catch (e) { return "192.168.1.18"; }
+  }
+
+  var pic = document.getElementById("pic"), say = document.getElementById("say");
+
+  piStage.follow(host, function () { return "full"; }, function (got) {
+    if (got.src) { pic.src = got.src; say.textContent = ""; }
+    // No picture: take the dead frame away rather than leave the last one frozen on the wall, and
+    // let the page's own black stand in for it.
+    else { pic.removeAttribute("src"); say.textContent = got.label || "nothing to show"; }
+  });
+
+  // The way back. This page is opened in a tab of its own, so back means closing that tab; a tab a
+  // script did not open cannot be closed by one, and then the browser's own history is the way.
+  window.goBack = function () {
+    window.close();
+    setTimeout(function () { if (history.length > 1) history.back(); else location.href = "/"; }, 120);
+  };
+</script>
+<script src="shell.js"></script>
+</body>
+</html>

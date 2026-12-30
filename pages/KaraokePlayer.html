@@ -22,7 +22,7 @@ button.main{background:var(--red);border-color:var(--red);color:var(--white);fon
 body[data-screen=menu] #menu,body[data-screen=ready] #ready,body[data-screen=edit] #edit{display:flex;flex-direction:column}
 body[data-screen=play] #play{display:grid}
 #chimera{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
-#cam{display:none;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}
+#cam{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;z-index:-1;pointer-events:none}
 body.cam[data-screen=play] #cam{display:block}
 body.cam[data-screen=play] :is(#head,#next,#cInfo,.syl i){color:var(--white);opacity:1}
 body.cam[data-screen=play] #lane{background:rgb(0 0 0/.55)}
@@ -32,6 +32,10 @@ body.cam[data-screen=play] #lane{background:rgb(0 0 0/.55)}
    video is really arriving, so if the Pi or the network goes the panels go with it and what is left
    is the plain black background, which is the page's own. */
 body.cam[data-screen=menu] #cam{display:block}
+/* A black screen: the backdrop is there but has nothing in it, so the songs sit on plain black
+   rather than on this page's own near-black. Nothing is dimmed and nothing is panelled, because
+   there is no moving picture to read the words against. */
+body.black #cam{display:block;background:#000}
 body.cam[data-screen=menu] #scroll{background:rgb(0 0 0/.58);border-radius:12px;padding:0 1.2vw}
 body.cam[data-screen=menu] #search{background:rgb(0 0 0/.58);border-radius:12px 12px 0 0;padding-left:.4em;padding-right:.4em}
 body.cam[data-screen=menu] #menu > .row{background:rgb(0 0 0/.58);border-radius:12px;padding:.5rem .8rem}
@@ -58,8 +62,31 @@ h1,h2,button,#search,.ttl,.num,.facts,#head b,.lyr,#count{font-family:Orbitron,s
 #list li{break-inside:avoid}
 #list button[aria-current=true]{background:var(--red)}
 #list button[aria-current=true] :is(.num,.art,.meta){color:var(--white)}
+/* The projector's shape, and the way through to the Pi's picture. Both only mean anything when this
+   page is in the window that holds them, so both are hidden when it is opened on its own. */
+/* What you see of Chimera, over its own picture: quiet until you point at it, and gone on the
+   projector, where the audience wants the singer and not the controls. */
+#looksHere{position:fixed;top:10px;right:10px;z-index:3;display:none;gap:4px;opacity:.1;transition:opacity .25s}
+body[data-screen=chimera] #looksHere{display:flex}
+#looksHere:hover,#looksHere:focus-within{opacity:1}
+#looksHere button{padding:.15rem .4rem;font-size:.68rem;background:none;color:var(--white);border:1px solid rgb(255 255 255/.18);border-radius:6px;cursor:pointer;text-shadow:0 1px 3px rgb(0 0 0/.9)}
+#looksHere:hover button,#looksHere:focus-within button{background:rgb(0 0 0/.55)}
+#looksHere button[aria-checked=true]{border-color:rgb(255 255 255/.5)}
+#looksHere:hover button[aria-checked=true],#looksHere:focus-within button[aria-checked=true]{background:var(--red);border-color:var(--red)}
+body.projector #looksHere{display:none}
+#win{display:flex;gap:4px;align-items:center}
+#shape[hidden]{display:none}
+#shape{display:flex;gap:4px}
+#shape button{padding:.25rem .5rem;font-size:.82rem}
+#shape button[aria-current=true]{background:var(--red);color:var(--white);border-color:var(--red)}
 .num{font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
 .ttl{font-size:1.45rem;font-weight:700;line-height:1.15}
+/* A song transcribed from its sheets carries its melody note by note, which is what
+   Chimera sings from. One small orange dot beside the title says so; a song heard off a
+   recording has words and chords but no melody, and gets no dot. */
+/* The mark beside a song's number: this one was read off the sheets, so Chimera sings it from
+   the written notes rather than from what a machine heard. */
+.chim{display:inline-block;width:.42em;height:.42em;margin-left:.35em;border-radius:50%;background:#ffb340;vertical-align:.18em}
 .art,.meta{color:var(--soft);font-size:1rem}
 .art{display:block;font-weight:500}
 
@@ -144,6 +171,14 @@ dialog [hidden]{display:none}
     <button id="bOpen">Open songbook</button>
     <button id="bSave">Save songbook</button>
     <button id="bSet">Settings</button>
+    <span id="win">
+      <button id="bVid">Video</button>
+      <span id="shape" hidden>
+        <button data-ar="fill">Fill</button>
+        <button data-ar="1.7778">16:9</button>
+        <button data-ar="1.3333">4:3</button>
+      </span>
+    </span>
     <input id="file" type="file" accept=".txt,.cho,.chopro,.pro,.xml,.musicxml,.mxl,.song" multiple hidden>
   </div>
 </section>
@@ -178,8 +213,8 @@ dialog [hidden]{display:none}
 </section>
 
 <audio id="backing" preload="auto"></audio>
-<video id="cam" muted playsinline></video>
-<div id="chimeraBox"></div>
+<iframe id="cam" allow="autoplay" title="What the projector is showing"></iframe>
+<div id="chimeraBox"><div id="looksHere" role="radiogroup" aria-label="What you see of Chimera"><button role="radio" data-v="roam">Roaming head</button><button role="radio" data-v="body">3D body</button><button role="radio" data-v="flat">Side view</button></div></div>
 
 <section class="screen" id="edit">
   <div class="row"><h2 id="eTitle"></h2>
@@ -209,7 +244,7 @@ dialog [hidden]{display:none}
   <label>Send melody early by (ms) <input type="number" id="sLead" step="5" min="0" max="200"></label>
   <label>Play preview sound in the browser <input type="checkbox" id="sSound"></label>
   <label>Show lyrics later by (ms) <input type="number" id="sOff" step="10" min="-500" max="500"></label>
-  <label>Video behind the songs <select id="sCam"><option value="">None</option><option value="aw-e600">Camera</option><option value="aw-person">Person effects</option><option value="aw-source">Source</option><option value="aw-vhs">VHS</option></select></label>
+  <label>Background behind the songs <select id="sCam"><option value="">None</option><option value="projector">What the projector is showing</option><option value="black">A black screen</option></select></label>
   <p class="note">One stream, taken as it comes. Camera and Source look right on their own; Person effects is a layer, twice as wide as its picture, and shows the person beside a white silhouette.</p>
   <label>The Pi's address <input type="text" id="sPi" spellcheck="false" autocomplete="off"></label>
   <label>Darken the video (%) <input type="number" id="sDark" step="5" min="0" max="90"></label>
@@ -313,7 +348,7 @@ function chordPitches(name){
 
 /* ---------- song text -> timed song ---------- */
 function parseSong(src){
-  const s={src,title:"Untitled",artist:"",bpm:100,beats:4,beat:"",count:0,per:1,timing:null,mel:[],track:"",start:0,errors:[]};
+  const s={src,title:"Untitled",artist:"",bpm:100,beats:4,beat:"",count:0,per:1,timing:null,mel:[],from:"",track:"",start:0,errors:[]};
   let keyText="";
   const body=src.split(/\r?\n/).filter(l=>{
     if(/^\s*#/.test(l)) return false;
@@ -331,6 +366,7 @@ function parseSong(src){
       case"count":s.count=parseInt(v)||0;break;
       case"timing":s.timing=v.split(",").map(x=>x.split("-").map(Number));break;
       case"melody":s.mel=v.split(",").filter(x=>x.trim()).map(x=>x.split("-").map(Number));break;   // start-end-note, in beats and MIDI notes
+      case"melody-from":s.from=v.toLowerCase();break;   // "sheet" if it was read off notation, "listening" if a machine heard it
       case"track":s.track=v;break;              // the song's folder, so its recording can be fetched
       case"start":s.start=parseFloat(v)||0;break;  // the second of that recording where bar 1 falls
     }
@@ -636,13 +672,14 @@ function buildEvents(s,shift,oct=0){
 
 /* ---------- storage and settings ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-// The video behind the songs is on to start with, from the Pi's camera. It is ONE stream taken as it
-// comes, not the Pi's composited picture, so the stream chosen has to be one that reads properly on
-// its own: the camera (aw-e600) or a source video (aw-source). An effect's layer such as aw-person is
-// twice as wide as its picture - the picture, then how much it covers - and shown here it would be a
-// person beside a white silhouette. Settings has the list.
+// The picture behind the songs is on to start with, and it is the projector's own: whatever the Pi
+// is throwing, composited the way it composites it. Settings turns it off or back on, and sets how
+// far it is dimmed, but no longer picks a stream - picking one was what made this the camera alone.
 const CAM_WAS="192.168.0.10";                     // the address this page used to come set to
-const cfg=Object.assign({port:"",drums:true,chords:true,melody:true,lead:30,sound:false,off:0,url:"",cam:"aw-e600",pi:"192.168.1.18",dark:45,track:false},store.get("karaoke.cfg",{}));
+const cfg=Object.assign({port:"",drums:true,chords:true,melody:true,lead:30,sound:false,off:0,url:"",cam:"projector",pi:"192.168.1.18",dark:45,track:false},store.get("karaoke.cfg",{}));
+// This setting used to name one of the Pi's streams. It is now only on or off, because the picture
+// is always the projector's, so a saved stream name is read as "on" and written as such.
+if(cfg.cam&&cfg.cam!=="projector"&&cfg.cam!=="black"){cfg.cam="projector";store.set("karaoke.cfg",cfg)}
 // Anyone who used this page before has the old address saved and would see nothing. Where it was
 // never changed from that old default it is moved on; an address somebody typed is left alone.
 if(cfg.pi===CAM_WAS){cfg.pi="192.168.1.18";if(!cfg.cam) cfg.cam="aw-e600";store.set("karaoke.cfg",cfg)}
@@ -651,45 +688,113 @@ let songs=[];
 function reload(){songs=book.map((src,i)=>({...parseSong(src),i})).sort((a,b)=>a.title.localeCompare(b.title,"sv"));songs.forEach((s,n)=>s.no=n+1);}
 function saveBook(){store.set("karaoke.book",book);reload();}
 
-/* ---------- the video from the Raspberry Pi, behind the song (WebRTC from MediaMTX, as in chimera/web/singer.html) ---------- */
-let camOn=null;
+/* ---------- the picture from the Raspberry Pi, behind the songs ---------- */
+// Always what the projector is throwing, and nothing else. Not one of the Pi's streams is that
+// picture: the projector's is those streams composited, which its own /stage page does in WebGL.
+// pages/pistage.js says why, and holds the rule for which streams go where. This page used to take
+// one stream raw, which is why the camera was all it ever showed.
+let camStop=null;
 function camera(){
-  const v=$("cam"),url=cfg.cam&&cfg.pi?`http://${cfg.pi}:8889/${cfg.cam}/whep`:"";
+  const v=$("cam");
   v.style.filter=`brightness(${1-cfg.dark/100})`;
-  if((camOn?.url??"")===url) return;
-  camOn?.pc?.close();v.srcObject=null;document.body.classList.remove("cam");under();$("camSay").textContent=url?"Looking for the video…":"";
-  const me=camOn=url?{url,pc:null}:null;if(!me) return;
-  (async()=>{                       // and again when it breaks off, or stands still, e.g. while an effect on the Pi restarts
-    let last=-1,still=0;
-    while(camOn===me){
-      const moving=v.currentTime!==last;last=v.currentTime;still=moving?0:still+1;
-      if(!me.pc||["failed","closed","disconnected"].includes(me.pc.connectionState)||still>=5){
-        me.pc?.close();still=0;const pc=await watch(me).catch(()=>null);if(camOn!==me){pc?.close();return}me.pc=pc;
-      }
-      const ok=!!me.pc&&v.currentTime>0&&still<3;document.body.classList.toggle("cam",ok);under();
-      $("camSay").textContent=ok?"The video is coming in.":`No video from ${cfg.pi} yet. Is this computer on the Pi's cable, and is that stream running?`;
-      await new Promise(r=>setTimeout(r,1500));
+  if(camStop){camStop();camStop=null}
+  document.body.classList.remove("black");
+  if(cfg.cam==="black"){
+    v.removeAttribute("src");document.body.classList.remove("cam");document.body.classList.add("black");
+    under();$("camSay").textContent="A black screen behind the songs.";return;
+  }
+  if(!(cfg.cam&&cfg.pi)){v.removeAttribute("src");document.body.classList.remove("cam");under();$("camSay").textContent="";return}
+  $("camSay").textContent="Looking for the Pi\u2019s picture\u2026";
+  camStop=piStage.follow(()=>cfg.pi,()=>"full",got=>{
+    if(got.src){
+      if(v.getAttribute("src")!==got.src) v.setAttribute("src",got.src);
+      document.body.classList.add("cam");
+      $("camSay").textContent=`Showing ${got.label}, the same picture as the projector.`;
+    }else{
+      v.removeAttribute("src");document.body.classList.remove("cam");
+      $("camSay").textContent=`${got.label}. Is this computer on the Pi\u2019s cable, and is something running on the projector?`;
     }
-  })();
+    under();
+  });
 }
-// Chimera's page draws over its own <video id="under">: the same picture goes there
+// What you see of Chimera: the roaming head, the whole body, or the head from the side. These are
+// Chimera's own looks - its page has the same four on the Pi - so the buttons here press that page's
+// own, which is the only thing that knows how to change the drawing without opening it again.
+//
+// The red roaming head is a set of settings rather than a look of its own: the head wandering the
+// picture, every line in reds, bigger than life, and nothing of the throat or the skull behind it.
+//
+// What it does NOT draw is the measuring: the airway grid, the mark at the narrowest point, the
+// numbers and the sung word written large. Those belong to the Voice lab, where the point is to
+// watch how a sound is made; on a stage they are writing over a face. So they are turned off here
+// whatever Chimera's own page was last left at - that is why each is named rather than left out,
+// since a setting not named is a setting not changed.
+const ROAM_RED={colours:"red",size:155,wander:100,speed:100,turn:30,tilt:8,nod:30,pulse:40,sing_zoom:40,
+  jumps:0,shake:0,inner:0,bone:0,outline:100,shell:100,features:100,particles:"on",pressure:"off",
+  grid:"off",calipers:"off",lip_skin:"on",mouth_words:"off",big_word:"off",readouts:"off"};
+const CHIMERA_KEEP="singer-kit";          // where Chimera's page keeps what it was last set to
+let chimeraLook=store.get("karaoke.look","roam");
+
+// Written where Chimera's page looks when it opens, so the first thing drawn is already right. Its
+// page is served from here, so this is the same store it reads.
+function keepLook(){
+  let keep={};try{keep=JSON.parse(localStorage.getItem(CHIMERA_KEEP)||"{}")}catch{}
+  keep.look=chimeraLook;
+  keep.fx=chimeraLook==="roam"?{...ROAM_RED}:{...(keep.fx||{}),colours:"chimera"};
+  try{localStorage.setItem(CHIMERA_KEEP,JSON.stringify(keep))}catch{}
+}
+// And pressed on the page itself when it is already open, so it changes there and then. Each setting
+// is put into the control Chimera's page made for it and told it changed, which is the page's own way
+// of being set: it draws again and remembers, exactly as if the setting had been moved by hand.
+function showLook(){
+  for(const b of $("looksHere").children) b.setAttribute("aria-checked",String(b.dataset.v===chimeraLook));
+  const doc=$("chimera")?.contentDocument;if(!doc) return;
+  const want=chimeraLook==="roam"?ROAM_RED:{colours:"chimera"};
+  for(const [key,v] of Object.entries(want)){
+    const el=doc.getElementById("fx-"+key);if(!el) continue;
+    if(el.type==="checkbox") el.checked=v==="on"; else el.value=v;
+    el.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  doc.getElementById("looks")?.querySelector(`[data-v="${chimeraLook}"]`)?.click();
+}
+function pickLook(v){chimeraLook=v;store.set("karaoke.look",v);keepLook();showLook()}
+for(const b of $("looksHere").children) b.onclick=()=>pickLook(b.dataset.v);
+keepLook();showLook();
+
+// Chimera's page is shown in a frame of its own, and the same picture goes behind its singer. The
+// frame is made here rather than in chimera/web/singer.html, which is vendored: it is put exactly
+// where that page's own <video id="under"> sits, so it is behind the singer and the words.
 function under(){
-  const w=$("chimera")?.contentDocument?.getElementById("under");if(!w) return;
-  const from=document.body.classList.contains("cam")?$("cam").srcObject:null;
-  w.hidden=!from;w.style.filter=$("cam").style.filter;if(w.srcObject!==from){w.srcObject=from;if(from) w.play().catch(()=>{})}
+  const doc=$("chimera")?.contentDocument;if(!doc) return;
+  const stage=doc.getElementById("stage");if(!stage) return;
+  layout(doc);
+  const src=document.body.classList.contains("cam")?$("cam").getAttribute("src"):"";
+  let f=doc.getElementById("underframe");
+  if(!src){if(f) f.remove();return}
+  if(!f){
+    f=doc.createElement("iframe");f.id="underframe";f.setAttribute("allow","autoplay");
+    f.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none";
+    stage.insertBefore(f,doc.getElementById("under")||stage.firstChild);
+  }
+  f.style.filter=$("cam").style.filter;
+  if(f.getAttribute("src")!==src) f.setAttribute("src",src);
 }
-async function watch(me){
-  const pc=new RTCPeerConnection();
-  try{
-    pc.addTransceiver("video",{direction:"recvonly"});
-    pc.ontrack=e=>{if(camOn!==me) return;const v=$("cam");v.srcObject=e.streams[0]??new MediaStream([e.track]);v.play().catch(()=>{})};
-    await pc.setLocalDescription(await pc.createOffer());
-    await new Promise(r=>{pc.onicegatheringstatechange=()=>pc.iceGatheringState==="complete"&&r();setTimeout(r,1000)});
-    const r=await fetch(me.url,{method:"POST",headers:{"Content-Type":"application/sdp"},body:pc.localDescription.sdp,signal:AbortSignal.timeout(5000)});
-    if(!r.ok) throw new Error("not there yet");
-    await pc.setRemoteDescription({type:"answer",sdp:await r.text()});return pc;
-  }catch(e){pc.close();throw e}
+// Chimera's page is vendored - it comes from somewhere else and is rebuilt there - so the few
+// things we want laid out differently are said from here, in a sheet put into its head, rather than
+// by editing it. The words sit further left than its own middle so that the head has the right of
+// the picture to wander in, and the falling notes are bigger, because they are read from across a
+// room and were drawn for a lab bench.
+const SKIN=`#lines{translate:-48% !important}
+#keys{width:38% !important;height:38% !important;right:1% !important;bottom:1.5% !important}`;
+function layout(doc){
+  if(doc.getElementById("ourskin")) return;
+  const st=doc.createElement("style");st.id="ourskin";st.textContent=SKIN;
+  (doc.head||doc.documentElement).appendChild(st);
 }
+// The picture behind Chimera is the one the Pi is throwing, the same as behind the song list. Its
+// page may be opened and thrown away again, and the frame goes with it, so this puts it back
+// whenever it has gone rather than only once when the page first opens.
+setInterval(()=>{if(document.body.dataset.screen==="chimera") under()},1500);
 
 /* ---------- MIDI and preview sound ---------- */
 let access=null,ctx=null;
@@ -863,7 +968,7 @@ let served=false,stage=null,opening=0,library={};
 let stageComes=null;
 function openStage(){
   return stageComes??=new Promise((ok,no)=>{
-    window.chimeraReady=kit=>{stage=kit;under();ok(kit)};
+    window.chimeraReady=kit=>{stage=kit;under();showLook();ok(kit)};   // the look it was left at, once its page is there
     const f=document.createElement("iframe");f.id="chimera";f.title="Chimera";f.src="/karaoke/singer?kit";f.allow="midi; autoplay; microphone; speaker-selection; screen-wake-lock";
     $("chimeraBox").append(f);setTimeout(()=>no("Chimera didn't open. Reload the page and try again."),25000);
   });
@@ -908,12 +1013,16 @@ async function go(m=mode){
 }
 window.leaveChimera=()=>{stop();facts();modes();show("ready")};
 // songs in the civilkaraoke folder (chimera/songs) come into the songbook by themselves, once
+// Which songs had their melody read off a sheet, by song id, as the server reports it. Only a
+// melody from the sheets is the song as written, and those are the ones the list marks.
+const fromSheet={};
 async function readLibrary(){
   if(location.protocol==="file:") return;
   let files;try{const r=await fetch("/karaoke/api/files");if(!r.ok) return;files=await r.json()}catch{return}
   served=true;const seen=store.get("karaoke.files",{}),have=new Set(book.map(songId));let added=0;
   for(const f of files) try{
     const src=fromSong(f.text,f.id).src,id=songId(src);library[id]=f.id;
+    if(f.from) fromSheet[id]=f.from==="sheet";       // read off a sheet, or heard in a recording
     // A song saved by an older player has words and chords but no melody, and "seen" means it is never
     // offered again — so Tuned and Key Chimera would stay greyed out however often you delete it and
     // reload. Where the song file has a melody and the saved song has none, the saved one is replaced.
@@ -1003,8 +1112,15 @@ function list(){
   sel=Math.min(sel,Math.max(0,hits.length-1));
   $("list").replaceChildren(...hits.map((s,i)=>{
     const li=document.createElement("li"),b=document.createElement("button"),sp=(c,t)=>{const e=document.createElement("span");e.className=c;e.textContent=t;return e};
-    const t=sp("ttl",s.title);t.append(sp("art",s.artist));
-    b.append(sp("num",s.no),t,sp("meta",`${keyName(s.key)}, ${s.bpm} BPM, ${s.beats}/4`));
+    const t=sp("ttl",s.title);
+    t.append(sp("art",s.artist));
+    const n=sp("num",s.no);
+    // The chart says where the melody came from, but a chart saved in this browser before that line
+    // existed does not - so the server's own answer is believed first, and the line is the fallback
+    // for a songbook opened from a file with no server behind it.
+    if(s.mel.length&&(fromSheet[songId(s.src)]??(s.from==="sheet"))){
+      const d=sp("chim","");d.title="Transcribed from the sheets: Chimera sings this one from the written notes.";n.append(d)}
+    b.append(n,t,sp("meta",`${keyName(s.key)}, ${s.bpm} BPM, ${s.beats}/4`));
     b.setAttribute("aria-current",i===sel);b.onclick=()=>pick(s);li.append(b);return li;
   }));
   if(!hits.length){const li=document.createElement("li");li.className="note";li.textContent=songs.length?"No song matches. Try part of the title.":"The songbook is empty. Add a song or open a songbook.";$("list").append(li);}
@@ -1135,8 +1251,33 @@ bringIn(BUNDLED);
 // away the line of title, key and tempo so that only the words and the chords are left. The shape
 // it also sends is not used here: this page lays itself out from the window it is given, whatever
 // shape that is, and the page around it is what makes the window the right shape.
+// The window this page sits in holds the projector's shape and switches between this page and the
+// video page, because both outlive any one of them. So the buttons for those live here, where the
+// song list is, and ask the window for what they want. Opened on its own there is no window to ask,
+// honour, are left out when there is no window to ask.
+//   Video opens a tab of its own, showing the Pi's picture and nothing else. A tab rather than this
+// window because that is the tab you drag onto the beamer and leave there, and because the songs
+// stay where they were meanwhile. If the Pi is not answering that tab is simply black, which is the
+// right thing to throw at a wall.
+const framed=parent!==window;
+$("shape").hidden=!framed;
+$("bVid").title="Opens in a tab of its own, to put on the projector";
+$("bVid").onclick=()=>{
+  const w=window.open("projector.html","chimera-projector");
+  if(w) w.focus();
+  else if(framed) parent.postMessage({type:"shell-key",key:"v"},"*");  // the browser refused the tab
+  else location.href="projector.html";
+};
+for(const b of $("shape").querySelectorAll("[data-ar]"))
+  b.onclick=()=>parent.postMessage({type:"shape",ar:b.dataset.ar},"*");
+function shapeNow(ar){
+  for(const b of $("shape").querySelectorAll("[data-ar]"))
+    b.setAttribute("aria-current",String(b.dataset.ar===ar));
+}
 addEventListener("message",e=>{
-  if(e.data?.type==="projector") document.body.classList.toggle("projector",!!e.data.on);
+  if(e.data?.type!=="projector") return;
+  document.body.classList.toggle("projector",!!e.data.on);
+  if(e.data.shape) shapeNow(e.data.shape);
 });
 </script>
 <!-- The APC's knobs, drawn only while they are being turned. -->
@@ -1151,6 +1292,7 @@ window.goBack=()=>{
   else home();
 };
 </script>
+<script src="pistage.js"></script>
 <script src="knobs.js"></script>
 <script>chimeraKnobs(document.body.appendChild(document.createElement("div")));</script>
 <script src="shell.js"></script>

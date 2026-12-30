@@ -39,6 +39,53 @@ WEB = HERE / "chimera" / "web"              # served under /karaoke/
 STORE = HERE / "songs"                      # one folder per song
 SONGBOOK = HERE / "songs" / "karaoke-songs.txt"     # every song's karaoke chart in one file
 
+
+# Chimera's head: what can be set about how it looks and moves. The words, the ranges and which looks
+# each one means anything for are the Pi dashboard's (dashboard/params.py in the vision repo); the
+# values they start at are the drawing's own (the FX table at the top of chimera/web/chimera-3d.js),
+# so the panel opens showing what is actually being drawn. "areas" is which looks a setting belongs
+# to: the page hides the rest, which is why the panel is short for the 3D body and the side view.
+def _head(key, label, info, areas, slide=None, keys=None, default=None):
+    return {"key": key, "label": label, "info": info, "areas": areas, "slide": slide,
+            "rec": f"{slide[0]:g}\u2013{slide[1]:g}" if slide else "",
+            "min": slide[0] if slide else None, "max": slide[1] if slide else None,
+            "step": slide[2] if slide else None,
+            "choices": list(keys) if keys else None, "keys": keys, "default": default}
+
+
+ROAM = ["roam"]                                  # only the roaming head wanders, so only it can be told how
+HEAD = ["head", "roam"]                          # both the still head and the roaming one are the same drawing
+ALL_LOOKS = ["head", "roam", "body", "flat"]
+ON_OFF = {"on": "On", "off": "Off"}
+
+HEAD_SETTINGS = [
+    _head("size", "Size (%)", "How big the head is: 100 is the height of the picture.", ROAM, (30, 300, 5), default=100),
+    _head("wander", "Wander (%)", "How far it wanders round the picture. 0 keeps it in the middle.", ROAM, (0, 250, 5), default=100),
+    _head("speed", "Speed (%)", "How fast it wanders, turns and tilts.", ROAM, (10, 400, 5), default=100),
+    _head("turn", "Turn (\u00b0)", "How far it turns to each side: 0 always from the same angle, 90 from the front to the side.", ROAM, (0, 120, 1), default=30),
+    _head("tilt", "Tilt (\u00b0)", "How far it leans over sideways.", ROAM, (0, 45, 1), default=8),
+    _head("nod", "Up and down (%)", "How far the view drifts above and below the head.", ROAM, (0, 150, 5), default=30),
+    _head("pulse", "Pulse (%)", "How much it jumps nearer on each syllable, and a little on each beat.", ROAM, (0, 250, 5), default=40),
+    _head("sing_zoom", "Nearer when singing (%)", "How much nearer it comes while it sings.", ROAM, (0, 250, 5), default=40),
+    _head("jumps", "Quick moves (%)", "Now and then it moves quickly to another place, size and angle: how often. 0: never.", ROAM, (0, 100, 5), default=0),
+    _head("shake", "Shake (%)", "It shakes on loud, high notes.", ROAM, (0, 150, 5), default=0),
+    _head("inner", "Throat and tongue (%)", "How bright the inside is: throat, tongue, brain and spine.", HEAD, (0, 200, 5), default=100),
+    _head("bone", "Skull and jaw (%)", "How bright the bones are.", HEAD, (0, 200, 5), default=100),
+    _head("outline", "Side outline (%)", "How bright the outline of the face from the side is.", HEAD, (0, 200, 5), default=100),
+    _head("shell", "Head lines (%)", "How bright the round lines of the head are.", HEAD, (0, 200, 5), default=100),
+    _head("features", "Face (%)", "How bright the eyes, nose, ears and lips are. Over 100 they turn blue and wider.", HEAD, (0, 200, 5), default=100),
+    _head("particles", "Air particles", "The air through the throat as moving particles.", HEAD, keys=ON_OFF, default="on"),
+    _head("pressure", "Pressure colours", "The airway coloured by the air pressure in it.", HEAD, keys=ON_OFF, default="on"),
+    _head("grid", "Airway grid", "The grid lines of the airway brighter.", HEAD, keys=ON_OFF, default="off"),
+    _head("calipers", "Narrowest point", "The narrowest point of the throat measured, in cm.", HEAD, keys=ON_OFF, default="off"),
+    _head("lip_skin", "Lip skin", "The skin round the lips.", HEAD, keys=ON_OFF, default="on"),
+    _head("mouth_words", "Word at the mouth", "The sung syllable, coming out of the mouth.", HEAD, keys=ON_OFF, default="on"),
+    _head("big_word", "Big word", "The sung syllable in big letters beside the head.", HEAD, keys=ON_OFF, default="off"),
+    _head("readouts", "Readouts", "Chimera's numbers at the right: formants, note, and what the tongue, jaw, lips and soft palate do.", HEAD, keys=ON_OFF, default="off"),
+    _head("colours", "Colours", "Chimera's own colours, or every line, word and number in shades of red.",
+          ALL_LOOKS, keys={"chimera": "Chimera's own", "red": "Reds"}, default="chimera"),
+]
+
 sys.path.insert(0, str(HERE / "chimera"))
 import song as songs                        # noqa: E402  (the .song reader and the song store)
 
@@ -213,7 +260,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             out = []
             for song_id in songs.ids():
                 try:
-                    out.append({"id": song_id, "text": song_text(song_id)})
+                    # Where the song's melody came from. A melody read off a vocals.pdf by hand is
+                    # the song as it is written; one a machine heard in a recording is a guess at the
+                    # same thing. Both sing, so the player marks the first kind in its list, and it
+                    # asks here rather than reading it out of a chart: a chart saved in the browser
+                    # was made before this line existed and would never gain it.
+                    sheet = STORE / song_id / "input" / "vocals.pdf"
+                    out.append({"id": song_id, "text": song_text(song_id),
+                                "from": "sheet" if sheet.exists() else "listening"})
                 except Exception:                          # one song that cannot be read hides none of the rest
                     pass
             return self.send_json(200, out)
@@ -254,11 +308,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path == "/karaoke/api/show":             # the stage's own settings, only asked for with ?stream
             return self.send_json(200, {"set": {}})
         if path == "/api/config":
-            # The sliders for Chimera's head, which on the Pi come from the dashboard. There is no
-            # dashboard here, so the list is empty and the page simply shows no sliders. The page
-            # waits for this answer before it says it is ready, so without the route it never opens
-            # and the player sits there until it gives up.
-            return self.send_json(200, {"singer": []})
+            # The settings for Chimera's head, which on the Pi come from the dashboard's Chimera box.
+            # The page builds its own panel from this answer and keeps what you choose, so without it
+            # there is nothing to set and no way to set it. The page waits for this answer before it
+            # says it is ready, so the route has to be here whatever it returns.
+            return self.send_json(200, {"singer": HEAD_SETTINGS})
         if path == "/karaoke/api/singer":                # it has no Pi to ask; it copes with nothing
             return self.send_json(200, {"trackStart": {}})
         if path.startswith("/karaoke/track/"):      # the recording the player keeps time by

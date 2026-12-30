@@ -1,0 +1,114 @@
+# Yours to Keep, read by hand from songs/yours-to-keep/input/vocals.pdf on 2026-12-30.
+# Format: see .claude/skills/chimera-song/SKILL.md
+#
+# THE OCTAVE. This is not an Ultimate Guitar sheet, so the skill's rule that a vocal sheet sounds an
+# octave below what is printed does not apply. It is the publisher's own lead sheet -- "YOURS TO KEEP",
+# P. Arve/J. Ahlund/K. Ahlund, Copyright Madhouse Music/BMG Music Publishing Scandinavia AB -- and a
+# publisher's lead sheet is written at sounding pitch. So the notes below are written exactly as
+# printed: the first sung note, "Won't", is the space below the bottom line, F4, and the melody lives
+# between F4 and D5. Checked against the recording with tools/find-start.py, which finds bar 1 only
+# when the chart's pitches match what is sung. As written it gives "a clear answer", 10.03 s at 1.09x
+# the next guess, and that moment is exactly where the whole band comes in. Asked to move every note
+# an octave down (--octave -1) it gives "too close to call", and an octave up it finds much less of
+# the tune. So the sheet is at sounding pitch and nothing was transposed. The pitch classes were
+# checked too: at the long held notes the middle of the stereo picture, where the voice sits, is
+# loudest on A and on F, which is what the sheet says is sung there.
+#
+# THE NOTATION. The PDF is not a scan: the staff, the noteheads and the beams are drawings and the
+# lyrics are text, so every pitch, rest and syllable position below was measured off the page rather
+# than guessed from a picture. Bar 4 is printed twice over, full-size noteheads for verse 1 (a dotted
+# half tied over, then two eighths for "-vate num-") and smaller noteheads above the same beats for
+# verses 2 and 3, which have a syllable more (a half tied over, then four eighths for "wan-na ditch"
+# and "with your ear-"). Both add up to four beats; each verse below uses its own.
+#
+# HOW THE REPEATS WERE UNROLLED. The sheet prints 34 bars on page 1 and 30 on page 2, with a segno,
+# a repeat and a D.S. al Coda. Played out in full that is the 103 bars below:
+#   printed 1-2          bars 1-2      the intro and the pickup "Won't you call"
+#   printed 3-21         bars 3-21     verse 1 and the chorus, from the segno at bar 3
+#   printed 22 1st time  bar 22        the pickup "Well, I hear", then back to the repeat at bar 3
+#   printed 3-21         bars 23-41    verse 2 and the chorus
+#   printed 22 2nd time  bar 42        "'Cause I'm yours", this time carrying on
+#   printed 23-25        bars 43-45    "to keep if you want to."
+#   printed 26-33        bars 46-53    one bar's rest and the 7-bar multirest: the instrumental break
+#   printed 34           bar 54        the pickup "3. We can have", then D.S. al Coda
+#   printed 3-21         bars 55-73    verse 3 and the chorus, to the coda sign at the end of bar 21
+#   page 2, 30 bars      bars 74-103   the coda
+#
+# THE KEY is read off the sheet: one flat and the song ends on F, so F major. The chords page prints
+# the song a fifth up in C (C, G, Am) but says in its own words "Original version is in different key:
+# F C F / Dm C F", and the lead sheet's own chord symbols are F, Dm and C. Listening agreed:
+# output/heard.txt says F major. The G on the chords page is that page's transposed C, not a borrowed
+# chord in F.
+#
+# THE TEMPO is not on the sheet -- there is no tempo mark anywhere on either page -- so it is the one
+# thing here the recording had to say. tools/listen.py heard 136.3 BPM in 4/4, and 136 fits the page:
+# 103 bars at 136 is 182 seconds inside a 194-second recording.
+#
+# Two bars of the chorus are printed inconsistently and are written here as printed. In bar 20
+# "if you want" is G4 F4 G4; in bar 24, and everywhere the same line falls in the coda, it is F4 G4 G4.
+title: Yours to Keep
+artist: Teddybears STHLM feat. Neneh Cherry
+key: F
+# beat: a straight-eighths backbeat under a steady mid-tempo rock track -- no shuffle, no four on the
+# floor -- so rock. It is written in rather than left out because this one is played live as often as
+# it is played along to the record.
+beat: rock
+bpm: 136
+time: 4/4
+bars: 103
+track: Teddybears - Yours to Keep.mp3
+sheet: lyrics chords.pdf
+# where bar 1 falls in the recording. tools/find-start.py picked 10.03 s on 2026-12-30 and called it
+# a clear answer, 1.09x the next guess. Two other things agree with it: the whole band comes in at
+# 10.0 s, which is exactly where bar 1 should be since bar 1 is a bar's rest over the band; and the
+# voice then enters on "Won't" six and a half beats later, 12.90 s, which is where it is heard.
+# Move this line, and nothing else, if the voice comes in early or late.
+track start: 10.03
+
+[Intro]
+_/4 |
+
+[Verse 1]
+_/2 _/.5 Won't/.5/F4 you/.5/G4 call/.5/A4 | ~/3/A4 my/.5/A4 pri-/.5/G4 | ~/3/G4 vate/.5/F4 num-/.5/G4 | ~/.5/G4 ber./.5/A4 ~/3/A4 |
+_/2 _/.5 We/.5/F4 can/.5/G4 go/.5/A4 | ~/3/A4 a-/.5/A4 way/.5/G4 | ~/2/G4 ~/.5/G4 for/.5/G4 the/.5/F4 sum-/.5/G4 | ~/.5/G4 mer./.5/F4 ~/3/F4 |
+
+[Chorus]
+_/4 | We/.5/D5 can/1/A4 drive/.5/A4 ~/.5/A4 a-/1/D5 round/.5/C5 | ~/2/C5 ~/.5/C5 with/.5/G4 the/.5/G4 top/.5/G4 | ~/.5/G4 down./.5/A4 ~/3/A4 |
+_/4 | Ste-/.5/D5 reo/1/A4 turned/.5/A4 ~/.5/A4 up/1/D5 loud/.5/C5 | ~/2/C5 ~/.5/C5 with/.5/G4 a/.5/G4 fat/.5/G4 | ~/.5/G4 sound./.5/F4 ~/3/F4 |
+_/2 _/.5 'Cause/.5/F4 I'm/.5/G4 yours/.5/A4 | ~/3/A4 to/.5/A4 keep/.5/G4 | ~/2/G4 ~/.5/G4 if/.5/G4 you/.5/F4 want/.5/G4 | ~/.5/G4 to./.5/F4 ~/3/F4 |
+
+[Verse 2]
+_/2 _/.5 Well,/.5/F4 I/.5/G4 hear/.5/A4 | ~/3/A4 that/.5/A4 you/.5/G4 | ~/2/G4 ~/.5/G4 wan-/.5/G4 na/.5/F4 ditch/.5/G4 | ~/.5/G4 me,/.5/A4 ~/3/A4 |
+_/2 _/.5 but/.5/F4 you/.5/G4 know/.5/A4 | ~/3/A4 I'm/.5/A4 not/.5/G4 | ~/2/G4 ~/.5/G4 such/.5/G4 a/.5/F4 bad/.5/G4 | ~/.5/G4 seed./.5/F4 ~/3/F4 |
+
+[Chorus]
+_/4 | We/.5/D5 can/1/A4 drive/.5/A4 ~/.5/A4 a-/1/D5 round/.5/C5 | ~/2/C5 ~/.5/C5 with/.5/G4 the/.5/G4 top/.5/G4 | ~/.5/G4 down./.5/A4 ~/3/A4 |
+_/4 | Ste-/.5/D5 reo/1/A4 turned/.5/A4 ~/.5/A4 up/1/D5 loud/.5/C5 | ~/2/C5 ~/.5/C5 with/.5/G4 a/.5/G4 fat/.5/G4 | ~/.5/G4 sound./.5/F4 ~/3/F4 |
+_/2 _/.5 'Cause/.5/F4 I'm/.5/G4 yours/.5/A4 | ~/3/A4 to/.5/A4 keep/.5/G4 | ~/2/G4 ~/.5/G4 if/.5/G4 you/.5/F4 want/.5/G4 | ~/.5/G4 to./.5/F4 ~/3/F4 |
+
+[Chorus tag]
+_/2 _/.5 'Cause/.5/F4 I'm/.5/G4 yours/.5/A4 | ~/3/A4 to/.5/A4 keep/.5/G4 | ~/2/G4 ~/.5/G4 if/.5/F4 you/.5/G4 want/.5/G4 | ~/.5/G4 to./.5/F4 ~/3/F4 |
+
+[Break]
+_/4 | _/4 | _/4 | _/4 |
+_/4 | _/4 | _/4 | _/4 |
+
+[Verse 3]
+_/2 _/.5 We/.5/F4 can/.5/G4 have/.5/A4 | ~/3/A4 some/.5/A4 fun/.5/G4 | ~/2/G4 ~/.5/G4 with/.5/G4 your/.5/F4 ear-/.5/G4 | ~/.5/G4 drum,/.5/A4 ~/3/A4 |
+_/2 _/.5 we/.5/F4 can/.5/G4 bang/.5/A4 | ~/3/A4 a-/.5/A4 way/.5/G4 | ~/2/G4 ~/.5/G4 on/.5/G4 a/.5/F4 tom/.5/G4 | ~/.5/G4 tom./.5/F4 ~/3/F4 |
+
+[Chorus]
+_/4 | We/.5/D5 can/1/A4 drive/.5/A4 ~/.5/A4 a-/1/D5 round/.5/C5 | ~/2/C5 ~/.5/C5 with/.5/G4 the/.5/G4 top/.5/G4 | ~/.5/G4 down./.5/A4 ~/3/A4 |
+_/4 | Ste-/.5/D5 reo/1/A4 turned/.5/A4 ~/.5/A4 up/1/D5 loud/.5/C5 | ~/2/C5 ~/.5/C5 with/.5/G4 a/.5/G4 fat/.5/G4 | ~/.5/G4 sound./.5/F4 ~/3/F4 |
+_/2 _/.5 'Cause/.5/F4 I'm/.5/G4 yours/.5/A4 | ~/3/A4 to/.5/A4 keep/.5/G4 | ~/2/G4 ~/.5/G4 if/.5/G4 you/.5/F4 want/.5/G4 | ~/.5/G4 to./.5/F4 ~/3/F4 |
+
+[Coda]
+_/4 |
+_/4 |
+_/2 _/.5 Won't/.5/F4 you/.5/G4 come/.5/A4 | ~/3/A4 on/.5/A4 down/.5/G4 | ~/2/G4 ~/.5/G4 to/.5/G4 the/.5/F4 freak/.5/G4 | ~/.5/G4 show./.5/A4 ~/3/A4 |
+_/2 _/.5 We/.5/F4 can/.5/G4 sit/.5/A4 | ~/3/A4 and/.5/A4 watch/.5/G4 | ~/2/G4 ~/.5/G4 as/.5/G4 my/.5/F4 hair/.5/G4 | ~/.5/G4 grows./.5/F4 ~/3/F4 |
+_/4 | We/.5/D5 can/1/A4 drive/.5/A4 ~/.5/A4 a-/1/D5 round/.5/C5 | ~/2/C5 ~/.5/C5 with/.5/G4 the/.5/G4 top/.5/G4 | ~/.5/G4 down./.5/A4 ~/3/A4 |
+_/4 | Ste-/.5/D5 reo/1/A4 turned/.5/A4 ~/.5/A4 up/1/D5 loud/.5/C5 | ~/2/C5 ~/.5/C5 with/.5/G4 a/.5/G4 fat/.5/G4 | ~/.5/G4 sound./.5/F4 ~/3/F4 |
+_/2 _/.5 'Cause/.5/F4 I'm/.5/G4 yours/.5/A4 | ~/3/A4 to/.5/A4 keep/.5/G4 | ~/2/G4 ~/.5/G4 if/.5/F4 you/.5/G4 want/.5/G4 | ~/.5/G4 to./.5/F4 ~/3/F4 |
+_/2 _/.5 'Cause/.5/F4 I'm/.5/G4 yours/.5/A4 | ~/3/A4 to/.5/A4 keep/.5/G4 | ~/2/G4 ~/.5/G4 if/.5/F4 you/.5/G4 want/.5/G4 | ~/.5/G4 to./.5/F4 ~/3/F4 |
+_/2 _/.5 And/.5/F4 I'm/.5/G4 yours/.5/A4 | ~/3/A4 to/.5/A4 keep/.5/G4 | ~/2/G4 ~/.5/G4 if/.5/F4 you/.5/G4 want/.5/G4 | ~/.5/G4 to./.5/F4 ~/3/F4 |

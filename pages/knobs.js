@@ -23,13 +23,13 @@
   // What each knob moves. Read off Chimera's own table in lab-layer rather than guessed, so the
   // names and the ranges here are the ones the engine really uses.
   var KNOBS = [
-    {name: "Vibrato", min: 0, max: 80, show: function (v) { return [v.toFixed(0), "cents"]; }},
+    {name: "Vibrato", min: 0, max: 80, step: 1, show: function (v) { return [v.toFixed(0), "cents"]; }},
     {name: "Rate", min: 3.5, max: 7.5, show: function (v) { return [v.toFixed(1), "Hz"]; }},
     {name: "Breathy", min: 0, max: 1, show: pct},
     {name: "Ring", min: 0, max: 1, show: pct},
-    {name: "Tempo", min: .5, max: 1.5, show: function (v) { return [v.toFixed(2), "\u00d7"]; }},
+    {name: "Tempo", min: .5, max: 1.5, step: .05, show: function (v) { return [v.toFixed(2), "\u00d7"]; }},
     // the sign follows the rounded number, so a hair above nothing still reads "0" and not "+0"
-    {name: "Key", min: -12, max: 12, show: function (v) {
+    {name: "Key", min: -12, max: 12, step: 1, show: function (v) {
       var n = Math.round(v);
       return [(n > 0 ? "+" : "") + n, "semitones"];
     }},
@@ -44,16 +44,17 @@
   var CSS = [
     // below the back arrow in the same corner, so the two never sit on top of each other
     "#knobs{position:fixed;top:60px;left:12px;z-index:60;display:grid;",
-    "grid-template-columns:repeat(4,76px);gap:4px 10px;padding:12px 14px 10px;",
-    "border:1px solid #2b6a94;border-radius:14px;background:rgb(3 8 13/.9);",
-    "box-shadow:0 6px 28px rgb(0 0 0/.6);pointer-events:none;",
+    // No panel behind them: the dials sit straight on whatever is there. They stay readable over a
+    // bright picture because every mark carries its own small shadow.
+    "grid-template-columns:repeat(4,76px);gap:4px 10px;padding:0;pointer-events:none;",
+    "text-shadow:0 1px 3px rgb(0 0 0/.85);",
     "font:12px/1.25 system-ui,-apple-system,'Segoe UI',sans-serif;",
     "opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s}",
     "#knobs.on{opacity:1;visibility:visible}",
     "#knobs .k{display:grid;justify-items:center;gap:1px;color:var(--slot)}",
     "#knobs .k-name{font-size:10px;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}",
     "#knobs svg{display:block;width:56px;height:56px;overflow:visible;",
-    "filter:drop-shadow(0 0 3px var(--slot))}",
+    "filter:drop-shadow(0 1px 3px rgb(0 0 0/.8)) drop-shadow(0 0 3px var(--slot))}",
     "#knobs .tick{stroke:var(--slot);stroke-width:1;opacity:.35}",
     "#knobs .ring{fill:none;stroke:var(--slot);stroke-width:1.1;opacity:.55}",
     "#knobs .arc{fill:none;stroke:var(--slot);stroke-width:2.4;stroke-linecap:round}",
@@ -62,7 +63,7 @@
     "#knobs .k-read{font-size:16px;font-weight:600;text-shadow:0 0 3px var(--slot);white-space:nowrap}",
     "#knobs .k-unit{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}",
     // the one just turned is brighter still, so the eye finds it at a glance
-    "#knobs .k{opacity:.5;transition:opacity .15s}",
+    "#knobs .k{opacity:.72;transition:opacity .2s}",
     "#knobs .k.turned{opacity:1}",
     "#knobs .k.turned .k-read{text-shadow:0 0 10px var(--slot)}",
     "body.projector #knobs{display:none}"
@@ -103,10 +104,22 @@
     host.id = "knobs";
     var dials = build(host), hide = 0, clear = 0;
 
+    // Where each knob stands, 0 to 1. The APC's knobs turn for ever, so a message does not say
+    // where the knob is - it says how far it has just moved, and which way. Chimera's engine reads
+    // them that way (a value under 64 is that many steps up, 64 or over is that many steps down),
+    // so this adds them up the same way and by the same amount. Read as positions instead, 127
+    // meant "one step down" but looked like "all the way up", which is why the dials leapt from
+    // nothing to full on the smallest touch.
+    var pos = dials.map(function () { return 0.5; });
+
     function turn(i, value) {
       var d = dials[i];
       if (!d) return;
-      var u = Math.min(1, Math.max(0, value / 127));
+      var by = value < 64 ? value : value - 128;              // how far, and which way
+      var span = d.spec.max - d.spec.min;
+      var step = Math.max(1 / 64, d.spec.step ? d.spec.step / span / 2 : 0);
+      pos[i] = Math.min(1, Math.max(0, pos[i] + by * step));
+      var u = pos[i];
       var A = at(0, 30), B = at(u, 30), P = at(u, 23);
       d.arc.setAttribute("d", u > .002
         ? "M" + A[0].toFixed(2) + " " + A[1].toFixed(2) + "A30 30 0 " +
@@ -114,7 +127,7 @@
         : "");
       d.point.setAttribute("x2", P[0].toFixed(2));
       d.point.setAttribute("y2", P[1].toFixed(2));
-      var out = d.spec.show(d.spec.min + u * (d.spec.max - d.spec.min));
+      var out = d.spec.show(d.spec.min + u * span);
       d.read.textContent = out[0];
       d.unit.textContent = out[1];
 
@@ -165,6 +178,7 @@
       "transition:opacity .2s;touch-action:none;cursor:ns-resize}" +
       "#one-knob:hover,#one-knob.turning{opacity:1}" +
       "#one-knob .k{display:grid;justify-items:center;gap:1px;color:var(--slot)}" +
+      "#one-knob{text-shadow:0 1px 3px rgb(0 0 0/.85)}" +
       "#one-knob .k-name{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase}" +
       "#one-knob svg{display:block;width:48px;height:48px;overflow:visible;" +
       "filter:drop-shadow(0 0 2px var(--slot))}" +
@@ -225,7 +239,9 @@
     host.addEventListener("pointermove", function (e) {
       if (!drag || drag.id !== e.pointerId) return;
       var moved = (e.clientX - drag.x) - (e.clientY - drag.y);
-      set(drag.from + moved / (e.shiftKey ? 600 : 160) * (opts.max - opts.min));
+      // a full sweep takes most of the screen's height, not a flick: 220 pixels end to end,
+      // and four times finer with Shift held
+      set(drag.from + moved / (e.shiftKey ? 880 : 220) * (opts.max - opts.min));
     });
     function done() { drag = null; host.classList.remove("turning"); }
     host.addEventListener("pointerup", done);
@@ -234,7 +250,7 @@
     // the wheel, for anyone who would rather scroll it
     host.addEventListener("wheel", function (e) {
       e.preventDefault();
-      set(value - Math.sign(e.deltaY) * (opts.max - opts.min) / 40);
+      set(value - Math.sign(e.deltaY) * (opts.max - opts.min) / 50);
     }, {passive: false});
 
     return {set: set, get: function () { return value; }};

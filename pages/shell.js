@@ -56,7 +56,11 @@
   // ---------- passing the bar's keys and the mouse upwards ----------
   if (parent === window) return;
 
-  var BAR_KEYS = {k: 1, c: 1, v: 1, h: 1};     // the bar's own keys; the players use no letters
+  // The two keys that move between the pages the window holds: k the karaoke player, v the Pi's
+  // picture. A frame keeps the keyboard to itself, so they are passed up rather than lost. The
+  // players themselves use no letter keys, so nothing is taken from them. There used to be c for
+  // a Chimera tab and h for hiding the bar; both are gone, along with the bar.
+  var BAR_KEYS = {k: 1, v: 1};
   addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     var tag = (e.target && e.target.tagName) || "";

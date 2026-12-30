@@ -278,6 +278,14 @@ def write_song(one, line, key, per_bar, drums):
     if notes:
         head.append("{melody: " + ",".join(
             f"{max(0, a):g}-{max(a + 0.05, z):g}-{int(round(m))}" for a, z, m in notes) + "}")
+        # Where that melody came from. A melody read off a vocals.pdf by hand is the song as it is
+        # written: every syllable on the note and the beat the sheet gives it. A melody a machine
+        # heard in a recording is a guess at the same thing, close in places and wrong in others.
+        # Both play, so both get a {melody:} line, but only the first is worth telling a singer
+        # about, and the player puts a mark beside those songs in its list. The test is whether the
+        # song has a notation sheet at all: with no vocals.pdf there was nothing to read it from.
+        sheet = songbook.STORE / one["id"] / "input" / "vocals.pdf"
+        head.append("{melody-from: " + ("sheet" if sheet.exists() else "listening") + "}")
     # The song's own recording, so the player can offer to play it under the chart. {track:} is the
     # song's folder name, which is what the server's /karaoke/track/<id>/music wants; {start:} is the
     # second of that recording where bar 1 falls, from the song file's  track start:  line. A song

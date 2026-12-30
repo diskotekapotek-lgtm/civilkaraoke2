@@ -1,0 +1,82 @@
+# Shoreline - Broder Daniel
+# The chords of songs/shoreline/input/lyrics chords.pdf, one bar at a time, 120 bars to match
+# output/vocals.song. The page prints "Key: Gm" and gives diagrams for Gm, Bb, F, Eb, Cm, D5, F5
+# and C5 - all eight appear below and no others.
+#
+# The page sets chord names above the words rather than over barlines, so each section's names were
+# laid on the bars by which word they sit over, using the vocal sheet's bar numbering. That is easy
+# here because nearly the whole song is one four-bar cycle, Gm | Bb F | Eb | Bb F, and the Intro,
+# Pre-Verse, Bridge 3 and Solo are printed as exactly that many names: six to four bars.
+# A dash carries the bar before on.
+
+[Intro]
+# bars 1-14. The page gives nineteen names: a Gm held for two bars, then the four-bar cycle
+# three times over.
+Gm | - | Gm | Bb F | Eb | Bb F | Gm | Bb F | Eb | Bb F | Gm | Bb F | Eb | Bb F |
+
+[Verse 1]
+# bars 15-26. The third line, "For all my life I've been waiting for something", puts F and Eb in
+# the one bar instead of Bb and F, which is the only place the cycle bends.
+Gm | Bb F | Eb | Bb F |
+Gm | Bb | F Eb | Bb F |
+Gm | Bb F | Eb | Bb F |
+
+[Bridge 1]
+# bars 27-34, "Oh this town it kills you when you are young", twice.
+Eb Bb | F | Bb F | Gm |
+Eb Bb | F | Bb F | Gm |
+
+[Pre-Verse]
+# bars 35-42, "This town, this town...", twice.
+Gm | Bb F | Eb | Bb F |
+Gm | Bb F | Eb | Bb F |
+
+[Verse 2]
+# bars 43-50
+Gm | Bb F | Eb | Bb F |
+Gm | Bb F | Eb | Bb F |
+
+[Bridge 2]
+# bars 51-52: the four names Cm D5 Eb F, two to a bar
+Cm D5 | Eb F |
+
+[Chorus]
+# bars 53-65. Fifteen names over thirteen bars: Bb Gm F5 F5 C5, then Eb F as the turn, then the
+# same five again, then Eb F Gm to finish. Each line of words is two bars, and the Eb F falls in
+# the bar of rest before "We are shadows" begins.
+Bb | Gm | F5 | F5 | C5 | Eb F |
+Bb | Gm | F5 | F5 | C5 | Eb F | Gm |
+
+[Bridge 3]
+# bars 66-69
+Gm | Bb F | Eb | Bb F |
+
+[Solo]
+# bars 70-77: the cycle twice, under "Ahh..."
+Gm | Bb F | Eb | Bb F |
+Gm | Bb F | Eb | Bb F |
+
+[Verse 3]
+# bars 78-85
+Gm | Bb F | Eb | Bb F |
+Gm | Bb F | Eb | Bb F |
+
+[Bridge 3]
+# bars 86-87
+Cm D5 | Eb F |
+
+[Chorus]
+# bars 88-105. The same five-and-turn pattern as the first chorus, three times over rather than
+# twice, because this chorus adds "I've got nothing / Nothing to wait for".
+Bb | Gm | F5 | F5 | C5 | Eb F |
+Bb | Gm | F5 | F5 | C5 | Eb F |
+Bb | Gm | F5 | F5 | C5 | Eb F |
+
+[Post-Chorus]
+# bars 106-111, under "Ooh...": the same five names and the turn.
+Bb | Gm | F5 | F5 | C5 | Eb F |
+
+[Outro]
+# bars 112-120, "Where is life in this town?" twice. The page puts Gm and the first F5 over the
+# one line of words, so they share bar 113, and the last Bb rings on to the end.
+Bb | Gm F5 | F5 | C5 | Eb F | Bb | - | - | - |

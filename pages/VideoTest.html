@@ -33,6 +33,7 @@
 </div>
 <div id="stage"><div id="empty">nothing yet</div></div>
 
+<script src="pistage.js"></script>
 <script>
 // The Pi's picture, shown here. It is drawn by the Pi's own pages rather than by anything in this
 // file, which is the whole point: the Pi already knows how to put its picture together, and a second
@@ -45,8 +46,12 @@
 //     the right half is how much it covers. Shown raw it looks like a person beside a white
 //     silhouette, which is what was happening here before. The Pi's /stage page composites the two
 //     properly in WebGL, as  shown = layer + (1 - cover) * video , so this page just points at it.
-//   * With no Source video there is nothing to composite, and the single stream is shown through
-//     MediaMTX's own player page at :8889/<path>/.
+//   * With no Source video there is still the same compositing to do, because an effect's stream is
+//     double-wide whether or not a video is under it. So /stage is used then too, with no video
+//     named: the effect is laid on black, which is exactly what the projector throws. This page used
+//     to fall back to the raw stream here, which showed the bare camera instead of the projector.
+//   * The raw stream at :8889/<path>/ is the last resort, for when nothing is on the projector at
+//     all. Raw means raw, so an effect seen that way shows its picture beside its cover.
 //
 // The rule for which streams go where is copied from the dashboard's own renderPreview(), so this
 // tab shows what the dashboard shows. The dashboard's preview-only states (a preview of an effect
@@ -64,38 +69,11 @@ const get = async p => {
   return r.json();
 };
 
-// Which effect is on the projector: the last one running that is not the plain camera feed.
-const effectNow = running => running.filter(t => t !== "feed").pop() ||
-                             (running.includes("feed") ? "feed" : null);
 const task = id => (config?.tasks || []).find(t => t.id === id);
 
-// What the Pi is showing, as a page to put in the frame. Returns the address, something to call it,
-// and the publisher's process id: that last one is why a restarted effect gets a fresh frame rather
-// than a dead one, because the address alone does not change when a publisher stops and starts again.
-function program(state) {
-  const running = state.running || [], up = state.up || {}, source = state.source;
-  const effect = effectNow(running);
-  const base = source ? {id: "source", label: source.kind === "youtube" ? "YouTube" : "Video",
-                         stream: "aw-source"} : null;
-  const t = (effect === "feed" && base) ? base : task(effect);
-  if (!t) return {src: "", label: effect ? `starting ${effect}…` : "nothing running", pid: ""};
-
-  // A look or the singer takes the effect's place, but only once its stream is really there.
-  const wanted = [state.lookOn === t.id && "aw-vhs", state.singerOn === t.id && "aw-singer", t.stream];
-  const stream = wanted.filter(Boolean).find(s => up[s]);
-  if (!stream) return {src: "", label: `${t.label || t.id}, but its stream is not up yet`, pid: ""};
-
-  // With a Source video the projector is the stage: the video, the effect over it, and Chimera over
-  // that as its own layer when it is singing.
-  const staged = !!source;
-  const chimera = staged && state.singerOn === t.id && up["aw-singer"] ? "aw-singer" : "";
-  const below = !staged ? stream : (chimera ? t.stream : stream);
-  const src = staged
-    ? `http://${host()}:${DASH}/stage?video=aw-source&layer=${below === "aw-source" ? "" : below}` +
-      `&chimera=${chimera}&layout=${layout}`
-    : `http://${host()}:${WEBRTC}/${stream}/`;
-  return {src, label: (t.label || t.id) + (staged ? " over the video" : ""), pid: up[stream] || ""};
-}
+// What the Pi is showing, as a page to put in the frame: the rule lives in pages/pistage.js, so this
+// tab, the karaoke page's backdrop and the dashboard all agree about what the projector is throwing.
+const program = state => piStage.picture(host(), state, config, layout);
 
 // The frame is replaced rather than re-pointed, so the page inside it starts clean every time.
 function frame(src, key) {
