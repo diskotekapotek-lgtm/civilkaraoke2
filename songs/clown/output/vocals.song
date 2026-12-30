@@ -1,0 +1,68 @@
+# Made from Clown.mp3 by mp3-to-song.py. Check by ear: Clown check.mp3
+title: Clown
+artist: CIVIL POLIS
+bpm: 82
+time: 4/4
+bars: 95
+key: A
+track: parts/no_vocals.mp3
+# where bar 1 is in the recordings, in seconds
+track start: -2.701
+track vocals: parts/vocals.mp3
+# the text that scrolls in the karaoke video
+sheet: lyrics chords.pdf
+# key: A major
+# chords, as bar=chord or bar.beat=chord: 2=F#m 3=A 4.3=D 5=A 6.3=D 7=A 8.3=D 9=A 13.3=D 14=A 17.3=D 18=A 19.3=D 20=A 21=C# 21.3=D 22=A 23=C# 23.3=D 24=A 25.3=D 26=A 30=F#m 31=A 32=F#m 33=A 34=F#m 35=A 36=F#m 36.3=A 38.3=D 39=A 40.3=D 41=A 42=C#m 42.3=D 43=A 44=C#m 44.3=D 45=A 46.3=D 47=A 48.3=D 49=A 50=C# 50.3=D 51=A 52=C#m 52.3=D 53=F#m 54=A 55.3=D 56=A 57.3=F#m 58=A 59.3=D 60=A 61=C# 61.3=D 62=A 63.3=D 64=A 65=C#m 65.3=D 66=A 67=C#m 67.3=D 68=A 69.3=D 70=A 71.3=F# 72.3=A 73.3=F# 74.3=A 75.3=F# 76.3=A 77.3=F#m 78=A 80=D 80.3=A 82=D 82.3=A 84=D 84.3=A 86=D 86.3=A 88=D 88.3=A 90=D 90.3=A 92=D 92.3=A 94=D
+
+[Intro]
+_/4 | _/4 |
+
+[Part 1]
+Allt/.5/A3 du/1/B3 gör/1/A3 är/1/B3 clown/.5/C#4 | ~/.5/C#4 _/3.25
+Clow-/.25/C#4 | ~/.5/C#4 nin'/.5/C#4 a-/.5/C#4 round/1/C#4 u-/.5/D4 tan/.25/C#4 att/.25/C#4 stå/.25/C#4 för/.25/C#4 | nåt/.25/C#4 _/3.75 |
+Allt/.5/C#4 du/1/A3 gör/.75/G#3 ~/.5/A3 är/.75/A3 clown/.5/F#3 | ~/.5/E3 _/3.5 | _/.5 ~/.25/B3 _/.75 ~/.5/C#4 _/1.25 ~/.25/B3 _/.5 | _/4 |
+
+[Part 2]
+_/2.5 Du/.5/D3 är/.5/E3 ett/.5/D3 | van-/1/E3 dran-/.5/E3 de/.5/C#3 slö-/.5/E3 se-/1/E3 ri/.5/E2 | ~/.5/E2 ~/1/E3 _/1.5
+Av/.5/F#3 of-/.5/B2 | fent-/.5/F#3 ~/.5/E3 li-/.5/E3 ga/1/D3 fi-/1/F#2 nan-/.5/F#2 | ~/.5/F#2 ser/1/C#3 _/1.5 ~/.5/E3
+Ett/.5/E3 | hal-/1/E3 tan-/.5/E3 de/.25/C#3 hyc-/.75/E3 kle-/1/E3 ri/.5/F#3 | ~/1/F#3 _/2
+Av/.5/F#2 vä-/.5/F#3 | sent-/.5/F#3 ~/.5/E3 li-/.5/D3 ga/1/D3 sean-/1/F#3 ~/.5/F#2 | ~/.5/C#3 ser/1/C#3 _/1
+
+[Part 3]
+Du/.5/D3 är/.5/F#3 ett/.5/D3 | sin-/1/E3 ne/.5/E3 av/.5/C#3 plus/.5/C#3 och/1/E3 mi-/.5/F#3 | ~/.5/C#3 nus/.25/C#3 _/2.75
+En/.5/E3 | stad/.5/F#3 ~/.5/E3 av/.5/E3 ~/.5/A2 ra-/.5/B2 der/.5/E3 och/.25/A2 ko-/.25/B2 lum-/.5/C#3 | ~/.5/A2 ner/1.5/B2 _/1.5
+En/.5/D3 | blek/1/E3 ko-/1/E3 pi-/.5/E3 a/1/E3 av/.5/E3 | A-/.5/E3 lex-/.5/A3 an-/.5/B3 ~/.5/G#3 dri-/.5/A3 a/.5/F#3 ~/.5/E3 ~/.5/D3 |
+_/1 Ge/.5/F#3 mig/.5/F#3 än-/.5/F#3 nu/.5/E3 ett/.5/E3 num-/.5/E3 | ~/.5/E3 mer/2/C#3 _/1.5 | _/4 | _/.5 ~/1/C#4
+
+[Part 4]
+I-/.5/C#4 di/2/C#4 | ~/.5/C#4 ~/2.5/F#3 _/1 | _/.5 i-/3.25/C#4 ~/.25/E3 | ~/.5/E3 ~/3/F#4 _/.5 | _/.5 ~/2/C#4 di/.75/C#4 ~/.5/D4 ~/.25/E4 | ~/.5/E4 ~/.5/A3 ~/2/F#3 _/1 | i-/.5/C#4 di/.5/C#4 i-/2/C#4 di-/.25/C#4 ot/.75/F#4 | _/3.75 ~/.25/G#3 |
+
+[Part 5]
+Allt/.5/A3 du/1/B3 gör/1/A3 är/1/B3 clown/.5/C#4 | ~/2/C#4 _/2 |
+Clow-/.5/C#4 nin'/.5/C#4 a-/.5/C#4 round/1/C#4 ~/.5/D4 u-/1/C#4 | tan/.5/C#4 ~/.5/B3 _/3 | att/.5/C#4 stå/1/A3 för/1/G#3 ~/1.25/A3 ~/.25/F#3 | ~/.25/F#3 ~/.75/E3 _/3 | _/.25 ~/2.75/C#4 nåt/1/C#4 | ~/.5/C#4 ~/1/B3 ~/.5/A3 _/2 |
+Allt/.5/B3 du/.5/G#3 ~/.5/A3 gör/1/G#3 är/1/G#3 clown/.5/E3 | ~/.5/E3 _/3.5 |
+Clow-/.5/C#4 nin'/.5/C#4 a-/.5/C#4 round/1/C#4 u-/.5/D4 tan/1/C#4 | ~/.5/C#4 ~/1/B3 _/2.5 | att/.75/C#4 ~/.75/A3 ~/1/G#3 ~/1/A3 tro/.5/F#3 | ~/1/E3 _/3 | på/3/C#4 nåt/1/C#4 | ~/.5/C#4 ~/.5/D4 ~/.5/E4 _/2.5 |
+
+[Part 6]
+_/2.5 Du/.5/E3 är/.5/E3 en/.5/C#3 | dar-/1/E3 ran-/.75/E3 de/.25/D3 di-/.25/C#3 ri-/1.25/E3 gent/.5/D3 | ~/1/F#3 _/1.5
+I/.5/E3 en/.5/F#3 or-/.5/E3 | kes-/.5/F#3 ~/.5/E3 ter/1/C#3 av/.5/C#3 ron-/1/C#3 del-/.5/C#3 | ~/.5/B2 ler/1/B2 _/1
+Ett/.5/E3 re-/.5/E3 sul-/.5/C#3 | tat-/1/E3 löst/1/E3 ex-/.5/E3 pe-/.25/E3 ri-/.75/E3 ment/.5/F3 | ~/.5/F3 _/3.5 |
+_/1 På/.5/E3 ef-/.5/C#3 fek-/1/D3 ten/.5/E3 av/.5/B2 | var-/.5/B2 ken/1/C#3 el-/.5/C#3 ~/.5/B2 ler/.5/B2 _/1 |
+
+[Part 7]
+_/.5 Du/.5/E3 är/1/E3 för-/1/E3 fa-/1/E3 | dern/.5/G#3 och/1/A3 mo-/1/A3 dern/.5/F#3 ~/1/E3 |
+_/1 Till/1/E3 all/.5/E3 ~/.5/B2 _/.75 värl-/.25/C#3 | ~/.5/C#3 dens/.5/C#3 tra-/.5/C#3 fik/.5/C#3 ~/1/B2
+Om/.5/E3 att/.5/D3 | le-/1/E3 va/1/E3 är/.5/E3 att/1/E3 väl-/.25/E3 ja/.25/F#3 | ~/.5/F#3 _/2.5
+Är/.5/F#3 ~/.5/E3 | du/1/A3 ett/1/A3 livs/1/A3 le-/1/A3 | van-/.5/A3 de/1/A3 lik/.5/A3 ~/.5/F#3 _/1.5 | _/2.5 ~/1/C#4
+
+[Part 8]
+I-/.5/C#4 | di/.5/C#4 i-/2/C#4 ~/1.5/F#3 | ~/1/F#3 _/1.5 di/1.5/C#4 | ~/.5/C#4 i-/.75/C#4 ~/.75/F#3 _/2 | _/2 ~/1.5/C#4 di/.5/C#4 | ~/1.25/C#4 ~/.5/D4 ~/.75/E4 ~/.5/A3 ~/1/F#3 | ~/1/F#3 _/1 i-/1.5/C#4 di-/.5/C#4 | ~/.5/C#4 ot/1/C#4 ~/.5/F#4 _/1.5 ~/.5/F#4 | ~/.5/F#4 _/1.5
+
+[Part 9]
+Allt/.5/A3 du/1/B3 gör/.5/A3 | ~/.5/A3 är/1/B3 clown/2.5/C#4 | ~/.5/C#4 _/1 ~/.5/C#4
+Clow-/.5/C#4 nin'/.5/C#4 a-/.5/C#4 round/.5/C#4 | ~/.5/C#4 ~/1/D4 _/2.5 | _/1.75 ~/.75/F#3 _/1.5 | _/4 | _/4 | _/1 u-/.25/C#4 tan/.25/C#4 _/2.5 | _/2 att/.5/B3 ~/.5/G#3 stå/.5/G#3 för/.5/G#3 | ~/1.5/G#3 nåt/1/E3 _/.75 ~/.75/F#3 | ~/.5/E3 _/3.5 | _/4 |
+_/2 Allt/.5/C#4 du/1/A3 gör/.5/G#3 | ~/.5/G#3 är/.75/A3 clown/.75/F#3 ~/1/E3 _/1 |
+_/2 Clow-/.5/B3 nin'/.5/C#4 a-/.5/C#4 round/.5/C#4 | ~/.5/C#4 u-/.5/C#4 tan/.5/C#4 att/.75/C#4 tro/.75/D4 på/.5/E4 nåt/.5/A3 | ~/.5/A3 _/3.5 |
+
+[Outro]
+_/4 |

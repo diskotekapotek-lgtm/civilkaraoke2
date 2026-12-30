@@ -17,6 +17,37 @@ export function background(a, b) {
   };
 }
 
+// A song without a sheet (no PDF, or from the karaoke player): its words drawn in the same place and size. With chords above them when
+// the syllables have any (chords: [names]), and the chords of the instrumental parts on rows of their own (song.gaps: {line number: [names]})
+function drawn(song) {
+  const W = 1845, SIZE = 60, ROW = 98, X = 46, c = document.createElement("canvas"), g = c.getContext("2d"), family = '"Roboto Mono", ui-monospace, Menlo, Consolas, monospace', font = `500 ${SIZE}px ${family}`, bold = `800 ${SIZE}px ${family}`;
+  g.font = bold; const gap = g.measureText(" ").width, put = [], lines = []; let y = 60, section = -1;
+  const loose = names => { if (!names?.length) return; let x = X; for (const n of names) { const w = g.measureText(n).width; if (x > X && x + w > W - 40) { x = X; y += ROW; } put.push([n, x, y, bold]); x += w + 2 * gap; } y += ROW * 1.35; };
+  song.lines.forEach((l, at) => {
+    loose(song.gaps?.[at]);
+    if (l.section !== section) { section = l.section; const name = song.sections[section]?.name; if (name) { y += ROW; put.push([`[${name}]`, X, y, font]); y += ROW; } }
+    const rows = [[]]; let x = X, word = "", marks = [], chordEnd = X;
+    for (const s of l.syllables) {
+      for (const n of s.chords ?? []) marks.push([n, g.measureText(word).width]);
+      word += s.text; if (s.joined) continue;
+      const w = g.measureText(word).width; if (x > X && x + w > W - 40) { rows.push([]); x = X; chordEnd = X; }
+      if (marks.length) x = Math.max(x, chordEnd - marks[0][1]);      // two chords close together: the words make room
+      const named = marks.map(([n, dx]) => { const from = Math.max(x + dx, chordEnd); chordEnd = from + g.measureText(n).width + gap; return [n, from]; });
+      rows.at(-1).push({word, x, w, named}); x += w + gap; word = ""; marks = [];
+    }
+    const spots = [], top = y; let bottom = y;
+    rows.forEach((row, k) => {
+      if (k) y += ROW;
+      if (row.some(i => i.named.length)) { for (const i of row) for (const [n, from] of i.named) put.push([n, from, y, bold]); y += ROW * .8; }
+      for (const i of row) { put.push([i.word, i.x, y, font]); spots.push([i.x, i.x + i.w, y, y + SIZE + 10]); } bottom = y + SIZE + 10;
+    });
+    lines.push([top, bottom, spots]); y += ROW * 1.35;
+  });
+  loose(song.gaps?.[song.lines.length]);
+  c.width = W; c.height = Math.ceil(y + 200); g.fillStyle = "#fff"; g.textBaseline = "top"; for (const [t, x, at, f] of put) { g.font = f; g.fillText(t, x, at); }
+  return {width: W, height: c.height, lines, image: c};
+}
+
 // now(): {t: seconds from bar 1, or null when not singing}. set(song) loads the sheet of another song.
 // pick(seconds): a word was clicked.
 export function text(canvas, now, pick) {
@@ -77,8 +108,9 @@ export function text(canvas, now, pick) {
   return {
     async set(song) {                               // gives false when the song has no sheet
       if (want === song.id) return !!sheet; want = song.id; const mine = ++turn; sheet = strip = null;
-      const r = await fetch(`/karaoke/sheet/${song.id}/places.json`); if (!r.ok) { if (mine === turn) want = ""; return false; }
-      const places = await r.json(), image = new Image(); image.src = `/karaoke/sheet/${song.id}/text.png?${places.height}`; await image.decode();
+      const from = song.sheet ?? song.id, r = await fetch(`/karaoke/sheet/${from}/places.json`), own = r.ok ? await r.clone().json() : null;
+      if (!r.ok || own.lines.length !== song.lines.length) { await document.fonts.ready; if (mine === turn) { const own = drawn(song); sheet = {...own, ...timing(song, own)}; build(); } return true; }
+      const places = await r.json(), image = new Image(); image.src = `/karaoke/sheet/${from}/text.png?${places.height}`; await image.decode();
       if (mine === turn) { sheet = {...places, image, ...timing(song, places)}; build(); } return true;
     }};
 }

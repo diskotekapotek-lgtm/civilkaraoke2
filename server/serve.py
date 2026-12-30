@@ -23,6 +23,7 @@ import http.server
 import json
 import mimetypes
 import os
+import re
 import socketserver
 import sys
 import webbrowser
@@ -33,6 +34,7 @@ PORT = int(os.environ.get("KARAOKE_PORT", "8060"))
 HERE = Path(__file__).resolve().parent.parent    # the repo: this script lives in server/
 PAGES = HERE / "pages"                      # served at /: the players and the Chimera tab
 WEB = HERE / "chimera" / "web"              # served under /karaoke/
+STORE = HERE / "songs"                      # one folder per song
 SONGBOOK = HERE / "songs" / "karaoke-songs.txt"     # every song's karaoke chart in one file
 
 sys.path.insert(0, str(HERE / "chimera"))
@@ -74,6 +76,67 @@ def library():
     return out
 
 
+def key_comment(head_key):
+    """The key, written the way the karaoke player reads it. Our song files say `key: C#m`, in the
+    short form a person writes; the player wants `# key: C# minor` spelled out. Without this line it
+    guesses the key from the melody, and says so on screen."""
+    text = (head_key or "").strip()
+    if not text:
+        return None
+    note = re.match(r"^([A-G][#b]?)", text)
+    if not note:
+        return None
+    rest = text[len(note.group(1)):].strip().lower()
+    minor = rest.startswith("m") and not rest.startswith("maj")
+    return f"# key: {note.group(1)} {'minor' if minor else 'major'}"
+
+
+def chord_comment(song_id, bar_count):
+    """The song's chords, written the way the karaoke player reads them: `# chords, as bar=chord:
+    1=Gm 9=Bb`, bars counted from 1, and `+` where a bar holds more than one. We keep them in
+    songs/<id>/output/chords.txt, a bar between every | with `-` for "carry the last one on", so only
+    the bars that change anything are named here. A song with no chord file simply has no line."""
+    path = songs.chord_file(song_id) if hasattr(songs, "chord_file") else STORE / song_id / "output" / "chords.txt"
+    if not Path(path).is_file():
+        return None
+    text = re.sub(r"(?m)^[ \t]*#[^\n]*", " ", Path(path).read_text(encoding="utf-8"))
+    text = re.sub(r"\[[^\]\n]*\]", " ", text)             # section names are only there to read by
+    bars = [b for b in (seg.split() for seg in text.split("|")) if b]
+    if not bars or (bar_count and len(bars) != bar_count):
+        return None                                        # it does not fit this song: leave it out
+    pairs, last = [], None
+    for n, bar in enumerate(bars, 1):
+        # "-" in our chord file means "carry the last one on". The player's line has no such mark: a
+        # bar it is not told about simply keeps the chord before it. So a bar that is all carry is
+        # left out, and a carry that shares a bar with a real chord is written out as the chord it
+        # carries — "| - D |" becomes "4=A+D", which is A for the first half and D for the second.
+        named = [last if c == "-" else c for c in bar]
+        if any(c is None for c in named):                  # nothing has been named yet
+            continue
+        last = named[-1]
+        if all(c == "-" for c in bar):
+            continue
+        pairs.append(f"{n}={'+'.join(named)}")
+    return "# chords, as bar=chord: " + " ".join(pairs) if pairs else None
+
+
+def song_text(song_id):
+    """A song file as the karaoke player wants to read it: our own file, with the key and the chords
+    added as the two comment lines it looks for. Everything else it needs is already in the head."""
+    raw = songs.song_file(song_id).read_text(encoding="utf-8")
+    head = {}
+    for line in raw.split("\n"):
+        line = line.strip()
+        if line.startswith("[") or (head and not line):
+            break
+        if not line.startswith("#") and ":" in line:
+            name, _, value = line.partition(":")
+            head[name.strip()] = value.strip()
+    bars = int(head.get("bars", 0) or 0)
+    extra = [c for c in (key_comment(head.get("key")), chord_comment(song_id, bars)) if c]
+    return ("\n".join(extra) + "\n" + raw) if extra else raw
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def send_json(self, code, body):
         data = json.dumps(body).encode()
@@ -93,6 +156,29 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_file(SONGBOOK)
         if path.startswith("/karaoke/song/"):        # what the lab-layer player asks for
             path = "/api/song/" + path[len("/karaoke/song/"):]
+        if path == "/karaoke/api/files":            # every song file, for the karaoke player's songbook
+            out = []
+            for song_id in songs.ids():
+                try:
+                    out.append({"id": song_id, "text": song_text(song_id)})
+                except Exception:                          # one song that cannot be read hides none of the rest
+                    pass
+            return self.send_json(200, out)
+        if path == "/karaoke/singer":               # Chimera's own page, which the player opens in a frame
+            return self.send_file(WEB / "singer.html")
+        if path == "/karaoke/api/videos":
+            # The videos Chimera can put behind the singer, which on the Pi are files in its own
+            # folder. There are none here, so the list is empty and the page offers no backdrop.
+            # It asks for this before it says it is ready, so a 404 would stop it opening at all.
+            return self.send_json(200, {"videos": []})
+        if path == "/karaoke/api/show":             # the stage's own settings, only asked for with ?stream
+            return self.send_json(200, {"set": {}})
+        if path == "/api/config":
+            # The sliders for Chimera's head, which on the Pi come from the dashboard. There is no
+            # dashboard here, so the list is empty and the page simply shows no sliders. The page
+            # waits for this answer before it says it is ready, so without the route it never opens
+            # and the player sits there until it gives up.
+            return self.send_json(200, {"singer": []})
         if path == "/karaoke/api/singer":                # it has no Pi to ask; it copes with nothing
             return self.send_json(200, {"trackStart": {}})
         if path.startswith("/karaoke/track/"):      # the recording the player keeps time by

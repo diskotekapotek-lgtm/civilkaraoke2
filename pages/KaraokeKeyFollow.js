@@ -33,7 +33,9 @@ var PluginParameters = [
   { name: "Allowed notes", type: "menu", valueStrings: ["Key, bent to the chord", "Chord notes only"], defaultValue: 0 },
   { name: "Block pitch bend", type: "checkbox", defaultValue: 1 },
   { name: "Pitch Correction Root", type: "target" },
-  { name: "Root menu offset", type: "lin", minValue: 0, maxValue: 11, numberOfSteps: 11, defaultValue: 0 }
+  { name: "Root menu offset", type: "lin", minValue: 0, maxValue: 11, numberOfSteps: 11, defaultValue: 0 },
+  { name: "Held notes", type: "menu", valueStrings: ["Move to the new chord", "Move only if they clash", "Stay"], defaultValue: 0 },
+  { name: "In Key Chimera", type: "menu", valueStrings: ["Play", "Silent"], defaultValue: 0 }
 ];
 
 // ---------- state ----------
@@ -46,7 +48,12 @@ var showDirty = false;    // "Song key" menu must be refreshed
 var chordHeld = {};       // pitches held right now -> time pressed
 var stale = false;        // some notes of the current chord have been let go
 var chord = {};           // pitch classes of the current chord; kept after release
-var playing = {};         // played key (channel and pitch) -> sounding pitch
+var playing = {};         // played key (channel and pitch) -> { pitch, out, velocity, channel }
+var heldMode = 0;         // 0 move to the new chord, 1 move only if they clash, 2 stay
+var muteInKey = false;    // silent while the karaoke player is in Key Chimera (the keyboard then plays Chimera)
+var inKeyMode = false;
+var chordAt = 0;          // when the last chord note came in; 0 = nothing to do
+var lastChord = "";       // the chord that held notes were last moved to
 var sounding = {};        // sounding pitch -> number of keys holding it
 
 var MAJOR = [0, 2, 4, 5, 7, 9, 11];
@@ -61,6 +68,7 @@ function setKey(key) {
   if (key === songKey) return;
   songKey = key;
   clearChord();
+  chordAt = Date.now();
   rootDirty = true;
   showDirty = true;
 }
@@ -84,6 +92,7 @@ function chordNote(pitch, on) {
     chordHeld[pitch] = now;
     if (stale) { fromHeld(); stale = false; }
     chord[pitch % 12] = true;
+    chordAt = now;
     return;
   }
   var since = chordHeld[pitch];
@@ -112,8 +121,9 @@ function allowedNotes() {
   return ok;
 }
 
-function snap(pitch) {
-  var ok = allowedNotes();
+function snap(pitch) { return nearest(pitch, allowedNotes()); }
+
+function nearest(pitch, ok) {
   for (var d = 0; d < 12; d++) {
     if (pitch - d >= 1 && ok[(pitch - d) % 12]) return pitch - d;
     if (pitch + d <= 127 && ok[(pitch + d) % 12]) return pitch + d;
@@ -137,7 +147,7 @@ function isMine(channel) { return playCh === HEX ? channel >= 2 && channel <= 7 
 
 function release(played, channel) {
   if (playing[played] === undefined) return;
-  var out = playing[played];
+  var out = playing[played].out;
   delete playing[played];
   sounding[out]--;
   if (sounding[out] <= 0) { delete sounding[out]; sendOff(out, channel); }
@@ -148,25 +158,60 @@ function press(event) {
   release(played, channel);
   if (sounding[out]) sendOff(out, channel);   // retrigger cleanly
   sounding[out] = (sounding[out] || 0) + 1;
-  playing[played] = out;
+  playing[played] = { pitch: event.pitch, out: out, velocity: event.velocity, channel: channel };
   event.pitch = out;
   event.channel = channel;
   event.send();
 }
 
+// When the chord changes, notes still held move with it. The new note starts
+// just before the old one stops, so a mono synth with glide slides between them.
+function moveHeld() {
+  var name = songKey + ":", ok = [], i, p, n, to, offs = [], stillOn = {};
+  for (i = 0; i < 12; i++) { ok.push(!!chord[i]); if (chord[i]) name += i + ","; }
+  if (name === lastChord) return;
+  lastChord = name;
+  if (heldMode === 2 || role !== IN_KEY) return;
+  if (heldMode === 1 || isEmpty(chord)) ok = allowedNotes();
+  for (p in playing) {
+    n = playing[p];
+    to = nearest(n.pitch, ok);
+    if (to === n.out) continue;
+    if (--sounding[n.out] <= 0) { delete sounding[n.out]; offs.push(n); offs.push(n.out); stillOn[n.out] = true; }
+    if (!sounding[to] && !stillOn[to]) {
+      var on = new NoteOn();
+      on.pitch = to;
+      on.velocity = n.velocity;
+      on.channel = n.channel;
+      on.send();
+    }
+    sounding[to] = (sounding[to] || 0) + 1;
+    n.out = to;
+  }
+  // a pitch another held note has just moved to must keep sounding
+  for (i = 0; i < offs.length; i += 2) if (!sounding[offs[i + 1]]) sendOff(offs[i + 1], offs[i].channel);
+}
+
 // ---------- Logic callbacks ----------
+function allOff() {
+  for (var p in playing) release(p, playing[p].channel);
+}
+
 function HandleMIDI(event) {
   var isOn = event instanceof NoteOn && event.velocity > 0;
   var isOff = event instanceof NoteOff || (event instanceof NoteOn && event.velocity === 0);
 
   if (event.channel === KEY_CH) {
     if (isOn) setKey(event.pitch % 12 + (event.pitch >= 60 ? 12 : 0));
+    // controller 20: how the song is sung. 0 Regular, 1 Tuned, 2 Key Chimera
+    else if (event instanceof ControlChange && event.number === 20) { inKeyMode = event.value === 2; if (inKeyMode && muteInKey) allOff(); }
     return;
   }
 
   if (event.channel === chordChannel() && (isOn || isOff)) chordNote(event.pitch, isOn);
 
   if (role === MIC || !isMine(event.channel)) return;
+  if (inKeyMode && muteInKey && isOn) return;
   if (role === AS_IS) { event.send(); return; }
 
   if (isOn) press(event);
@@ -177,6 +222,8 @@ function HandleMIDI(event) {
 }
 
 function ProcessMIDI() {
+  // wait until all notes of the chord are in
+  if (chordAt && Date.now() - chordAt >= 25) { chordAt = 0; moveHeld(); }
   if (showDirty) { showDirty = false; SetParameter("Song key", songKey); }
   if (rootDirty) {
     rootDirty = false;
@@ -200,5 +247,7 @@ function ParameterChanged(index, value) {
     case 5: chordOnly = value === 1; break;
     case 6: blockBend = value === 1; break;
     case 8: rootOffset = Math.round(value); rootDirty = true; break;
+    case 9: heldMode = value; break;
+    case 10: muteInKey = value === 1; if (inKeyMode && muteInKey) allOff(); break;
   }
 }

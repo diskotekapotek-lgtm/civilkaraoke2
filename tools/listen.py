@@ -479,6 +479,18 @@ def recordings(given):
             yield p
 
 
+def id_of(path):
+    """The song a recording already belongs to, or None. A file that sits in songs/<id>/input/ is that
+    song's own recording, so it keeps that song's id however it was asked for — without this, a song
+    would be filed again under whatever its tags happen to say, in a second folder of its own."""
+    try:
+        where = Path(path).resolve().relative_to(songbook.STORE.resolve())
+    except (ValueError, OSError):
+        return None
+    parts = where.parts
+    return parts[0] if len(parts) == 3 and parts[1] == "input" else None
+
+
 def main():
     ap = argparse.ArgumentParser(description="Turns mp3 files on this computer into songs for the karaoke player.")
     ap.add_argument("songs", nargs="+", type=Path,
@@ -507,7 +519,7 @@ def main():
             say("There is no file there."); tried += 1; continue
         title, artist = names_from(path)
         title, artist = args.title or title, args.artist or artist
-        here = args.id or songbook.name_for(title, artist)
+        here = args.id or id_of(path) or songbook.name_for(title, artist)
         if songbook.chart_file(here).exists() and not (args.again or args.no_chart):
             say(f"Already in the store as songs/{here}/. Use --again to make it afresh."); skipped += 1; continue
         tried += 1
@@ -539,7 +551,9 @@ def main():
               f"  {out.resolve()}\nReload the karaoke player's page and it is there: it fetches the library itself.")
     elif not tried:
         print("Nothing new to do." if skipped else "Nothing done.")
-    sys.exit(0 if done == tried else 1)
+    # a song that was only listened to counts as done: with --no-chart there is no chart to put
+    # in the store, and the run has still done everything it was asked to
+    sys.exit(0 if done + heard == tried else 1)
 
 
 if __name__ == "__main__":

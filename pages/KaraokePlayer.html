@@ -21,6 +21,14 @@ button.main{background:var(--red);border-color:var(--red);color:var(--white);fon
 .screen{display:none;height:100vh;padding:3.2vh 4vw}
 body[data-screen=menu] #menu,body[data-screen=ready] #ready,body[data-screen=edit] #edit{display:flex;flex-direction:column}
 body[data-screen=play] #play{display:grid}
+#chimera{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
+#cam{display:none;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}
+body.cam[data-screen=play] #cam{display:block}
+body.cam[data-screen=play] :is(#head,#next,#cInfo,.syl i){color:var(--white);opacity:1}
+body.cam[data-screen=play] #lane{background:rgb(0 0 0/.55)}
+body[data-screen=chimera] #chimera{display:block}
+#modes button{font-size:1.8rem}
+#why{margin:1.2vh 0 2vh;min-height:1.4em}
 .row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
 .push{margin-left:auto}
 .note{color:var(--soft)}
@@ -51,15 +59,16 @@ h1,h2,button,#search,.ttl,.num,.facts,#head b,.lyr,#count{font-family:Orbitron,s
 #ready .who{font-size:1.6rem;color:var(--soft);margin:.6rem 0 3vh}
 .facts{display:flex;gap:4vw;flex-wrap:wrap;margin-bottom:4vh}
 .facts div{display:flex;align-items:center;gap:.6rem;font-size:2.4rem;font-weight:700}
+.facts div[hidden]{display:none}
 .facts button{font-size:1.2rem;line-height:1;padding:.35em .6em}
 #ready .row:last-child{margin-bottom:auto}
 #go{font-size:1.8rem}
 
 /* play */
-#play{grid-template-rows:auto 1fr auto;gap:2vh;cursor:none}
+#play{grid-template-rows:auto auto 1fr auto;gap:2vh;cursor:none}
 #head{display:flex;gap:2vw;font-size:1.4rem;color:var(--soft);align-items:baseline}
 #head b{color:var(--white)}
-#words{align-self:center;overflow:hidden;min-height:0}
+#words{align-self:center;overflow:hidden;min-height:0;max-height:100%}
 .lyr{font-weight:700;letter-spacing:-.01em;line-height:1.05}
 #cur{font-size:var(--fs,6vw)}
 #next{font-size:calc(var(--fs2,6vw)*.55);opacity:.6;margin-top:4vh}
@@ -67,7 +76,18 @@ h1,h2,button,#search,.ttl,.num,.facts,#head b,.lyr,#count{font-family:Orbitron,s
 .syl{display:inline-grid;grid-template-rows:auto auto;vertical-align:bottom}
 .syl i{font-style:normal;font-size:.5em;line-height:1.1;height:1.1em;color:var(--soft);padding-right:.35em;letter-spacing:0}
 .syl span{--p:0%;white-space:pre;padding-bottom:.12em;background:linear-gradient(90deg,var(--red) var(--p),var(--white) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
-#count{font-size:18vh;font-weight:700;line-height:1;color:var(--red);letter-spacing:-.04em}
+/* what the singer should do now: wait, ready or sing */
+#cue{display:flex;align-items:center;gap:2.5vw;height:14vh;white-space:nowrap}
+#cWord{font:700 7.5vh/1 Orbitron,sans-serif;border:4px solid var(--line);border-radius:6px;padding:.22em .4em;color:var(--soft)}
+#cue[data-s=ready] #cWord{border-color:var(--white);color:var(--white)}
+#cue[data-s=sing] #cWord{background:var(--red);border-color:var(--red);color:var(--white)}
+#cInfo{font-size:5vh;font-weight:700;color:var(--soft)}
+#cDots{display:flex;gap:1.6vh}
+#cDots i{width:6vh;height:6vh;border-radius:50%;border:4px solid var(--white)}
+#cDots i.full{background:var(--white)}
+#count{font-size:14vh;font-weight:700;line-height:1;color:var(--white);letter-spacing:-.04em}
+#cue [hidden]{display:none}
+#words.wait #cur{opacity:.4}
 #lane{display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--white)}
 .bar{position:relative;height:13vh;border-left:3px solid var(--rule);overflow:hidden}
 .bar:nth-child(n+5){height:8vh;opacity:.65;border-top:1px solid var(--rule)}
@@ -89,9 +109,11 @@ dialog{margin:auto;border:3px solid var(--white);border-radius:6px;background:va
 dialog::backdrop{background:rgb(0 0 0/.75)}
 dialog h2{margin-bottom:1rem}
 dialog label{display:grid;grid-template-columns:1fr auto;gap:1rem;padding:.55rem 0;border-top:1px solid var(--rule);align-items:center}
-dialog select,dialog input:is([type=number],[type=url]){background:var(--bg);border:2px solid var(--line);border-radius:4px;padding:.3rem .5rem;max-width:16rem}
+dialog select,dialog input:is([type=number],[type=url],[type=text]){background:var(--bg);border:2px solid var(--line);border-radius:4px;padding:.3rem .5rem;max-width:16rem}
 dialog input[type=checkbox]{width:1.4rem;height:1.4rem;accent-color:var(--red)}
 dialog .row{margin-top:1rem}
+dialog [hidden]{display:none}
+#sayText{max-height:60vh;overflow:auto}
 #choose{width:min(46rem,92vw)}
 #cFind{width:100%;background:var(--bg);border:2px solid var(--line);border-radius:4px;padding:.5rem .7rem}
 #cList{list-style:none;padding:0;margin-top:.8rem;height:46vh;overflow:auto}
@@ -110,7 +132,7 @@ dialog .row{margin-top:1rem}
     <button id="bOpen">Open songbook</button>
     <button id="bSave">Save songbook</button>
     <button id="bSet">Settings</button>
-    <input id="file" type="file" accept=".txt,.cho,.chopro,.pro" hidden>
+    <input id="file" type="file" accept=".txt,.cho,.chopro,.pro,.xml,.musicxml,.mxl,.song" multiple hidden>
   </div>
 </section>
 
@@ -121,10 +143,14 @@ dialog .row{margin-top:1rem}
     <div><button data-tr="-1" aria-label="Key down">−</button><span id="rKey"></span><button data-tr="1" aria-label="Key up">+</button></div>
     <div><button data-bpm="-2" aria-label="Slower">−</button><span id="rBpm"></span><button data-bpm="2" aria-label="Faster">+</button></div>
     <div id="rTime"></div>
+    <div id="rVoice"><button data-oct="-1" aria-label="Melody one octave down">−</button><span id="rOct"></span><button data-oct="1" aria-label="Melody one octave up">+</button></div>
   </div>
+  <div class="row" id="modes">
+    <button data-mode="regular">Regular</button><button data-mode="tuned">Tuned</button><button data-mode="key">Key Chimera</button>
+  </div>
+  <p class="note" id="why"></p>
   <div class="row">
-    <button class="main" id="go">Start (space)</button>
-    <button id="bBack">Back to songs (←)</button>
+    <button id="bBack">Back to songs (esc)</button>
     <button id="bEdit">Edit song</button>
     <button id="bTap">Tap lyric timing</button>
     <button id="bCopy">Copy lyrics</button>
@@ -133,9 +159,13 @@ dialog .row{margin-top:1rem}
 
 <section class="screen" id="play">
   <div id="head"><b id="pTitle"></b><span id="pKey"></span><span id="pBpm"></span><span id="pTime"></span><span id="pTap" class="push"></span></div>
-  <div id="words"><div id="count" hidden></div><div id="cur" class="lyr"></div><div id="next" class="lyr"></div></div>
+  <div id="cue"><b id="cWord"></b><span id="cDots"></span><span id="cInfo"></span><span id="count"></span></div>
+  <div id="words"><div id="cur" class="lyr"></div><div id="next" class="lyr"></div></div>
   <div id="lane"></div>
 </section>
+
+<video id="cam" muted playsinline></video>
+<div id="chimeraBox"></div>
 
 <section class="screen" id="edit">
   <div class="row"><h2 id="eTitle"></h2>
@@ -151,6 +181,7 @@ dialog .row{margin-top:1rem}
       <dt>_</dt><dd>Hold the last syllable for one more slot.</dd>
       <dt>.</dt><dd>One slot of silence.</dd>
       <dt>{bars_per_chord: 2}</dt><dd>With no bar lines, every chord gets this many bars. Use 0.5 for two chords per bar.</dd>
+      <dt>{melody: 2-3-62, …}</dt><dd>The vocal melody for the tuned mic: start and end in beats from the first bar, then the MIDI note.</dd>
       <dt>{beat: …}</dt><dd id="beats"></dd>
     </dl></details>
 </section>
@@ -160,8 +191,14 @@ dialog .row{margin-top:1rem}
   <label>Send MIDI to <select id="sPort"></select></label>
   <label>Send drums (channel 10) <input type="checkbox" id="sDrums"></label>
   <label>Send chords (channel 15) <input type="checkbox" id="sChords"></label>
+  <label>In Tuned, send the melody (channel 14) <input type="checkbox" id="sMel"></label>
+  <label>Send melody early by (ms) <input type="number" id="sLead" step="5" min="0" max="200"></label>
   <label>Play preview sound in the browser <input type="checkbox" id="sSound"></label>
   <label>Show lyrics later by (ms) <input type="number" id="sOff" step="10" min="-500" max="500"></label>
+  <label>Video behind the song <select id="sCam"><option value="">None</option><option value="aw-e600">Camera</option><option value="aw-person">Person effects</option><option value="aw-source">Source</option><option value="aw-vhs">VHS</option></select></label>
+  <label>The Pi's address <input type="text" id="sPi" spellcheck="false" autocomplete="off"></label>
+  <label>Darken the video (%) <input type="number" id="sDark" step="5" min="0" max="90"></label>
+  <p class="note" id="camSay"></p>
   <label>Address for submitted songs <input type="url" id="sUrl" placeholder="https://"></label>
   <div class="row"><button id="bTest">Send test: C major, kick, snare</button><button class="main push" id="bDone">Done</button></div>
 </dialog>
@@ -181,7 +218,7 @@ dialog .row{margin-top:1rem}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const CH={drums:9,chords:14,key:15};          // zero-based: 10, 15, 16
+const CH={drums:9,melody:13,chords:14,key:15};   // zero-based: 10, 14, 15, 16
 const SHARP=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const FLAT=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
 const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11,H:11};
@@ -194,6 +231,7 @@ const STARTER=`{title: Amazing Grace}
 {bpm: 84}
 {time: 3/4}
 {beat: waltz}
+{melody: 2-3-62,3-5-67,5-5.5-71,5.5-6-67,6-8-71,8-9-69,9-11-67,11-12-64,12-14-62,14-15-62,15-17-67,17-17.5-71,17.5-18-67,18-20-71,20-21-69,21-26-74,26-27-71,27-29-74,29-29.5-71,29.5-30-67,30-32-71,32-33-69,33-35-67,35-36-64,36-38-62,38-39-62,39-41-67,41-41.5-71,41.5-42-67,42-44-71,44-45-69,45-50-67}
 | . . A~ |[G]ma~_~zing |grace _ how |[C]sweet _ the |[G]sound _
 that |saved _ a |wretch _ like |[D]me _ _ |_ .
 I |[G]once _ was |lost _ but |[C]now _ am |[G]found _
@@ -260,7 +298,7 @@ function chordPitches(name){
 
 /* ---------- song text -> timed song ---------- */
 function parseSong(src){
-  const s={src,title:"Untitled",artist:"",bpm:100,beats:4,beat:"",count:0,per:1,timing:null,errors:[]};
+  const s={src,title:"Untitled",artist:"",bpm:100,beats:4,beat:"",count:0,per:1,timing:null,mel:[],errors:[]};
   let keyText="";
   const body=src.split(/\r?\n/).filter(l=>{
     if(/^\s*#/.test(l)) return false;
@@ -277,9 +315,12 @@ function parseSong(src){
       case"bars_per_chord":if(+v>=.25&&+v<=8)s.per=+v;break;
       case"count":s.count=parseInt(v)||0;break;
       case"timing":s.timing=v.split(",").map(x=>x.split("-").map(Number));break;
+      case"melody":s.mel=v.split(",").filter(x=>x.trim()).map(x=>x.split("-").map(Number));break;   // start-end-note, in beats and MIDI notes
     }
     return false;
   }).join("\n").trim();
+  if(s.mel.some(x=>x.length!==3||!x.every(isFinite)||x[1]<=x[0]||x[2]<1||x[2]>126)){s.errors.push("The melody line has a mistake, so it's ignored.");s.mel=[];}
+  s.mel.sort((a,b)=>a[0]-b[0]);
   s.key=parseKey(keyText);
   if(!s.key){s.errors.push("Add the key, for example {key: Am}.");s.key={pc:0,minor:false};}
   if(!(s.bpm>=30&&s.bpm<=300)){s.errors.push("Add a BPM between 30 and 300.");s.bpm=100;}
@@ -364,6 +405,174 @@ function convertSheet(text){
   return out.join("\n");
 }
 
+/* ---------- timed syllables, notes and chords -> song text ---------- */
+function songText({title,who,key,bpm,B,syl,mel,chords,end:pos,own=false}){
+  // write it bar by bar, on the coarsest grid that fits what happens in the bar
+  const nBars=Math.ceil(pos/B-1e-6),near=(a,b)=>Math.abs(a-b)<.02;let body="",chars=0,last=null;
+  for(let b=0;b<nBars;b++){
+    const a=b*B,inB=x=>x>=a-.01&&x<a+B-.01,S=syl.filter(x=>inB(x.t0)),H=chords.filter(x=>inB(x.t));
+    const div=[1,2,3,4,6,8,12,24].find(d=>[...S.map(x=>x.t0),...H.map(x=>x.t)].every(x=>near((x-a)*d,Math.round((x-a)*d))))||24;
+    body+="|";
+    for(let i=0;i<B*div;i++){
+      const t=a+i/div,at=x=>Math.round((x-a)*div)===i,s=S.find(x=>at(x.t0)),h=H.findLast(x=>at(x.t));
+      let w=s?s.text:last&&last.t1>t+.01?"_":".";
+      if(s){
+        if(last&&!s.join&&(own?s.line!==last.line:t-last.t1>=1&&chars>8||chars>34||chars>14&&/[,.!?;:]$/.test(last.text))){body+="\n";chars=0}
+        chars+=s.text.length+(s.join?0:1);last=s;
+      }
+      body+=(s?.join?"~":"")+(h?`[${h.name}]`:"")+w+" ";
+    }
+  }
+  const n3=x=>+x.toFixed(3),clean=t=>t.replace(/[{}\n]/g," ").trim();
+  return [`{title: ${clean(title)}}`,`{artist: ${clean(who)}}`,`{key: ${(flats(key)?FLAT:SHARP)[key.pc]}${key.minor?"m":""}}`,`{bpm: ${Math.min(300,Math.max(30,n3(bpm)))}}`,`{time: ${B}/4}`,
+    `{timing: ${syl.map(x=>n3(x.t0)+"-"+n3(x.t1)).join(",")}}`,`{melody: ${mel.map(x=>[n3(x[0]),n3(x[1]),x[2]].join("-")).join(",")}}`,"",body.trim()].join("\n");
+}
+
+/* ---------- Chimera .song file -> song text (format: chimera/README.md in civilkaraoke) ---------- */
+function fromSong(raw,fallback){
+  const head={},notes=[],syl=[],mel=[],lens=[],barAt=[],comments=[];let at=0,start=0,size=0,body=false,joined=false,line=0,row=0;
+  for(const l of raw.split(/\r?\n/)){
+    const t=l.trim();row++;if(!t) continue;
+    if(t[0]==="#"){comments.push(t);continue}
+    if(t[0]==="["){body=true;continue}
+    if(!body){const m=/^([^:]+):\s*(.*)$/.exec(t);if(m)head[m[1].trim()]=m[2].trim();continue}
+    line++;
+    for(const w of t.split(/\s+/)){
+      const sig=/^\{?(\d+)\/(\d+)\}?$/;
+      if(!size){const m=sig.exec(head.time||"4/4");if(!m)throw `Line ${row}: I can't read the time signature.`;size=m[1]*4/m[2]}
+      if(w==="|"){barAt.push(start);lens.push(size);at=start=start+size;continue}
+      if(w[0]==="{"){const m=sig.exec(w);if(!m)throw `Line ${row}: I can't read "${w}".`;size=m[1]*4/m[2];continue}
+      const [text,len,note]=w.split("/"),d=+len;if(!(d>=0)||text!=="_"&&!note) throw `Line ${row}: I can't read "${w}".`;
+      if(text!=="_"&&d>0){
+        const m=/^([A-G])([#b]?)(-?\d)$/.exec(note);if(!m)throw `Line ${row}: "${note}" isn't a note I can read.`;
+        mel.push([at,at+d,12*(+m[3]+1)+PC[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)]);
+        if(text==="~"){if(syl.length)syl.at(-1).t1=at+d}
+        else{syl.push({t0:at,t1:at+d,text:text.replace(/-$/,"").replace(/-{2,}/g,"").replace(/[\[\]|~{}#]/g,"")||"–",join:joined,line});joined=text.endsWith("-")}
+      }
+      at+=d;
+    }
+  }
+  if(!syl.length) throw "There are no sung words in that song file.";
+  const end=Math.max(at,start),n={};lens.forEach(x=>n[x]=(n[x]||0)+1);
+  const usual=+Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||4,B=usual===3||usual===6?3:4;
+  if(Object.keys(n).length>1||![2,3,4,6].includes(usual)) notes.push("Some bars have other lengths, so bar lines and drums may be off.");
+  // chords and key, if the file's comments have them
+  const chords=[],cl=comments.find(c=>/^#\s*chords\b.*\d+=/i.test(c));
+  if(cl) for(const m of cl.matchAll(/(\d+)=(\S+)/g)){const b=+m[1]-1;if(b in barAt) m[2].split("+").forEach((name,i,a)=>chords.push({t:barAt[b]+i*lens[b]/a.length,name}))}
+  if(!chords.length){chords.push({t:0,name:"N.C."});notes.push("It has no chords, so add them under Edit song.")}
+  let key=null;for(const c of comments){const m=/\bkey:?\s+([A-G][#b]?)\s+(major|minor)/i.exec(c);if(m){key={pc:pc(m[1]),minor:/minor/i.test(m[2])};break}}
+  if(!key){   // the key whose profile fits the sung notes best (Krumhansl)
+    const P=[[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17]],h=Array(12).fill(0);mel.forEach(([a,z,p])=>h[p%12]+=z-a);
+    const cor=(x,y)=>{const mx=x.reduce((a,b)=>a+b)/12,my=y.reduce((a,b)=>a+b)/12;let a=0,b=0,c=0;for(let i=0;i<12;i++){a+=(x[i]-mx)*(y[i]-my);b+=(x[i]-mx)**2;c+=(y[i]-my)**2}return a/Math.sqrt(b*c)};
+    let best=-2;for(let k=0;k<24;k++){const v=cor(h.map((_,i)=>h[(i+k%12)%12]),P[+(k>11)]);if(v>best){best=v;key={pc:k%12,minor:k>11}}}
+    notes.push(`The key, ${keyName(key)}, is a guess from the melody. Check it.`);
+  }
+  let src=songText({title:head.title||fallback||"Untitled",who:head.artist||"",key,bpm:+head.bpm||100,B,syl,mel,chords,end,own:true});
+  if(BEATS[head.beat]) src=src.replace(/^(\{time:.*\})$/m,`$1\n{beat: ${head.beat}}`);
+  return {src,notes};
+}
+
+/* ---------- MusicXML score -> song text with timing and melody ---------- */
+function fromMusicXML(xml,fallback){
+  const doc=new DOMParser().parseFromString(xml,"application/xml");
+  if(doc.querySelector("parsererror")) throw "That score file is damaged.";
+  if(doc.documentElement.nodeName!=="score-partwise") throw "Export the score as partwise MusicXML.";
+  const kid=(e,...path)=>{for(const n of path){e=e&&[...e.children].find(c=>c.nodeName===n)}return e},txt=(e,...p)=>kid(e,...p)?.textContent.trim()??"";
+  const parts=[...doc.documentElement.children].filter(e=>e.nodeName==="part"),notes=[];
+  const most=(sel)=>parts.map(p=>[p.querySelectorAll(sel).length,p]).sort((a,b)=>b[0]-a[0])[0]||[0];
+  const [nLyr,vocal]=most("note > lyric > text");
+  if(!nLyr) throw "There are no lyrics under the notes in that score, so I can't tell which part is the voice.";
+  const [nChord,chordPart]=most("harmony");
+  // the order bars are played in, with repeats and 1st/2nd endings
+  const bars=[...vocal.children].filter(e=>e.nodeName==="measure"),order=[],passes=[];
+  {let from=0,pass=1,i=0,ending=null;const done=new Set();
+    while(i<bars.length&&order.length<2000){
+      const lines=[...bars[i].children].filter(e=>e.nodeName==="barline"),fwd=lines.some(b=>kid(b,"repeat")?.getAttribute("direction")==="forward");
+      if(fwd&&from!==i){from=i;pass=1}
+      const st=lines.map(b=>kid(b,"ending")).find(e=>e?.getAttribute("type")==="start");
+      if(st) ending=st.getAttribute("number").split(/[,\s]+/).map(Number);
+      const play=!ending||ending.includes(pass),endHere=lines.some(b=>/stop|discontinue/.test(kid(b,"ending")?.getAttribute("type")||""));
+      if(play){order.push(i);passes.push(pass)}
+      const back=lines.map(b=>kid(b,"repeat")).find(e=>e?.getAttribute("direction")==="backward");
+      const last=ending;if(endHere) ending=null;
+      if(back&&play&&!done.has(i+":"+pass)){
+        const times=+(back.getAttribute("times")||0)||(last?Math.max(2,...last.map(n=>n+1)):2);
+        if(pass<times){done.add(i+":"+pass);pass++;i=from;ending=null;continue}
+        if(!last){from=i+1;pass=1}
+      }
+      i++;
+    }}
+  if(doc.querySelector("sound[dacapo],sound[dalsegno],sound[tocoda],segno,coda")) notes.push("The score has jumps such as D.S. or Coda, which are not followed. Check the end of the song.");
+  // read one bar: notes and chords, in quarter notes from the bar start
+  const state=new Map();
+  function readBar(part,i){
+    const st=state.get(part)||state.set(part,{div:1,len:4,tr:0}).get(part),m=[...part.children].filter(e=>e.nodeName==="measure")[i],out={notes:[],chords:[],end:0};
+    let at=0,start=0;if(!m) return {...out,len:st.len};
+    for(const e of m.children){
+      if(e.nodeName==="attributes"){
+        if(txt(e,"divisions")) st.div=+txt(e,"divisions");
+        if(kid(e,"time")&&txt(e,"time","beats")) st.len=txt(e,"time","beats").split("+").reduce((a,b)=>a+ +b,0)*4/ +txt(e,"time","beat-type");
+        const t=kid(e,"transpose");if(t) st.tr=(+txt(t,"chromatic")||0)+12*(+txt(t,"octave-change")||0);
+      }else if(e.nodeName==="backup") at-=+txt(e,"duration")/st.div;
+      else if(e.nodeName==="forward") at+=+txt(e,"duration")/st.div;
+      else if(e.nodeName==="harmony") out.chords.push({t:at+(+txt(e,"offset")||0)/st.div,e});
+      else if(e.nodeName==="note"){
+        if(kid(e,"grace")) continue;
+        const d=+txt(e,"duration")/st.div;if(!kid(e,"chord")){start=at;at+=d}
+        const p=kid(e,"pitch");
+        if(p) out.notes.push({t:start,d,voice:txt(e,"voice"),n:12*(+txt(p,"octave")+1)+PC[txt(p,"step")]+Math.round(+txt(p,"alter")||0)+st.tr,
+          stop:[...e.children].some(c=>c.nodeName==="tie"&&c.getAttribute("type")==="stop"),lyr:[...e.children].filter(c=>c.nodeName==="lyric")});
+      }
+      out.end=Math.max(out.end,at);
+    }
+    return {...out,len:st.len};
+  }
+  const read=part=>{state.delete(part);return bars.map((_,i)=>readBar(part,i))};
+  const V=read(vocal),C=nChord?read(chordPart):V;
+  const count={};V.forEach(b=>b.notes.forEach(n=>{if(n.lyr.length)count[n.voice]=(count[n.voice]||0)+1}));
+  const voice=Object.keys(count).sort((a,b)=>count[b]-count[a])[0];
+  const lens=new Set(V.map(b=>b.len)),L=V[0].len,B=lens.size===1&&L%3===0?3:4;
+  if(lens.size>1||![2,3,4,6].includes(L)) notes.push("The time signature isn't plain 3/4 or 4/4 all the way, so bar lines and drums may be off.");
+  // put everything on one time line
+  const KIND={major:"",minor:"m",augmented:"aug",diminished:"dim",dominant:"7","major-seventh":"maj7","minor-seventh":"m7","diminished-seventh":"dim7","augmented-seventh":"aug7","half-diminished":"m7b5","major-minor":"m(maj7)","major-sixth":"6","minor-sixth":"m6","dominant-ninth":"9","major-ninth":"maj9","minor-ninth":"m9","dominant-11th":"11","minor-11th":"m11","dominant-13th":"13","suspended-second":"sus2","suspended-fourth":"sus4",power:"5"};
+  const nm=(s,a)=>s+(a>0?"#":a<0?"b":"");
+  const mel=[],syl=[],chords=[];let pos=0;
+  order.forEach((i,k)=>{
+    const b=V[i],pad=k===0&&b.end>0&&b.end<b.len-1e-6?b.len-b.end:0,at=pos+pad;   // an upbeat goes at the end of its bar
+    for(const c of C[i].chords){
+      if(!kid(c.e,"root")){chords.push({t:at+c.t,name:"N.C."});continue}
+      const kd=kid(c.e,"kind"),v=kd?.textContent.trim();if(v==="none"){chords.push({t:at+c.t,name:"N.C."});continue}
+      const root=nm(txt(c.e,"root","root-step"),+txt(c.e,"root","root-alter")),bass=kid(c.e,"bass")?"/"+nm(txt(c.e,"bass","bass-step"),+txt(c.e,"bass","bass-alter")):"";
+      let name=root+(KIND[v]??kd?.getAttribute("text")??"")+bass;if(!parseChord(name)) name=root+(/^min/.test(v)?"m":"")+bass;
+      chords.push({t:at+c.t,name});
+    }
+    const top=[];   // of notes sung together, keep the highest
+    for(const n of b.notes) if(n.voice===voice){const s=top.find(x=>Math.abs(x.t-n.t)<1e-6);if(!s)top.push({...n});else{if(n.n>s.n)s.n=n.n;s.lyr=s.lyr.concat(n.lyr)}}
+    top.sort((x,y)=>x.t-y.t).forEach((n,j)=>{
+      const t0=at+n.t,t1=Math.min(t0+n.d,j+1<top.length?at+top[j+1].t:Infinity),prev=mel.at(-1);
+      if(t1<=t0) return;
+      const ly=n.lyr.find(l=>+l.getAttribute("number")===passes[k])||n.lyr[0];
+      const text=ly?[...ly.children].filter(c=>c.nodeName==="text").map(c=>c.textContent.trim()).join("‿").replace(/\s+/g,"‿").replace(/[\[\]|~{}#]/g,"").replace(/^[._]+$/,""):"";
+      const touches=prev&&Math.abs(prev[1]-t0)<1e-3;
+      if(n.stop&&touches&&prev[2]===n.n) prev[1]=t1; else mel.push([t0,t1,n.n]);
+      if(text) syl.push({t0,t1,text,join:/^(middle|end)$/.test(txt(ly,"syllabic"))&&syl.length>0});
+      else if(syl.length&&touches) syl.at(-1).t1=t1;
+    });
+    pos+=b.len;
+  });
+  if(!chords.length){chords.push({t:0,name:"N.C."});notes.push("The score has no chord names, so add the chords under Edit song.");}
+  const ks=[...vocal.querySelectorAll("attributes > key")][0],f=+txt(ks,"fifths")||0,minor=txt(ks,"mode")==="minor",tr=state.get(vocal).tr%12;
+  const kp=((f*7+(minor?9:0)+tr)%12+12)%12,key={pc:kp,minor};
+  const tempo=+doc.querySelector("sound[tempo]")?.getAttribute("tempo")||(()=>{const m=doc.querySelector("metronome");return m?+txt(m,"per-minute")*({eighth:.5,half:2,quarter:1}[txt(m,"beat-unit")]||1)*(kid(m,"beat-unit-dot")?1.5:1):0})()||0;
+  if(!tempo) notes.push("The score has no tempo, so it's set to 100 BPM.");
+  if(new Set([...doc.querySelectorAll("sound[tempo]")].map(e=>e.getAttribute("tempo"))).size>1) notes.push("The tempo changes in the score. Only the first one is used.");
+  const root=doc.documentElement;
+  const title=(txt(root,"work","work-title")||txt(root,"movement-title")||fallback||"Untitled");
+  const who=([...root.querySelectorAll("identification > creator")].map(e=>e.textContent.trim())[0]||"");
+  const src=songText({title,who,key,bpm:tempo||100,B,syl,mel,chords,end:pos});
+  return {src,notes};
+}
+
 /* ---------- drum beats: General MIDI notes, X loud, x soft ---------- */
 const K=36,S=38,R=37,H=42,O=46,CR=49,HC=63,LC=64,MA=70;
 const BEATS={
@@ -380,7 +589,7 @@ const BEATS={
 $("beats").textContent="4/4: "+Object.keys(BEATS).filter(b=>BEATS[b].beats===4).join(", ")+". 3/4: "+Object.keys(BEATS).filter(b=>BEATS[b].beats===3).join(", ")+". Or none.";
 
 // every MIDI event of a performance, in beats from the first bar
-function buildEvents(s,shift){
+function buildEvents(s,shift,oct=0){
   const ev=[],B=s.beats,pat=BEATS[s.beat].p,key={pc:(s.key.pc+shift+12)%12,minor:s.key.minor};
   const hit=(t,n,v)=>ev.push({t,type:"drum",n,v});
   ev.push({t:-s.count*B,type:"key",key});
@@ -396,18 +605,61 @@ function buildEvents(s,shift){
   }
   if(s.beat!=="none"){hit(s.end,K,110);hit(s.end,CR,105);}
   s.chords.forEach(c=>ev.push({t:c.t,type:"chord",name:shiftChord(c.name,shift,key)}));
+  // the written melody, one note at a time; each note lasts over short gaps, for singers who hold on
+  const up=(shift+18)%12-6+12*oct;
+  s.mel.forEach(([a,z,n],i)=>{const next=s.mel[i+1]?.[0]??Infinity;ev.push({t:a,type:"mel",n:n+up});if(next-z>.5)ev.push({t:z+.5,type:"mel",n:null});});
   ev.push({t:s.end+2,type:"end"});
-  const rank={key:0,chord:1,drum:2,end:3};
+  const rank={key:0,chord:1,mel:2,drum:3,end:4};
   return ev.sort((a,b)=>a.t-b.t||rank[a.type]-rank[b.type]);
 }
 
 /* ---------- storage and settings ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const cfg=Object.assign({port:"",drums:true,chords:true,sound:false,off:0,url:""},store.get("karaoke.cfg",{}));
+const cfg=Object.assign({port:"",drums:true,chords:true,melody:true,lead:30,sound:false,off:0,url:"",cam:"",pi:"192.168.0.10",dark:45},store.get("karaoke.cfg",{}));
 let book=store.get("karaoke.book",null)||splitBook(STARTER);
 let songs=[];
 function reload(){songs=book.map((src,i)=>({...parseSong(src),i})).sort((a,b)=>a.title.localeCompare(b.title,"sv"));songs.forEach((s,n)=>s.no=n+1);}
 function saveBook(){store.set("karaoke.book",book);reload();}
+
+/* ---------- the video from the Raspberry Pi, behind the song (WebRTC from MediaMTX, as in chimera/web/singer.html) ---------- */
+let camOn=null;
+function camera(){
+  const v=$("cam"),url=cfg.cam&&cfg.pi?`http://${cfg.pi}:8889/${cfg.cam}/whep`:"";
+  v.style.filter=`brightness(${1-cfg.dark/100})`;
+  if((camOn?.url??"")===url) return;
+  camOn?.pc?.close();v.srcObject=null;document.body.classList.remove("cam");under();$("camSay").textContent=url?"Looking for the video…":"";
+  const me=camOn=url?{url,pc:null}:null;if(!me) return;
+  (async()=>{                       // and again when it breaks off, or stands still, e.g. while an effect on the Pi restarts
+    let last=-1,still=0;
+    while(camOn===me){
+      const moving=v.currentTime!==last;last=v.currentTime;still=moving?0:still+1;
+      if(!me.pc||["failed","closed","disconnected"].includes(me.pc.connectionState)||still>=5){
+        me.pc?.close();still=0;const pc=await watch(me).catch(()=>null);if(camOn!==me){pc?.close();return}me.pc=pc;
+      }
+      const ok=!!me.pc&&v.currentTime>0&&still<3;document.body.classList.toggle("cam",ok);under();
+      $("camSay").textContent=ok?"The video is coming in.":`No video from ${cfg.pi} yet. Is this computer on the Pi's cable, and is that stream running?`;
+      await new Promise(r=>setTimeout(r,1500));
+    }
+  })();
+}
+// Chimera's page draws over its own <video id="under">: the same picture goes there
+function under(){
+  const w=$("chimera")?.contentDocument?.getElementById("under");if(!w) return;
+  const from=document.body.classList.contains("cam")?$("cam").srcObject:null;
+  w.hidden=!from;w.style.filter=$("cam").style.filter;if(w.srcObject!==from){w.srcObject=from;if(from) w.play().catch(()=>{})}
+}
+async function watch(me){
+  const pc=new RTCPeerConnection();
+  try{
+    pc.addTransceiver("video",{direction:"recvonly"});
+    pc.ontrack=e=>{if(camOn!==me) return;const v=$("cam");v.srcObject=e.streams[0]??new MediaStream([e.track]);v.play().catch(()=>{})};
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise(r=>{pc.onicegatheringstatechange=()=>pc.iceGatheringState==="complete"&&r();setTimeout(r,1000)});
+    const r=await fetch(me.url,{method:"POST",headers:{"Content-Type":"application/sdp"},body:pc.localDescription.sdp,signal:AbortSignal.timeout(5000)});
+    if(!r.ok) throw new Error("not there yet");
+    await pc.setRemoteDescription({type:"answer",sdp:await r.text()});return pc;
+  }catch(e){pc.close();throw e}
+}
 
 /* ---------- MIDI and preview sound ---------- */
 let access=null,ctx=null;
@@ -423,7 +675,7 @@ function midiStatus(){
   $("sPort").replaceChildren(new Option("No MIDI",""),...outs.map(n=>new Option(n,n)));
   $("sPort").value=outs.includes(cfg.port)?cfg.port:"";
   const el=$("midi");el.className=port()?"note":"bad";
-  el.textContent=port()?`MIDI goes to ${cfg.port}`:!navigator.requestMIDIAccess?"This browser can't send MIDI. Open the file in Chrome.":!access?"MIDI is blocked. Allow it for this page in Chrome, then reload.":cfg.port?`${cfg.port} is missing. Check it in Audio MIDI Setup (Mac) or loopMIDI (Windows).`:"No MIDI output chosen. Turn on the IAC Driver (Mac) or loopMIDI (Windows), then pick it in Settings. Without one, turn on Sound in Settings to hear the drums from this page.";
+  el.textContent=port()?`MIDI goes to ${cfg.port}`:!navigator.requestMIDIAccess?"This browser can't send MIDI. Open the file in Chrome.":!access?"MIDI is blocked. Allow it for this page in Chrome, then reload.":cfg.port?`${cfg.port} is missing. Check it in Audio MIDI Setup.`:"No MIDI output chosen. Turn on the IAC Driver (Mac) or loopMIDI (Windows), then pick it in Settings.";
 }
 function audio(){if(!ctx)ctx=new AudioContext();ctx.resume();return ctx}
 const when=at=>Math.max(ctx.currentTime,ctx.currentTime+(at-performance.now())/1000);
@@ -444,6 +696,15 @@ function chordOut(name,at){
   ringing.forEach(p=>send([0x90|CH.chords,p,90],at+1));
   if(cfg.sound){const t=when(at);hush(t);if(name)chordPitches(name).forEach(p=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.value=440*2**((p+12-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.03);o.connect(g).connect(ctx.destination);o.start(t);pads.push([o,g])})}
 }
+let singing=null;
+function melodyOut(n,at){
+  if(singing!==null) send([0x80|CH.melody,singing,0],at);
+  singing=cfg.melody&&n>0&&n<128?n:null;
+  if(singing!==null) send([0x90|CH.melody,singing,100],at+1);
+  if(cfg.sound&&n) beep(440*2**((n-69)/12),when(at),.5,.14,"triangle");
+}
+// tells the scripts in Logic which way the song is sung: controller 20 on channel 16
+const modeOut=m=>send([0xb0|CH.key,20,MODE[m]],performance.now());
 // one short note on channel 16: below middle C is major, from middle C up is minor
 function keyOut(key,at=performance.now()){const n=(key.minor?60:48)+key.pc;send([0x90|CH.key,n,100],at);send([0x80|CH.key,n,0],at+40)}
 
@@ -453,42 +714,55 @@ try{const w=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessag
 
 /* ---------- playing ---------- */
 const AHEAD=120;      // ms scheduled in advance
+const LEAD_IN=300;    // ms before the count-in
 const CHORD_LEAD=40;  // chords reach the scale script just before the beat
-let song=null,shift=0,bpm=100,run=null,lock=null;
+const MODE={regular:0,tuned:1,key:2};
+let mode="regular",song=null,shift=0,oct=0,bpm=100,run=null,lock=null;
 const keyNow=()=>({pc:(song.key.pc+shift+12)%12,minor:song.key.minor});
 
-function start(tap=false){
+function start(tap=false,how="regular"){
   if(!song||!song.bars) return;
   if(cfg.sound) audio();
   const spb=60000/bpm;
-  run={spb,zero:performance.now()+300+song.count*song.beats*spb,events:buildEvents(song,shift),i:0,line:-1,row:-1,
+  run={spb,mode:tap?"regular":how,zero:performance.now()+LEAD_IN+song.count*song.beats*spb,events:buildEvents(song,shift,oct),i:0,line:-1,row:-1,
     tap:tap?{n:0,times:[],down:false}:null,syl:tap?song.syl.map(()=>[Infinity,Infinity]):song.syl.map(y=>[y.t0,y.t1])};
+  // when the singer rests: before the first word, in breaks of a bar or more, and after the last word
+  {const y=[...song.syl].sort((a,b)=>a.t0-b.t0);let end=-Infinity;run.rests=[];
+    for(const x of y){if(x.t0-end>=song.beats) run.rests.push([end,x.t0]);end=Math.max(end,x.t1);}
+    if(y.length) run.rests.push([end,Infinity]);}
+  // before a break, the next line comes up as soon as this one is sung, also when the break's chords belong to this line
+  run.early=song.lines.map((l,i)=>{const sung=x=>(x?.items??[]).filter(y=>y.text),a=sung(l),b=sung(song.lines[i+1]);
+    const z=Math.max(...a.map(y=>y.t1));return a.length&&b.length&&b[0].t0-z>=song.beats?z+.5:Infinity});
+  $("cDots").replaceChildren(...Array.from({length:song.beats},()=>document.createElement("i")));
   $("pTitle").textContent=song.title;$("pKey").textContent=keyName(keyNow());$("pBpm").textContent=bpm+" BPM";$("pTime").textContent=song.beats+"/4";
   $("pTap").textContent=tap?"Hold space for each syllable":"";
   $("cur").replaceChildren();$("next").replaceChildren();
-  show("play");
-  tick=pump;requestAnimationFrame(draw);
+  modeOut(run.mode);
+  if(run.mode==="regular"){show("play");requestAnimationFrame(draw)}
+  tick=pump;
   navigator.wakeLock?.request("screen").then(l=>lock=l).catch(()=>{});
 }
 function pump(){
   if(!run) return;
   const now=performance.now();
   while(run&&run.i<run.events.length){
-    const e=run.events[run.i],at=run.zero+e.t*run.spb-(e.type==="chord"?CHORD_LEAD:0);
+    const e=run.events[run.i],at=run.zero+e.t*run.spb-(e.type==="chord"?CHORD_LEAD:e.type==="mel"?cfg.lead:0);
     if(at>now+AHEAD) break;
     run.i++;
     if(e.type==="end") return finish();
     if(e.type==="key") keyOut(e.key,at);
     else if(e.type==="chord") chordOut(e.name==="N.C."?null:e.name,Math.max(at,now));
+    else if(e.type==="mel"){if(run.mode==="tuned") melodyOut(e.n,Math.max(at,now))}   // only Tuned sends the melody to the mic
     else if(at>now-80) drum(e.n,e.v,at);
   }
 }
 function stop(){
-  if(!run) return;
+  opening=0;if(!run) return;
+  if(run.mode!=="regular"){stage.stop();modeOut("regular")}
   run=null;tick=()=>{};
   const t=performance.now()+AHEAD+20;
-  chordOut(null,t);
-  for(const c of [CH.chords,CH.drums]) send([0xb0|c,123,0],t+5);
+  chordOut(null,t);melodyOut(null,t);
+  for(const c of [CH.chords,CH.drums,CH.melody]) send([0xb0|c,123,0],t+5);
   lock?.release();lock=null;
 }
 function finish(){
@@ -512,21 +786,90 @@ function tapKey(down){
   else if(t.down){t.down=false;t.times[t.n][1]=Math.max(beat,t.times[t.n][0]+.1);run.syl[t.n]=[...t.times[t.n]];t.n++;}
 }
 
+/* ---------- Tuned and Key Chimera: Chimera's page (../chimera/web, ?kit) on top of this one ---------- */
+let served=false,stage=null,opening=0,library={};
+// the page takes a moment to open, so it is opened as soon as a song that needs it is picked
+let stageComes=null;
+function openStage(){
+  return stageComes??=new Promise((ok,no)=>{
+    window.chimeraReady=kit=>{stage=kit;under();ok(kit)};
+    const f=document.createElement("iframe");f.id="chimera";f.title="Chimera";f.src="/karaoke/singer?kit";f.allow="midi; autoplay; microphone; speaker-selection; screen-wake-lock";
+    $("chimeraBox").append(f);setTimeout(()=>no("Chimera didn't open. Reload the page and try again."),25000);
+  });
+}
+// a song of this songbook the way Chimera's page reads one, at the key and tempo chosen here
+function forChimera(s){
+  const up=(shift+18)%12-6,spb=60/bpm,B=s.beats,key=keyNow(),syl=[...s.syl].sort((a,b)=>a.t0-b.t0),named=c=>/^n\.?c/i.test(c.name)?null:shiftChord(c.name,shift,key);
+  const notes=new Map(syl.map(x=>[x,[]]));let last=s.mel[0][2];
+  for(const [a,z,n] of s.mel){const x=syl.findLast(x=>x.t0<=a+.05);if(x)notes.get(x).push({start:a,len:z-a,pitch:n+up})}
+  for(const x of syl){const l=notes.get(x);if(!l.length)l.push({start:x.t0,len:Math.max(.1,x.t1-x.t0),pitch:last});last=l.at(-1).pitch}
+  // each chord belongs to the syllable it lands on or just before; the rest are instrumental and get rows of their own
+  const on=new Map(),gaps={},lines=s.lines.map(l=>l.items.filter(x=>x.text));
+  for(const c of s.chords){const name=named(c);if(!name) continue;
+    const next=syl.find(x=>x.t0>=c.t-.05),prev=syl.findLast(x=>x.t0<c.t-.05),sung=prev&&c.t<Math.max(prev.t1,notes.get(prev).at(-1).start+notes.get(prev).at(-1).len);
+    const to=next&&next.t0-c.t<=(sung?.5:B/2)?next:sung?prev:null;
+    if(to) on.set(to,[...(on.get(to)||[]),name]);
+    else{const i=next?lines.findIndex(l=>l.includes(next)):lines.length;
+      if(next&&lines[i][0]!==next) on.set(next,[...(on.get(next)||[]),name]);else (gaps[i]??=[]).push(name)}}
+  const out=lines.map(l=>{const y=l.map((x,i)=>{const n=notes.get(x);return{text:x.text.replace(/‿/g," "),joined:!!l[i+1]?.join,start:x.t0,end:Math.max(x.t1,n.at(-1).start+n.at(-1).len),notes:n,chords:on.get(x)||[]}});
+    y.forEach((x,i)=>{if(y[i+1])x.end=Math.min(x.end,Math.max(x.start+.05,y[i+1].start))});return{section:0,start:y[0].start,end:y.at(-1).end,syllables:y}});
+  const all=out.flatMap(l=>l.syllables.flatMap(x=>x.notes.map(n=>n.pitch)));
+  return{title:s.title,artist:s.artist,bpm,trackStart:LEAD_IN/1000+s.count*B*spb,beats:s.end,low:Math.min(...all),high:Math.max(...all),bars:Array.from({length:s.bars},(_,i)=>({start:i*B,beats:B})),
+    sections:[{name:"",start:0,end:s.end}],lines:out,gaps,sheet:!on.size&&!Object.keys(gaps).length?library[plain(s.title+"|"+s.artist)]:undefined};
+}
+const canChimera=()=>!song.mel.length?"This song has no vocal melody, so only Regular works. Open its .song or MusicXML file to get one.":!song.syl.length?"This song has no lyrics, so only Regular works.":!served?"Tuned and Key Chimera only work when this page is served: run python server/serve.py and open localhost:8060.":"";
+const TELL={regular:"Lyrics and chords. The mic follows the key.",tuned:"Chimera sings along without sound, and the mic is tuned to the melody.",key:"Play the falling notes on the keyboard: Chimera sings what you play."};
+function modes(){
+  const no=canChimera();if(no&&mode!=="regular") mode="regular";
+  document.querySelectorAll("[data-mode]").forEach(b=>{b.disabled=!!no&&b.dataset.mode!=="regular";b.classList.toggle("main",b.dataset.mode===mode)});
+  $("why").textContent=no||TELL[mode];
+}
+async function go(m=mode){
+  if(m!=="regular"&&canChimera()) return;
+  mode=m;store.set("karaoke.mode",m);if(m==="regular") return start();
+  const mine=opening=performance.now();$("why").textContent="Opening Chimera…";
+  try{
+    const kit=await openStage();if(opening!==mine) return;
+    show("chimera");await kit.prepare(forChimera(song));if(opening!==mine) return;
+    start(false,m);if(!run) return;
+    const r=run;kit.start(m,()=>LEAD_IN/1000+song.count*song.beats*r.spb/1000+(performance.now()-r.zero)/1000);
+  }catch(e){if(opening!==mine) return;stop();show("ready");$("why").textContent=typeof e==="string"?e:"Chimera couldn't start: "+e.message}
+}
+window.leaveChimera=()=>{stop();facts();modes();show("ready")};
+// songs in the civilkaraoke folder (chimera/songs) come into the songbook by themselves, once
+async function readLibrary(){
+  if(location.protocol==="file:") return;
+  let files;try{const r=await fetch("/karaoke/api/files");if(!r.ok) return;files=await r.json()}catch{return}
+  served=true;const seen=store.get("karaoke.files",{}),have=new Set(book.map(songId));let added=0;
+  for(const f of files) try{
+    const src=fromSong(f.text,f.id).src,id=songId(src);library[id]=f.id;
+    // A song saved by an older player has words and chords but no melody, and "seen" means it is never
+    // offered again — so Tuned and Key Chimera would stay greyed out however often you delete it and
+    // reload. Where the song file has a melody and the saved song has none, the saved one is replaced.
+    // A saved song that already has a melody is left exactly as it is, edits and timing and all.
+    const at=book.findIndex(s=>songId(s)===id);
+    if(at>=0&&!parseSong(book[at]).mel.length&&parseSong(src).mel.length){book[at]=src;seen[f.id]=1;added++;continue}
+    if(seen[f.id]) continue;seen[f.id]=1;if(!have.has(id)){book.push(src);have.add(id);added++}
+  }catch(e){console.warn(f.id,e)}
+  store.set("karaoke.files",seen);if(added) saveBook();
+  if(document.body.dataset.screen==="menu") list();else if(document.body.dataset.screen==="ready") modes();
+}
+
 /* ---------- drawing ---------- */
 function lyricLine(el,line){
   el.replaceChildren();if(!line) return;
-  let word=null;
-  for(const x of line.items){
-    if(!word||!x.join){word=document.createElement("span");word.className="word";el.append(word);}
+  let word=null;const lastText=line.items.findLastIndex(x=>x.text);
+  for(const [i,x] of line.items.entries()){
+    if(!word||!x.join&&x.text){word=document.createElement("span");word.className="word";el.append(word);}
     const g=document.createElement("span"),c=document.createElement("i"),w=document.createElement("span");
-    g.className="syl";c.textContent=x.chord?(x.chord.match(/^n\.?c/i)?"":shiftChord(x.chord,shift,keyNow())):"";w.textContent=x.text;
+    g.className="syl";c.textContent=x.chord&&i<=lastText+1?(x.chord.match(/^n\.?c/i)?"":shiftChord(x.chord,shift,keyNow())):"";w.textContent=x.text||"\u200b";
     g.append(c,w);word.append(g);x.el=w;
   }
 }
 function fit(){
   const box=$("words"),cur=$("cur");let fs=Math.min(innerWidth*.07,innerHeight*.17);
   const set=()=>{cur.style.setProperty("--fs",fs+"px");$("next").style.setProperty("--fs2",fs+"px")};
-  for(set();fs>24&&(cur.scrollWidth>box.clientWidth||cur.offsetHeight>fs*3.7||box.scrollHeight>box.clientHeight+2);){fs*=.93;set()}
+  for(set();fs>24&&(cur.scrollWidth>box.clientWidth||cur.offsetHeight>fs*3.7||box.scrollHeight>box.clientHeight+2||$("next").getBoundingClientRect().bottom>$("lane").getBoundingClientRect().top);){fs*=.93;set()}
 }
 function drawLane(row){
   const lane=$("lane"),B=song.beats;lane.replaceChildren();run.cells=[];
@@ -545,24 +888,32 @@ function drawLane(row){
   // shrink chords that would touch the next one
   for(const c of run.cells) c.marks.forEach((m,i)=>{const room=((c.marks[i+1]?.t??(c.b+1)*B)-m.t)/B*c.d.clientWidth;if(m.e.offsetWidth>room)m.e.style.fontSize=parseFloat(getComputedStyle(m.e).fontSize)*room/m.e.offsetWidth*.96+"px"});
 }
+function drawCue(beat,B){
+  const rest=run.tap?null:run.rests.find(([a,z])=>beat>=a&&beat<z),wait=rest?rest[1]-beat:0,counting=beat<0;
+  const state=run.tap||!song.syl.length?"":!rest?"sing":wait===Infinity?"done":wait<=B+.01?"ready":"wait";
+  $("cue").dataset.s=state;$("words").classList.toggle("wait",state==="wait");
+  $("cWord").hidden=!state;$("cWord").textContent={wait:"Wait",ready:"Get ready",sing:"Sing",done:"Done"}[state]||"";
+  $("count").hidden=!counting;if(counting)$("count").textContent=Math.min(B,Math.floor(B-((-beat-1e-6)%B))+1);
+  const bars=n=>n+(n===1?" bar":" bars"),after=rest?Math.floor(rest[1]/B+1e-6):0;
+  $("cInfo").textContent=counting?(state==="wait"&&after?`Count-in, then ${bars(after)}`:"Count-in"):state==="wait"?bars(Math.ceil(wait/B-1e-6)):"";
+  // one dot per beat left until the first word
+  $("cDots").hidden=state!=="ready"||counting;
+  [...$("cDots").children].forEach((d,i)=>d.classList.toggle("full",i<Math.ceil(wait-1e-6)));
+}
 function draw(){
   if(!run) return;
   const B=song.beats,beat=(performance.now()-run.zero-cfg.off)/run.spb;
   // lyrics: move on once the line is sung, but no later than one beat before the next line
   let n=run.line<0?0:run.line;
   if(run.tap){n=song.lines.findIndex(l=>l.items.includes(song.syl[Math.min(run.tap.n,song.syl.length-1)]));}
-  else while(n<song.lines.length-1&&beat>Math.min(Math.max(song.lines[n].t1,song.lines[n+1].t0-B),song.lines[n+1].t0-.25)) n++;
+  else while(n<song.lines.length-1&&beat>Math.min(run.early[n],Math.max(song.lines[n].t1,song.lines[n+1].t0-B),song.lines[n+1].t0-.25)) n++;
   if(n!==run.line){run.line=n;lyricLine($("next"),song.lines[n+1]);lyricLine($("cur"),song.lines[n]);fit();}
   song.lines[n]?.items.forEach(x=>{const i=song.syl.indexOf(x);if(i<0)return;const[a,z]=run.syl[i];
     x.el.style.setProperty("--p",Math.max(0,Math.min(1,(beat-a)/(z-a)||0))*100+"%")});
-  // count-in, also shown before the lyrics return after a long break
-  const wait=beat<0?-beat:run.tap?0:(song.lines[n]?.t0??0)-beat,c=$("count");
-  const showCount=beat<0;c.hidden=!showCount;if(showCount)c.textContent=Math.min(B,Math.floor(B-((wait-1e-6)%B))+1);
-  $("next").hidden=showCount;
-  if(showCount!==run.counting){run.counting=showCount;fit();}
+  drawCue(beat,B);
   // chord lane
   const bar=Math.max(0,Math.min(song.bars-1,Math.floor(beat/B))),row=Math.floor(bar/4);
-  if(row!==run.row){run.row=row;drawLane(row);}
+  if(row!==run.row){run.row=row;drawLane(row);fit();}
   for(const k of run.cells){
     const on=beat>=0&&k.b===bar;k.d.classList.toggle("on",on);
     k.u.style.width=on?Math.min(1,beat/B-bar)*100+"%":0;
@@ -573,7 +924,7 @@ function draw(){
 
 /* ---------- screens ---------- */
 let hits=[],sel=0,editing=-1;
-function show(n){document.body.dataset.screen=n;document.activeElement?.blur();if(n==="menu")$("search").focus();if(n==="ready")$("go").focus();}
+function show(n){document.body.dataset.screen=n;document.activeElement?.blur();if(n==="menu")$("search").focus();if(n==="ready")(document.querySelector(`[data-mode="${mode}"]`)).focus();}
 const plain=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function list(){
   const q=plain($("search").value.trim());
@@ -588,14 +939,14 @@ function list(){
   if(!hits.length){const li=document.createElement("li");li.className="note";li.textContent=songs.length?"No song matches. Try part of the title.":"The songbook is empty. Add a song or open a songbook.";$("list").append(li);}
 }
 function home(){stop();$("search").value="";sel=0;list();show("menu");}
-function facts(){$("rKey").textContent=keyName(keyNow());$("rBpm").textContent=bpm+" BPM";$("rTime").textContent=song.beats+"/4";keyOut(keyNow());}
-function pick(s){song=s;shift=0;bpm=s.bpm;$("rTitle").textContent=s.title;$("rArtist").textContent=s.artist;facts();show("ready");}
+function facts(){$("rKey").textContent=keyName(keyNow());$("rBpm").textContent=bpm+" BPM";$("rTime").textContent=song.beats+"/4";$("rVoice").hidden=!song.mel.length;$("rOct").textContent="Melody "+(oct?`${Math.abs(oct)} octave${Math.abs(oct)>1?"s":""} ${oct>0?"up":"down"}`:"as written");keyOut(keyNow());}
+function pick(s){song=s;shift=0;oct=0;bpm=s.bpm;$("rTitle").textContent=s.title;$("rArtist").textContent=s.artist;mode=store.get("karaoke.mode","regular");facts();modes();show("ready");if(!canChimera())openStage().catch(()=>{});}
 function edit(i){editing=i;$("text").value=i<0?"{title: }\n{artist: }\n{key: C}\n{bpm: 100}\n{time: 4/4}\n{beat: rock}\n\n":book[i];$("bDel").hidden=i<0;show("edit");check();$("text").focus();}
 function check(){
   const s=parseSong($("text").value);$("eTitle").textContent=s.title;
   const sec=Math.round(s.end*60/s.bpm);
   $("check").className=s.errors.length?"bad":"note";
-  $("check").textContent=s.errors.length?s.errors.slice(0,3).join(" "):`${s.bars} bars, ${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}, ${s.syl.length} syllables. ${s.timing?"Timing is tapped in.":"Lyrics are spread evenly in each bar."}`;
+  $("check").textContent=s.errors.length?s.errors.slice(0,3).join(" "):`${s.bars} bars, ${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}, ${s.syl.length} syllables. ${s.timing?"Timing is set for each syllable.":"Lyrics are spread evenly in each bar."}${s.mel.length?` Melody: ${s.mel.length} notes.`:""}`;
 }
 $("search").oninput=()=>{sel=0;list()};
 $("bNew").onclick=()=>edit(-1);
@@ -609,18 +960,33 @@ $("text").oninput=check;
 const plainLyrics=s=>s.lines.map(l=>l.items.filter(x=>x.text).map((x,i)=>(i&&!x.join?" ":"")+x.text).join("")).join("\n");
 $("bCopy").onclick=async()=>{const t=plainLyrics(song);
   try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}
-  $("bCopy").textContent="Copied";setTimeout(()=>$("bCopy").textContent="Copy lyrics",1500);$("go").focus()};
-$("bBack").onclick=home;$("go").onclick=()=>start();$("bTap").onclick=()=>start(true);
+  $("bCopy").textContent="Copied";setTimeout(()=>$("bCopy").textContent="Copy lyrics",1500);document.querySelector(`[data-mode="${mode}"]`).focus()};
+$("bBack").onclick=home;document.querySelectorAll("[data-mode]").forEach(b=>{b.onclick=()=>go(b.dataset.mode);b.onfocus=()=>{mode=b.dataset.mode;modes()}});$("bTap").onclick=()=>start(true);
 document.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{shift+=+b.dataset.tr;if(Math.abs(shift)>11)shift=0;facts()});
 document.querySelectorAll("[data-bpm]").forEach(b=>b.onclick=()=>{bpm=Math.max(30,Math.min(300,bpm+ +b.dataset.bpm));facts()});
+document.querySelectorAll("[data-oct]").forEach(b=>b.onclick=()=>{oct=Math.max(-2,Math.min(2,oct+ +b.dataset.oct));facts()});
 $("bSave").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([songs.map(s=>s.src).join("\n\n{new_song}\n")+"\n"],{type:"text/plain"}));a.download="songbook.txt";a.click()};
 $("bOpen").onclick=()=>$("file").click();
-$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const b=splitBook(await f.text());if(!b.length)return say("There are no songs in that file.");
-  $("aText").textContent=`${f.name} has ${b.length} ${b.length===1?"song":"songs"}.`;$("ask").showModal();
+let scoreNote="";
+$("file").onchange=async e=>{
+  const files=[...e.target.files];e.target.value="";if(!files.length) return;
+  const b=[],told=[];let scores=0;
+  for(const f of files){
+    const raw=(await f.text()).replace(/^\ufeff/,""),name=f.name.replace(/\.[^.]*$/,""),about=files.length>1?f.name+": ":"";
+    try{
+      if(raw.startsWith("PK")) throw "That score is compressed. Export it as plain MusicXML (.musicxml or .xml) and open that instead.";
+      const read=/<score-(partwise|timewise)/.test(raw.slice(0,3000))?fromMusicXML:/\.song$/i.test(f.name)?fromSong:null;
+      if(read){const x=read(raw,name);b.push(x.src);scores++;if(x.notes.length)told.push(about+x.notes.join(" "))}
+      else b.push(...splitBook(raw));
+    }catch(err){const t=typeof err==="string"?err:"Couldn't read that file.";if(files.length===1) return say(t);told.push(about+t)}
+  }
+  if(!b.length) return say(told.join(" ")||"There are no songs in that file.");
+  scoreNote=told.join(" ");
+  $("aText").textContent=`${files.length>1?files.length+" files have":files[0].name+" has"} ${b.length} ${b.length===1?"song":"songs"}.`;$("aRep").hidden=scores>0;$("ask").showModal();
   $("aAdd").onclick=()=>{$("ask").close();addSongs(b)};
   $("aRep").onclick=()=>{$("ask").close();book=b;saveBook();home()}};
-$("aNo").onclick=()=>$("ask").close();
-$("sayOk").onclick=()=>$("say").close();
+$("aNo").onclick=()=>$("ask").close();$("ask").onclose=()=>{if(!$("say").open)scoreNote=""};
+$("sayOk").onclick=()=>$("say").close();$("say").onclose=()=>{if(document.body.dataset.screen==="menu"){$("search").blur();$("search").focus()}};
 function say(t){$("sayText").textContent=t;$("say").showModal()}
 const songId=s=>{const p=parseSong(s);return plain(p.title+"|"+p.artist)};
 // lets you pick among songs that aren't in the songbook yet
@@ -644,43 +1010,35 @@ function addSongs(list){
   const id=songId,have=new Set(book.map(id)),fresh=list.filter(s=>!have.has(id(s))&&have.add(id(s)));
   book.push(...fresh);saveBook();home();
   const n=k=>k===1?"1 song":k+" songs",old=list.length-fresh.length;
-  say(`Added ${n(fresh.length)}.${old?` ${n(old)} already in the songbook ${old===1?"was":"were"} left as before.`:""}`);
+  say(`Added ${n(fresh.length)}.${old?` ${n(old)} already in the songbook ${old===1?"was":"were"} left as before.`:""}${scoreNote?" "+scoreNote:""}`);scoreNote="";
 }
 $("bGet").onclick=async()=>{
   try{const r=await fetch(cfg.url,{cache:"no-store"});if(!r.ok)throw 0;const b=splitBook(await r.text());b.length?chooseSongs(b):say("There are no songs there yet.")}
   catch{say("Couldn't get the songs. Check the internet connection and the address in Settings.")}};
-$("bSet").onclick=()=>{midiStatus();$("sDrums").checked=cfg.drums;$("sChords").checked=cfg.chords;$("sSound").checked=cfg.sound;$("sOff").value=cfg.off;$("sUrl").value=cfg.url;$("set").showModal()};
-$("set").onchange=()=>{cfg.port=$("sPort").value;cfg.drums=$("sDrums").checked;cfg.chords=$("sChords").checked;cfg.sound=$("sSound").checked;cfg.off=+$("sOff").value||0;cfg.url=$("sUrl").value.trim();$("bGet").hidden=!cfg.url;store.set("karaoke.cfg",cfg);midiStatus()};
+$("bSet").onclick=()=>{midiStatus();$("sDrums").checked=cfg.drums;$("sChords").checked=cfg.chords;$("sSound").checked=cfg.sound;$("sMel").checked=cfg.melody;$("sLead").value=cfg.lead;$("sOff").value=cfg.off;$("sUrl").value=cfg.url;$("sCam").value=cfg.cam;$("sPi").value=cfg.pi;$("sDark").value=cfg.dark;$("set").showModal()};
+$("set").onchange=()=>{cfg.port=$("sPort").value;cfg.drums=$("sDrums").checked;cfg.chords=$("sChords").checked;cfg.sound=$("sSound").checked;cfg.melody=$("sMel").checked;cfg.lead=Math.max(0,Math.min(200,+$("sLead").value||0));cfg.off=+$("sOff").value||0;cfg.url=$("sUrl").value.trim();cfg.cam=$("sCam").value;cfg.pi=$("sPi").value.trim().replace(/^\w+:\/\//,"").replace(/[:\/].*$/,"");cfg.dark=Math.max(0,Math.min(90,+$("sDark").value||0));camera();$("bGet").hidden=!cfg.url;store.set("karaoke.cfg",cfg);midiStatus()};
 $("bDone").onclick=()=>$("set").close();$("set").onclose=()=>$("search").focus();
 $("bTest").onclick=()=>{if(cfg.sound)audio();const t=performance.now()+50;keyOut({pc:0,minor:false},t);drum(K,110,t);drum(S,110,t+500);};
 addEventListener("resize",()=>{if(run){fit();run.row=-1}});
-// Full screen. Inside the two tabs the page above owns the window, so it is asked to do it; opened on
-// its own this page asks the browser itself. Leaving full screen is Esc as well, which the browser does
-// on its own and cannot be taken away.
-function bigger(){
-  if(parent!==window) return parent.postMessage("fullscreen",location.origin);
-  if(document.fullscreenElement) document.exitFullscreen();
-  else document.documentElement.requestFullscreen().catch(()=>{});
-}
 addEventListener("keydown",e=>{
   const at=document.body.dataset.screen;if(document.querySelector("dialog[open]")) return;
-  const typing=/INPUT|TEXTAREA/.test(e.target.tagName);
-  // Esc is full screen and the back arrow goes back a step. Esc used to be the way back.
-  if(e.key==="Escape"&&!typing){e.preventDefault();bigger();return}
   if(at==="menu"){
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=Math.max(0,Math.min(hits.length-1,sel+(e.key==="ArrowDown"?1:-1)));[...$("list").querySelectorAll("button")].forEach((b,i)=>{b.setAttribute("aria-current",i===sel);if(i===sel)b.scrollIntoView({block:"nearest"})})}
     else if(e.key==="Enter"&&e.target===$("search")&&hits[sel]){e.preventDefault();pick(hits[sel])}
   }else if(at==="ready"){
-    if(e.key==="ArrowLeft"&&!typing)home();                       // back to the song list
-    else if(e.key===" "&&(e.target===document.body||e.target===$("go"))){e.preventDefault();start()}
+    if(e.key==="Escape")home();
+    else if(e.key===" "&&(e.target===document.body||e.target.dataset?.mode)){e.preventDefault();go()}
+    else if((e.key==="ArrowRight"||e.key==="ArrowLeft")&&(e.target===document.body||e.target.dataset?.mode)){const l=[...document.querySelectorAll("[data-mode]:enabled")],i=l.findIndex(b=>b.dataset.mode===mode);l[(i+(e.key==="ArrowRight"?1:l.length-1))%l.length].focus()}
+  }else if(at==="chimera"){
+    if(e.key==="Escape") leaveChimera();
   }else if(at==="play"){
-    if(e.key==="ArrowLeft"){stop();facts();show("ready")}          // back to the song's own screen
+    if(e.key==="Escape"){stop();facts();show("ready")}
     else if(e.key===" "){e.preventDefault();if(!e.repeat)tapKey(true)}
   }
 });
 addEventListener("keyup",e=>{if(document.body.dataset.screen==="play"&&e.key===" "){e.preventDefault();tapKey(false)}});
 addEventListener("beforeunload",e=>{if(run){stop();e.preventDefault()}});
-$("bGet").hidden=!cfg.url;reload();home();openMidi();
+$("bGet").hidden=!cfg.url;reload();home();openMidi();readLibrary();camera();
 
 // Puts songs into the songbook without being asked. A song the songbook already holds is left
 // exactly as it is, with whatever edits and timing it has, so this is safe to run every time.
@@ -690,15 +1048,10 @@ function bringIn(text){
   if(fresh.length){book.push(...fresh);saveBook();home();}
 }
 // Songs baked into this page by tools/make-standalone.py, for the single file that needs no server.
+// Served, the songs come from the song files themselves (readLibrary, above), which carry the melody
+// Tuned and Key Chimera need. This is only for the single file, which has no server to ask.
 const BUNDLED="";
 bringIn(BUNDLED);
-// The songbook is songs/karaoke-songs.txt, which the server hands out at /karaoke-songs.txt. When the
-// page is served (python server/serve.py, or server/start.cmd) the songs are picked up on their own, so
-// a song you have just made is in the list on the front page without being fetched by hand. Opened as
-// a plain file there is nothing to fetch, and only the bundled songs and whatever is already saved
-// show up.
-if(location.protocol.startsWith("http")) fetch("karaoke-songs.txt",{cache:"no-store"})
-  .then(r=>r.ok?r.text():"").then(bringIn).catch(()=>{});
 </script>
 </body>
 </html>

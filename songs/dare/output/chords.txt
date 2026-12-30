@@ -1,52 +1,58 @@
-# Dare, from songs/gorillaz/lyrics chords.pdf (Ultimate Guitar, official). 122 bars.
-# key: Gm        <- update.py passes this to song-to-songbook.py, so a rebuild keeps it.
-#                   Without it the key is worked out from the chords, which gives G major here:
-#                   G and Bb are both major triads and do not spell a minor key on their own.
-# The whole song is G and Bb. The chords page puts a name above a word rather than on a bar line,
-# so each change is written on the bar holding the word it sits over.
+# DARE, read by hand from songs/dare/input/lyrics chords.pdf on 2026-12-30.
+# The whole song is two chords, G and Bb. That page prints a chord name only where it changes, over
+# the word it falls on, so each change below is placed in the bar that word is sung in; the bars in
+# between carry the chord before them on, written -.
+# The page's own heading says Key: Gm, which is why the song file says so too.
+# A # comment has to be a whole line here, so the bar numbers sit above their row, not beside it.
 
 [Intro]
-          | G | G | G | G | G | G | G | G |
-          | Bb | G | G | G |
+# bars 1-8
+| G | - | - | - | - | - | - | - |
+# bars 9-12
+| Bb | G | - | - |
 
 [Chorus]
-          | G | G | G | G |
-          | Bb | G | G | G |
-          | G | G | G | Bb |
-          | Bb | G | G | G |
-          | G |
+# bars 13-20
+| - | - | - | - | Bb | G | - | - |
+# bars 21-28
+| - | - | - | - | Bb | - | G | - |
+# bars 29-29
+| - |
 
 [Verse 1]
-          | G | G | G | G |
-          | Bb | Bb | G | G |
-          | G | G | G | G |
-          | Bb | G | G | G |
+# bars 30-37
+| - | - | - | - | Bb | - | G | - |
+# bars 38-45
+| - | - | - | - | Bb | G | - | - |
 
 [Chorus]
-          | G | G | G | G |
-          | Bb | G | G | G |
-          | G | G | G | Bb |
-          | Bb | G | G | G |
+# bars 46-53
+| - | - | - | - | Bb | G | - | - |
+# bars 54-61
+| - | - | - | - | Bb | - | G | - |
 
 [Verse 2]
-          | G | G | G | G |
-          | Bb | Bb | G | G |
-          | G | G | G | G |
-          | Bb | Bb | G | G |
-          | G |
+# bars 62-69
+| - | - | - | - | Bb | - | G | - |
+# bars 70-77
+| - | - | - | - | Bb | - | G | - |
+# bars 78-78
+| - |
 
 [Chorus]
-          | G | G | G | G |
-          | Bb | G | G | G |
-          | G | G | G | Bb |
-          | Bb | G | G | G |
+# bars 79-86
+| - | - | - | - | Bb | G | - | - |
+# bars 87-94
+| - | - | - | - | Bb | - | G | - |
 
 [Chorus]
-          | G | G | G | G |
-          | Bb | G | G | G |
-          | G | G | G | Bb |
-          | Bb | G | G | G |
+# bars 95-102
+| - | - | - | - | Bb | G | - | - |
+# bars 103-109
+| - | - | - | - | Bb | - | G |
 
 [Outro]
-          | G | Bb | G | G | G | G |
-          | G | G | G | G | G | G |
+# bars 110-117
+| - | - | - | - | - | - | - | - |
+# bars 118-122
+| - | - | Bb | G | - |

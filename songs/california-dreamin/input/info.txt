@@ -1,0 +1,11 @@
+artist: The Mamas & The Papas
+title: California Dreamin'
+from: C:\Users\User\Documents\repos\chimera-mac\songs\california-dreamin\input\The Mamas & The Papas - California Dreamin'.mp3
+
+# What came in from outside. The pipeline reads these lines to decide what it can make for this song,
+# so a file not named here is a file it will not use. Run  python tools/make-song.py <id>  to write
+# them again after putting a file in or taking one out.
+vocals: vocals.pdf
+chords: lyrics chords.pdf
+backing: backing vocals 1.pdf, backing vocals 2.pdf
+recording: The Mamas & The Papas - California Dreamin'.mp3

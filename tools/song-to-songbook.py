@@ -259,6 +259,14 @@ def write_song(one, line, key, per_bar, drums):
     head += [f"{{key: {NAMES[tonic]}{'m' if minor else ''}}}", f"{{bpm: {round(one['bpm'])}}}", f"{{time: {per_bar}/4}}"]
     head.append(f"{{beat: {drums}}}")     # always written: left out, the player picks a beat of its own
     head.append("{timing: " + ",".join(f"{max(0, a):.2f}-{max(0.05, z):.2f}" for a, z in timing) + "}")
+    # The sung notes, which is what lets the player offer Tuned and Key Chimera: without this line it
+    # has words and chords but no melody, so those two modes are greyed out and only Regular is left.
+    # start-end-note, in beats from the first bar and in MIDI numbers, the same as {timing:} above.
+    notes = sorted((n["start"], n["start"] + n["len"], n["pitch"])
+                   for ln in one["lines"] for syl in ln["syllables"] for n in syl["notes"])
+    if notes:
+        head.append("{melody: " + ",".join(
+            f"{max(0, a):g}-{max(a + 0.05, z):g}-{int(round(m))}" for a, z, m in notes) + "}")
     return "\n".join(head) + "\n" + text + "\n", len(timing)
 
 

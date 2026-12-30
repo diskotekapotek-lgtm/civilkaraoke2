@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>singer</title>
+<script src="/karaoke/kit.js"></script>
 <script type="importmap">{"imports": {"three": "/karaoke/chimera/three/three.module.js", "three/addons/": "/karaoke/chimera/three/addons/"}}</script>
 <style>
   :root { --bg: #111214; --panel: #1a1c1f; --line: #2a2d31; --text: #e6e6e6; --dim: #8b9097; --accent: #e040fb; }
@@ -53,6 +54,9 @@
   #count[hidden] { display: none; }
   #keys { position: absolute; z-index: 4; right: 1.5%; bottom: 2%; width: 30%; height: 30%; pointer-events: none; display: none; }   /* Live: the keys and the falling notes, small in the corner as in the Voice lab */
   #stage.keyed #keys { display: block; }
+  #stage.keyed.left #keys { right: auto; left: 1.5%; } #stage.keyed.left #only:not(.roam) { left: auto; right: 1%; } #stage.keyed.left #shade { transform: scaleX(-1); }
+  section.r[hidden] { display: none; }
+  #here-in { margin: 0 0 7px; font-size: 12px; color: var(--dim); } #here-in.bad { color: #ff6b6b; }
   #only.roam { inset: 0; width: 100%; height: 100%; }   /* the roaming head goes all over the picture, behind the words */
   #lines { --line: .5; cursor: pointer; position: absolute; z-index: 3; height: 100%; top: 0; left: 50%; translate: -39%; width: min(56cqw, 100cqh); /* most lines fill three quarters of it: this puts those in the middle */ box-sizing: content-box; padding-right: 28px;
     mask-image: linear-gradient(#0000, #000 16%, #000 84%, #0000); }
@@ -61,6 +65,13 @@
   #stage:fullscreen { border-radius: 0; } #stage:fullscreen #full { display: none; } #stage:fullscreen.still { cursor: none; }
   /* as the effect Singer (?stream, stream.py): only the stage */
   .show body { overflow: hidden; cursor: none; } .show header, .show #set, .show #full { display: none; } .show main { display: block; height: 100vh; padding: 0; } .show #stage { height: 100%; border-radius: 0; }
+  /* inside the karaoke player (?kit): only the stage, and the settings behind a button */
+  .kit body { overflow: hidden; background: #000; } .kit header, .kit #full, .kit #s-play, .kit #s-song, .kit #s-ring, .kit #s-view, .kit #s-sound .set:nth-of-type(n+2), html:not(.kit) .kit-only { display: none !important; }
+  .kit main { display: block; height: 100vh; padding: 0; } .kit #stage { height: 100%; border-radius: 0; }
+  .kit #set { display: none; } .kit.open #set { display: block; position: fixed; z-index: 9; left: 16px; top: 16px; bottom: 16px; width: 360px; padding: 14px; background: #111214f2; border: 1px solid #454a51; border-radius: 6px; }
+  #kit-set { position: fixed; z-index: 10; right: 16px; top: 16px; padding: 6px 14px; border: 1px solid #ffffff40; border-radius: 4px; background: #0008; color: #fff; font: inherit; cursor: pointer; opacity: .45; } #kit-set:hover, #kit-set:focus-visible, .open #kit-set { opacity: 1; }
+  #kit-note { position: fixed; z-index: 8; left: 50%; bottom: 24px; translate: -50%; padding: 8px 16px; border-radius: 4px; background: #000c; color: #ff6b6b; font-size: 18px; } #kit-note:empty { display: none; }
+  .kit #count { place-items: start center; padding-top: 4vh; font-size: 24vh; }
   #p-live { grid-area: 1 / 2 / -1 / -1; background: #000; border-radius: 3px; min-height: 0; position: relative; } #p-live canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   main:not(.live) :is(#p-live, #s-live), main.live :is(.screen, #stage, #s-back, #s-look, #s-fx, #s-play, #s-song, #s-ring, #s-sound) { display: none !important; }
   #s-live textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #454a51; border-radius: 5px; background: #2b2e33; color: #e6e6e6; font: inherit; font-size: 13px; resize: vertical; margin-bottom: 6px; }
@@ -88,6 +99,7 @@
   <!-- every colour a red: its red, green and blue all go to red; red keeps some orange, blue becomes crimson -->
   <feColorMatrix type="matrix" values="1 .9 .9 0 0  .3 .08 0 0 0  .08 0 .22 0 0  0 0 0 1 0"/></filter></svg>
 <header><h1>vis</h1><nav><a href="/">Visuals</a><a href="/karaoke/singer" aria-current="page">Chimera</a><a href="/karaoke/voice">Voice</a><a href="/karaoke/lab">Voice lab</a><a href="/experiments">Experiments</a></nav></header>
+<button id="kit-set" class="kit-only">Settings</button><div id="kit-note" class="kit-only" role="status"></div>
 <main>
   <div id="set">
     <section id="s-play">
@@ -110,7 +122,11 @@
       <div class="set"><label for="with">Backing</label><input type="checkbox" id="with"><span></span></div>
       <div class="set"><label for="v-music">Backing vol.</label><input type="range" id="v-music" min="0" max="1.5" step=".01"><output></output></div>
     </section>
-    <section class="r"><h2>View</h2><div class="keys" id="views" role="radiogroup" aria-label="View"><button role="radio" data-v="video">Video</button><button role="radio" data-v="boxes">Boxes</button><button role="radio" data-v="live" title="Play Chimera live from the APC or the computer keyboard; the voice is made in this browser">Live</button></div></section>
+    <section class="r" id="s-view"><h2>View</h2><div class="keys" id="views" role="radiogroup" aria-label="View"><button role="radio" data-v="video">Video</button><button role="radio" data-v="play" title="You sing the song on a keyboard plugged into this computer: Chimera only opens its mouth when you play, at the note you play">Play it</button><button role="radio" data-v="boxes">Boxes</button><button role="radio" data-v="live" title="Play Chimera live from the APC or the computer keyboard; the voice is made in this browser">Live</button></div></section>
+    <section class="kit-only"><h2><label for="kit-key">Keyboard for Key Chimera</label></h2><select id="kit-key"></select></section>
+    <section class="kit-only"><h2><label for="kit-out">Chimera's sound goes to</label></h2><select id="kit-out"></select><p id="kit-say" class="hint"></p></section>
+    <section class="r" id="s-side" hidden><h2>Keys</h2><div class="keys" id="sides" role="radiogroup" aria-label="Side of the keys"><button role="radio" data-v="">Right</button><button role="radio" data-v="left">Left</button></div></section>
+    <p id="here-in" class="hint" hidden></p>
     <section class="r" id="s-look"><h2>Chimera</h2><div class="keys" id="looks" role="radiogroup" aria-label="Chimera"><button role="radio" data-v="head">3D head</button><button role="radio" data-v="roam">Roaming head</button><button role="radio" data-v="body">3D body</button><button role="radio" data-v="flat">Side view</button></div></section>
     <section class="r" id="s-back"><h2><label for="back">Background video</label></h2><select id="back"><option value="">None</option></select></section>
     <section id="s-fx" hidden><h2>Head <button id="fx-reset" class="small">Defaults</button></h2><div id="fx"></div></section>
@@ -124,9 +140,9 @@
 </main>
 <script type="module">
 import { background, text } from "/karaoke/backdrop.js";
-const $ = id => document.getElementById(id), api = "/karaoke/api/", keep = JSON.parse(localStorage.getItem("singer") || "{}");
+const $ = id => document.getElementById(id), api = "/karaoke/api/", kit = window.Kit ?? null, KEEP = kit ? "singer-kit" : "singer", keep = JSON.parse(localStorage.getItem(KEEP) || "{}");
 const show = new URLSearchParams(location.search).has("stream"); document.documentElement.classList.toggle("show", show);
-const set = {song: null, voice: "male", ring: "", with: false, "v-voice": 1, "v-music": .5, view: "video", look: "head", fx: {}, back: null, ...(show ? {} : keep)}, save = () => show || localStorage.setItem("singer", JSON.stringify(set));
+const set = {song: null, voice: "male", ring: "", with: false, "v-voice": 1, "v-music": .5, view: "video", look: "head", fx: {}, back: null, ...(kit ? {look: "roam", back: ""} : {}), ...(show ? {} : keep), ...(kit ? {view: "play", with: false, played: true, ring: ""} : {})}, save = () => show || localStorage.setItem(KEEP, JSON.stringify(set));
 const getJson = async (u, body) => { const r = await fetch(u, body && {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); const d = await r.json(); if (!r.ok) throw new Error(d.error); return d; };
 let linesReady = null;
 const COUNT = show ? 4 : 0;                          // s: on the projector, a count down before the song starts
@@ -148,6 +164,7 @@ const films = {};
 async function film(url) {                          // how the mouth moved; without it the song still plays
   try { if (!films[url]) { const r = await fetch(url); if (!r.ok) throw 0; films[url] = new view.TeleTrack(await r.arrayBuffer()); } return films[url]; } catch { return null; }
 }
+const video = () => set.view === "video" || set.view === "play";      // both show the stage
 const key = () => set.song + "/" + set.voice + set.ring, sec = () => 60 / song.bpm;
 
 function halt() {
@@ -156,6 +173,7 @@ function halt() {
 }
 // Singer and music are started on the same clock, so they can't drift apart. at: seconds from bar 1.
 async function play(at = 0) {
+  if (set.view === "play" && !show) return herePlay();
   const c = context(), turn = ++loading, name = set.song, mine = info.state[key()];
   halt();
   if (mine !== "ready") { await prepare(); return; }
@@ -178,6 +196,7 @@ async function play(at = 0) {
 
 async function prepare() { info.state = (await getJson(api + "singer", {song: set.song, voice: set.voice + set.ring})).state; state(); }
 function state() {
+  if (set.view === "play" && !show) return hereState();
   const s = info.state[key()], busy = typeof s === "number";
   $("play").disabled = $("again").disabled = busy; $("part").hidden = !busy; if (busy) $("part").value = s;
   if (busy) say(s ? `Chimera is learning the song: ${s}%` : "Waiting for its turn…");
@@ -203,7 +222,7 @@ async function choose() {
   }
   const up = info.shift[set.song + "/" + set.voice];
   notes = syllables.flatMap(s => s.notes.map((n, i) => ({t0: n.start * sec(), t1: (n.start + n.len) * sec(), midi: n.pitch + up, text: i ? "" : s.text})));
-  next(0); state();
+  next(0); state(); if (set.view === "play" && !show) hereSong();
   linesReady = lines.set(song).then(ok => { if (!ok) say("This song has no sheet for the scrolling text."); }).catch(() => {});
 }
 // where we are, once per picture: seconds from bar 1, and the syllable that sounds
@@ -215,6 +234,7 @@ function next(i) {                                  // dashed green: the syllabl
 (function tick() {
   requestAnimationFrame(tick); if (!song) return;
   const m = liveNow();
+  if (m && !show) kit ? kitTick(m) : hereTick(m);
   if (m) { time = m.time() - (info.trackStart[set.song] ?? song.trackStart ?? 0) + ahead(); m.drawKeys($("keys"), ahead()); return; }
   time = playing ? sound.c.currentTime - (sound.c.outputLatency || 0) - playing.t0 : null;
   if (playing) { const left = playing.go - sound.c.currentTime, n = String(Math.ceil(left)); $("count").hidden = left <= 0; if (left > 0) { if ($("count").textContent !== n) $("count").textContent = n; time = Math.max(time, playing.at); } }
@@ -230,26 +250,26 @@ const behind = background($("va"), $("vb")), lines = text($("lines"), () => ({t:
 let deep = null;
 let liveView = null;
 function look() {                                   // the video view, or Chimera's own boxes
-  document.querySelector("main").classList.toggle("video", set.view === "video"); document.querySelector("main").classList.toggle("live", set.view === "live");
+  document.querySelector("main").classList.toggle("video", video()); document.querySelector("main").classList.toggle("live", set.view === "live");
   if (set.view === "live") { halt(); liveView ??= import("/karaoke/live.js").then(m => m.live({canvas: $("live-head"), status: $("live-say"), start: $("live-start"), mode: $("live-mode"),
     words: $("live-words"), speak: $("live-speak"), sources: $("live-sources"), knobs: $("live-knobs"), voice: () => set.voice, active: () => set.view === "live",
     pickVoice: v => [...$("voices").children].find(b => b.dataset.v === v)?.click()})).catch(e => { $("live-say").textContent = "Live could not load: " + e.message; $("live-say").className = "bad"; }); } for (const b of $("views").children) b.setAttribute("aria-checked", b.dataset.v === set.view);
-  behind.run(set.view === "video");
+  behind.run(video()); if (!show) { $("s-side").hidden = $("here-in").hidden = set.view !== "play"; $("s-ring").hidden = set.view === "play"; set.view === "play" ? hereStart() : liveOn && hereStop(); }
   for (const b of $("looks").children) b.setAttribute("aria-checked", b.dataset.v === set.look);
   for (const r of $("fx").children) r.hidden = !r.dataset.areas.split(" ").includes(set.look); $("s-fx").hidden = ![...$("fx").children].some(r => !r.hidden);
   $("only").className = set.look; tint(); $("flat").hidden = set.look !== "flat"; $("deep").hidden = $("words").hidden = set.look === "flat";
-  if (view && set.look !== "flat" && set.view === "video") deep ??= import("/karaoke/chimera-3d.js").then(m => m.figure($("deep"), $("words"), () => ({...now(), look: set.look, beat: liveNow() || playing ? time / sec() : null}))).catch(e => { console.error(e); say("The 3D singer could not be opened here.", true); });
+  if (view && set.look !== "flat" && video()) deep ??= import("/karaoke/chimera-3d.js").then(m => m.figure($("deep"), $("words"), () => ({...now(), look: set.look, beat: song && (liveNow() || playing) ? time / sec() : null}))).catch(e => { console.error(e); say("The 3D singer could not be opened here.", true); });
 }
 const tint = () => $("only").classList.toggle("reds", set.fx?.colours === "red");
 const now = () => liveNow() ? (liveAt ? (f => ({fx: set.fx, voice: set.voice, ring: false, tele: f ? remoteTele : null, t: f ? 0 : null, from: 0, syllable: f?.syl ?? null}))(teleNow())
   : {fx: set.fx, voice: set.voice, ring: false, tele: liveMod.tele(), t: liveMod.tele() ? 0 : null, from: 0, syllable: liveMod.syllable()}) : ({fx: set.fx, voice: set.voice, ring: !!set.ring, tele: moves, t: time, from: 0, syllable: at < 0 || !playing ? null : {key: at, text: syllables[at].text.replace(/[^\p{L}\p{N}'’]/gu, "")}});
 
-$("play").onclick = $("again").onclick = () => play(); $("stop").onclick = () => { loading++; halt(); state(); };
+$("play").onclick = $("again").onclick = () => play(); $("stop").onclick = () => { if (set.view === "play") { liveMod?.stop(); return hereState(); } loading++; halt(); state(); };
 const full = () => document.fullscreenElement ? document.exitFullscreen() : $("stage").requestFullscreen().catch(() => {});
 $("full").onclick = full; let quiet = 0; $("stage").onpointermove = () => { $("stage").classList.remove("still"); clearTimeout(quiet); quiet = setTimeout(() => $("stage").classList.add("still"), 2500); };
 $("with").checked = set.with; $("with").onchange = e => { set.with = e.target.checked; save(); levels(); };
 for (const id of ["v-voice", "v-music"]) { const el = $(id), show = () => { el.nextElementSibling.textContent = Math.round(el.value * 100) + "%"; }; el.value = set[id]; show(); el.oninput = () => { set[id] = +el.value; show(); save(); levels(); }; }
-addEventListener("keydown", e => { if (e.key === "f" && !e.ctrlKey && !e.metaKey && !e.altKey && set.view === "video" && e.target.tagName !== "SELECT") full(); if (e.key === " " && !/INPUT|BUTTON|SELECT/.test(e.target.tagName)) { e.preventDefault(); playing ? $("stop").onclick() : $("play").disabled || play(); } });
+addEventListener("keydown", e => { if (e.key === "f" && !e.ctrlKey && !e.metaKey && !e.altKey && set.view === "video" && e.target.tagName !== "SELECT") full(); if (!kit && e.key === " " && !/INPUT|BUTTON|SELECT/.test(e.target.tagName)) { e.preventDefault(); if (set.view === "play") herePlay(); else playing ? $("stop").onclick() : $("play").disabled || play(); } });
 
 // As the effect Singer: the picture of this page goes to the Pi's stream server, like the picture of every effect
 let pipe = null;
@@ -349,6 +369,105 @@ function pcTime() {
   pcEst = {t, p}; return t;
 }
 
+// The view "Play it": the Chimera box's Live option on one computer, without the Pi. The keyboard is plugged in here, the voice is
+// made here (web/lab-layer, as in the Voice lab) and this page draws it: nothing sounds and the mouth stays shut until a key is pressed.
+const NOT_KEYS = /\biac\b|loopmidi/i;                // virtual ports: the karaoke player sends its drums and chords there
+let hereReady = null, hereIn = [], hereBad = "";
+function onlyKeyboards() {                          // the voice listens to every MIDI input it is given: give it the real keyboards
+  const ask = navigator.requestMIDIAccess?.bind(navigator); if (!ask) { hereBad = "This browser can't read MIDI keyboards. Use Chrome."; return; }
+  navigator.requestMIDIAccess = async o => {
+    try {
+      const real = await ask(o), mine = () => new Map([...real.inputs].filter(([, p]) => !NOT_KEYS.test(p.name || "")));
+      const seen = () => { hereIn = [...mine().values()].filter(p => p.state !== "disconnected").map(p => p.name || "MIDI keyboard"); hereBad = ""; };
+      seen(); return {get inputs() { return mine(); }, set onstatechange(f) { real.onstatechange = e => { seen(); f?.(e); }; }};
+    } catch (e) { hereBad = "Chrome blocks MIDI on this page. Allow it at the left of the address bar, then reload."; throw e; }
+  };
+}
+async function hereStart() {
+  if (liveOn) return;
+  if (!set.played) { set.played = set.with = $("with").checked = true; save(); }      // the first time: with the music, to play along to
+  loading++; halt(); held = null; context(); liveOn = true; liveAt = null; $("stage").classList.add("keyed"); hereState();
+  try {
+    hereReady ??= (async () => { if (!kit) onlyKeyboards(); live ??= import("/karaoke/lab-layer/live.js").then(m => m.startLive()); liveMod = await live; await liveMod.begin(); liveMod.computerKeys(); return liveMod; })();
+    const m = await hereReady; if (set.view !== "play") return;
+    if (!kit) m.follow(null); m.watchKeys(false); await hereSong(); m.wake();
+  } catch (e) { console.error(e); say("The live voice could not start: " + e.message, true); }
+}
+function hereStop() { liveOff(); $("play").textContent = "Play"; $("stop").disabled = true; say(""); if (song) state(); }
+async function hereSong() { const m = liveMod; if (!m || !liveOn || !song) return; m.setVoice(set.voice); await m.setSong(set.song); hereState(); }
+async function herePlay() {                         // Play and Pause; from the start again after Stop, or at the end
+  const m = await hereReady; if (!m) return;
+  await m.wake(); if (m.playing()) m.pause(); else m.play(m.ended() || m.time() === 0); hereState();
+}
+function hereState() { $("part").hidden = true; $("play").disabled = $("again").disabled = !liveMod || !song; if (!liveMod) say("Starting the voice…"); }
+let hereSeen = "";
+function hereTick(m) {
+  m.setLevels(set["v-voice"], set.with ? set["v-music"] : null); m.setVoice(set.voice);
+  const on = m.playing(), s = m.status(), wait = !m.running(), now = [on, s.text, wait, hereIn, hereBad].join("|"); if (now === hereSeen) return; hereSeen = now;
+  $("play").textContent = on ? "Pause" : "Play"; $("play").disabled = false; $("stop").disabled = !on && !m.time();
+  say(s.bad ? s.text : wait ? "Click Play to start the sound." : /^(Loading|Starting)/.test(s.text) ? s.text : on ? "Play the notes as they land on the keys." : "Ready", s.bad);
+  $("here-in").className = "hint" + (hereBad ? " bad" : ""); $("here-in").textContent = hereBad || (hereIn.length ? "Keyboard: " + hereIn.join(", ") : "No MIDI keyboard found yet. Plug one in, or use the computer keys A–K (W, E, T, Y, U are the black keys, Z and X change octave).");
+}
+// the computer's own keys, for a try without a keyboard: sent the same way as the keyboard on the Pi
+const PC_KEYS = "awsedftgyhujk", pcDown = {}; let pcBase = null;
+const pcSend = (type, note) => kit ? kit.mode === "key" && kit.press(type === "on", note) : fetch(api + "key", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({type, note, velocity: 100})}).catch(() => {});
+addEventListener("keydown", e => {
+  if (kit && e.key === "Escape") { e.preventDefault(); if (document.documentElement.classList.contains("open")) kitOpen(false); else parent.leaveChimera?.(); return; }
+  if (set.view !== "play" || show || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase(), i = PC_KEYS.indexOf(k); pcBase ??= set.voice === "male" ? 48 : 60;
+  if (k === "z") pcBase = Math.max(24, pcBase - 12); else if (k === "x") pcBase = Math.min(84, pcBase + 12);
+  else if (i >= 0 && k.length === 1 && !(k in pcDown)) pcSend("on", pcDown[k] = pcBase + i);
+});
+const pcUp = k => { if (k in pcDown) { pcSend("off", pcDown[k]); delete pcDown[k]; } };
+addEventListener("keyup", e => pcUp(e.key.toLowerCase())); addEventListener("blur", () => Object.keys(pcDown).forEach(pcUp));
+
+// Inside the karaoke player (kit.js). mode "key": sung on the keyboard, heard. mode "tuned": the written melody presses the keys by itself
+// and nothing is heard here; the player sends the same notes to Logic, where they tune the singer's microphone.
+let kitClock = null, kitNote = -1, kitKey = null, kitNotes = [];
+const kitOpen = on => { document.documentElement.classList.toggle("open", on); $("kit-set").textContent = on ? "Close settings" : "Settings"; if (!on) $("stage").focus?.(); };
+const kitShift = (base, low, high) => { let k = Math.ceil((base - low) / 12); if (high + 12 * k > base + 24 && low + 12 * (k - 1) >= base - 6) k -= 1; return 12 * k; };      // as songShift in the Voice lab
+async function kitPrepare(one) {                    // the song is ready to start when this is done
+  kit.wake(); set.song = kit.load(one); info = {state: {}, shift: {}, trackStart: {[set.song]: one.trackStart}};
+  kitNotes = one.lines.flatMap(l => l.syllables.flatMap(s => s.notes)).map(n => ({from: one.trackStart + n.start * 60 / one.bpm, to: one.trackStart + (n.start + n.len) * 60 / one.bpm, pitch: n.pitch}));
+  await hereReady; await choose(); await linesReady; await hereSong(); await liveMod.wake();
+  for (let i = 0; i < 600 && (liveMod.songId() !== set.song || /^(Loading|Starting)/.test(liveMod.status().text)); i++) await new Promise(r => setTimeout(r, 30));
+  if (liveMod.status().bad) throw new Error(liveMod.status().text);
+}
+function kitStart(mode, clock) {                     // clock(): seconds in the song's silent recording, by the player
+  kit.release(); kit.mode = mode; kitClock = clock; kitNote = -1; kitKey = null; kitOpen(false);
+  liveMod.follow(clock, () => liveMod.heldKeys()); liveMod.play(true); kit.follow(clock); focus();
+}
+function kitStop() { kit.follow(null); kit.release(); kit.mode = ""; kitClock = null; kitKey = null; $("count").hidden = true; liveMod?.sleep(); }
+function kitTick(m) {
+  m.setLevels(kit.mode === "key" ? set["v-voice"] : 0, null); m.setVoice(set.voice);
+  const s = m.status(), note = !kitClock ? "" : s.bad ? s.text : kit.mode === "key" && kit.midi ? kit.midi : kit.mode === "key" && !kit.keyboards.length ? "No MIDI keyboard found. Plug one in." : "";
+  if ($("kit-note").textContent !== note) $("kit-note").textContent = note;
+  if (!kitClock) return;
+  const t = kitClock(), beat = (t - song.trackStart) / sec(), n = song.bars[0]?.beats || 4;
+  $("count").hidden = beat >= 0; if (beat < 0) { const c = String(Math.floor(((beat % n) + n) % n) + 1); if ($("count").textContent !== c) $("count").textContent = c; }
+  if (kit.mode !== "tuned") return;
+  let i = kitNotes.length - 1; while (i >= 0 && kitNotes[i].from > t) i--; if (i >= 0 && t >= kitNotes[i].to - .02) i = -1;
+  if (i === kitNote) return; kitNote = i;
+  if (kitKey !== null) { kit.press(false, kitKey); kitKey = null; }
+  if (i >= 0) kit.press(true, kitKey = kitNotes[i].pitch + kitShift(set.voice === "male" ? 48 : 57, song.low, song.high));
+}
+async function kitSettings() {
+  $("kit-set").onclick = () => kitOpen(!document.documentElement.classList.contains("open"));
+  const keys = $("kit-key"), out = $("kit-out");
+  kit.keyboard = set.keyboard ?? ""; kit.changed = () => { keys.replaceChildren(new Option("Every keyboard", ""), ...new Set([...kit.keyboards, ...(set.keyboard ? [set.keyboard] : [])]).values().map(k => new Option(k, k))); keys.value = kit.keyboard; }; kit.changed();
+  keys.onchange = () => { kit.release(); set.keyboard = kit.keyboard = keys.value; save(); };
+  const tell = t => { $("kit-say").textContent = t; };
+  const fill = async asked => {
+    let found = []; try { found = await kit.outputs(asked); } catch { tell("Chrome needs permission for the microphone to list the outputs. It isn't recorded."); }
+    const mine = found.find(d => d.label === set.out);
+    out.replaceChildren(new Option("The Mac's own output", ""), ...found.map(d => new Option(d.label, d.deviceId)), ...(asked || found.length ? [] : [new Option("Choose another output…", "?")]));
+    if (set.out && !mine) { out.append(new Option(set.out + " (not found)", "gone")); out.value = "gone"; if (found.length) tell("That output is missing, so the sound comes from the Mac's own output."); return; }
+    out.value = mine?.deviceId ?? ""; try { await kit.output(mine?.deviceId ?? ""); if (found.length) tell(""); } catch { tell("That output could not be used."); }
+  };
+  out.onchange = async () => { if (out.value === "?") return fill(true); if (out.value === "gone") return; set.out = out.value ? out.selectedOptions[0].textContent : ""; save(); try { await kit.output(out.value); tell(""); } catch { tell("That output could not be used."); } };
+  navigator.mediaDevices?.addEventListener("devicechange", () => fill(false)); await fill(false);
+}
+
 // What it sings is decided by stream.py; here that is followed, and told what happens
 async function follow() {
   while (pipe?.connectionState !== "connected") { try { pipe?.close(); await send(); } catch (e) { console.error(e); } await new Promise(r => setTimeout(r, 1000)); }
@@ -380,7 +499,7 @@ async function follow() {
 try {
   if (show) { Object.assign(set, (await getJson(api + "show")).set); context(); }
   [{songs}, info] = await Promise.all([getJson(api + "songs"), getJson(api + "singer")]);
-  if (!songs.some(s => s.id === set.song)) set.song = songs[0].id;
+  if (kit) kitSettings(); else if (!songs.some(s => s.id === set.song)) set.song = songs[0].id;
   for (const s of songs) { const b = document.createElement("button"); b.dataset.v = s.id; b.setAttribute("role", "radio"); b.innerHTML = "<span></span><small></small>"; b.children[0].textContent = s.title; b.children[1].textContent = s.artist; b.onclick = () => { set.song = s.id; choose(); }; $("songs").append(b); }
   for (const [v, label] of Object.entries(info.voices)) { const b = document.createElement("button"); b.dataset.v = v; b.setAttribute("role", "radio"); b.textContent = label; b.onclick = () => { set.voice = v; choose(); }; $("voices").append(b); }
   const {videos} = await getJson(api + "videos");
@@ -389,6 +508,8 @@ try {
   const back = () => behind.set(set.back && "/karaoke/video/" + encodeURIComponent(set.back)); $("back").value = set.back; if (set.back) back(); look();
   $("back").onchange = e => { set.back = e.target.value; save(); back(); };
   for (const b of $("views").children) b.onclick = () => { set.view = b.dataset.v; save(); look(); };
+  const side = () => { $("stage").classList.toggle("left", set.side === "left"); for (const b of $("sides").children) b.setAttribute("aria-checked", b.dataset.v === (set.side || "")); }; side();
+  for (const b of $("sides").children) b.onclick = () => { set.side = b.dataset.v; save(); side(); };
   for (const b of $("looks").children) b.onclick = () => { set.look = b.dataset.v; save(); look(); };
   for (const b of $("rings").children) b.onclick = () => { set.ring = b.dataset.v; choose(); };
   // The head's look and movement: the same settings as the Chimera box on Visuals (dashboard/params.py), here for this page only
@@ -404,11 +525,12 @@ try {
   }
   $("fx-reset").onclick = () => { set.fx = {}; save(); for (const r of $("fx").children) r.show(); };
   look();
-  await choose();
+  if (!kit) await choose();
   view = await import("/karaoke/chimera-view.js"); view.head($("head"), now); view.head($("flat"), now, true); look(); view.pitch($("pitch"), now, () => notes);
   if (show) follow();
-  setInterval(async () => { try { const before = info.state[key()]; info = await getJson(api + "singer"); if (info.state[key()] !== before || typeof before === "number") state(); } catch { say("No connection to the Pi.", true); } }, 1500);
-} catch (e) { say("No connection to the Pi. Reload the page.", true); }
+  if (kit) { kit.prepare = kitPrepare; kit.start = kitStart; kit.stop = kitStop; parent.chimeraReady?.(kit); }
+  if (!kit) setInterval(async () => { try { const before = info.state[key()]; info = await getJson(api + "singer"); if (info.state[key()] !== before || typeof before === "number") state(); } catch { say("No connection to the Pi.", true); } }, 1500);
+} catch (e) { console.error(e); say("No connection to the Pi. Reload the page.", true); if (kit) $("kit-note").textContent = "Chimera could not be opened: " + e.message; }
 </script>
 </body>
 </html>

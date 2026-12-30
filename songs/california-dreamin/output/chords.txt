@@ -1,0 +1,47 @@
+# California Dreamin', from input/lyrics chords.pdf.
+#
+# That page prints the song a fourth away from the sheet: its chords are the F minor family, and its
+# own heading says "Capo 4". Taken down those four semitones they are C# minor exactly — Fm C# D# G#
+# C7 become C#m A B E G#7 — which is the key the notation is written in. So every chord here is the
+# page's chord, read down four semitones, and the two halves of the song agree.
+#
+# Where a chord sits inside a bar is read from where the page prints it over the words, and the words
+# are placed by the notation. The verses are firm: each printed line is two bars, the phrase and the
+# bar it settles in. The solo is not: it is fifteen bars of rest with no words to hang the chords on,
+# so its nineteen chords are spread four bars to a printed line. Worth a check by ear.
+
+[Intro]
+# bars 1-4
+| C#m | - | - | G#7sus4 |
+
+[Verse 1]
+# bars 5-11
+| C#m B | A B | G#7sus4 | G#7 A | E G#7 | C#m A | G#7sus4 |
+# bars 12-19
+| G#7 G# | C#m B | A B | G#7sus4 | G#7 | C#m B | A B | G#7sus4 |
+
+[Verse 2]
+# bars 20-27
+| G#7 | C#m B | A B | G#7sus4 | G#7 A | E G#7 | C#m A | G#7sus4 |
+# bars 28-36
+| G#7 | C#m B | A B | G#7sus4 | G#7 | C#m B | A B | G#7sus4 G#7 | - |
+
+[Solo]
+# bars 37-40
+| C#m A | E G#7 | C#m | A |
+# bars 41-44
+| G#7sus4 G#7 | C#m B | A | B |
+# bars 45-48
+| G#7sus4 G#7 | C#m B | A | B |
+# bars 49-52
+| G#7sus4 | - | - | G# |
+
+[Verse 3]
+# bars 53-59
+| C#m B | A B | G#7sus4 | G#7 A | E G#7 | C#m A | G#7sus4 |
+# bars 60-65
+| G#7 G# | C#m B | A B | G#7sus4 | G#7 | C#m B |
+
+[Outro]
+# bars 66-74
+| A B | C#m B A | B | C#m B | A B | A C#m | - | - | - |

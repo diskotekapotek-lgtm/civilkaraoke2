@@ -1,0 +1,28 @@
+# Clown, from the chord line the song file already carries (# chords, as bar=chord).
+# Every chord inside a bar lands on beat 3, half way, which is what the two-chord bars below say.
+# Nothing here was worked out again: it is that line, written bar by bar.
+
+# bars 1-8
+| - | F#m | A | - D | A | - D | A | - D |
+# bars 9-16
+| A | - | - | - | - D | A | - | - |
+# bars 17-24
+| - D | A | - D | A | C# D | A | C# D | A |
+# bars 25-32
+| - D | A | - | - | - | F#m | A | F#m |
+# bars 33-40
+| A | F#m | A | F#m A | - | - D | A | - D |
+# bars 41-48
+| A | C#m D | A | C#m D | A | - D | A | - D |
+# bars 49-56
+| A | C# D | A | C#m D | F#m | A | - D | A |
+# bars 57-64
+| - F#m | A | - D | A | C# D | A | - D | A |
+# bars 65-72
+| C#m D | A | C#m D | A | - D | A | - F# | - A |
+# bars 73-80
+| - F# | - A | - F# | - A | - F#m | A | - | D A |
+# bars 81-88
+| - | D A | - | D A | - | D A | - | D A |
+# bars 89-95
+| - | D A | - | D A | - | D | - |

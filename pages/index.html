@@ -33,7 +33,11 @@
   // One view at a time, each with the whole window: both pages size themselves from the viewport,
   // and in a narrow frame they lay out quite differently from how they do on a screen.
   const SRC = {
-    karaoke: `<iframe src="KaraokePlayer.html" allow="midi; screen-wake-lock; clipboard-write"></iframe>`,
+    // The karaoke player opens Chimera itself, in a frame inside this one, for Tuned and Key Chimera.
+    // A frame can only hand on what it was given, so everything that inner frame asks for has to be
+    // allowed here too: without autoplay, microphone and speaker-selection Chimera is refused them and
+    // never opens, though it works when its own tab opens it.
+    karaoke: `<iframe src="KaraokePlayer.html" allow="midi; autoplay; microphone; speaker-selection; screen-wake-lock; clipboard-write"></iframe>`,
     chimera: `<iframe src="KaraokePlayer2.html" allow="midi; autoplay"></iframe>`,
   };
   const view = document.getElementById("view"), bar = document.getElementById("bar");
