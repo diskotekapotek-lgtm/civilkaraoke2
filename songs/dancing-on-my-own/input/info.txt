@@ -1,5 +1,6 @@
 artist: Robyn
 title: Dancing on My Own
+from: C:\Users\User\Documents\repos\chimera-mac\songs\dancing-on-my-own\input\Robyn - Dancing on My Own.mp3
 
 # What came in from outside. The pipeline reads these lines to decide what it can make for this song,
 # so a file not named here is a file it will not use. Run  python tools/make-song.py <id>  to write
