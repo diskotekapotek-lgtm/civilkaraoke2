@@ -16,6 +16,9 @@
 
   header { display: flex; gap: .6rem; align-items: center; padding: .55rem .8rem;
            background: #0b1016; border-bottom: 1px solid #1d2630; flex: none; }
+  /* On the projector only the singer and the words are wanted, so the row of song, voice and look
+     is put away. Set the song going first and then go full screen; it comes back on leaving. */
+  body.projector header { display: none; }
   header select, header button {
       font: inherit; color: inherit; background: #161f28; border: 1px solid #2a3642;
       border-radius: 7px; padding: .35rem .7rem; cursor: pointer; }
@@ -173,6 +176,11 @@ try {
   $("stop").onclick = () => m.stop();
   $("look").onchange = () => { look = $("look").value; localStorage.setItem("kp2-look", look); openHead(); };
   $("voice").onchange = () => { voice = $("voice").value; localStorage.setItem("kp2-voice", voice); m.setVoice(voice); };
+  // The page above says when the whole thing is on the projector, and body.projector puts the row of
+  // controls away so that only the singer and the words are left.
+  addEventListener("message", e => {
+    if (e.data?.type === "projector") document.body.classList.toggle("projector", !!e.data.on);
+  });
   // Full screen. Inside the two tabs the page above owns the window, so it is asked to do it; opened on
   // its own this page asks the browser itself. Esc leaves full screen too, which the browser does on its own.
   const bigger = () => {

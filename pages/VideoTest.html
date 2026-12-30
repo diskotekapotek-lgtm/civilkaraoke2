@@ -2,130 +2,167 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video from the Pi</title>
 <style>
-  :root { --bg:#0b0c0e; --fg:#e8e8ea; --dim:#8a8d93; --line:#23262b; --hit:#b6ff00; --bad:#ff6b5e; }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body { background: var(--bg); color: var(--fg); display: flex; flex-direction: column;
-         font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  #bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-         padding: 7px 11px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
-  button, input { background: #15171a; color: var(--fg); border: 1px solid var(--line);
-           border-radius: 7px; padding: 6px 11px; font: inherit; }
-  button { cursor: pointer; }
-  button:hover { border-color: #3a3f47; }
-  button[aria-current="true"] { background: var(--hit); color: #0b0c0e; border-color: var(--hit); }
-  input { width: 13ch; }
-  #paths { display: flex; gap: 6px; flex-wrap: wrap; }
-  #paths button { padding: 4px 9px; font-size: 12px; }
-  #say { color: var(--dim); margin-left: auto; font-size: 12px; text-align: right; }
-  #say.bad { color: var(--bad); }
-  #stage { flex: 1 1 auto; min-height: 0; background: #000; }
-  video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd;
+               font: 13px/1.5 system-ui, sans-serif; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+  #bar { display: flex; gap: 6px; align-items: center; padding: 6px 8px; background: #111;
+         border-bottom: 1px solid #222; flex: none; flex-wrap: wrap; }
+  button { background: #1c1c1c; color: #ddd; border: 1px solid #333; border-radius: 5px;
+           padding: 3px 9px; font: inherit; cursor: pointer; }
+  button:hover { background: #262626; }
+  button[aria-current="true"] { background: #9f6; color: #000; border-color: #9f6; }
+  input { background: #1c1c1c; color: #ddd; border: 1px solid #333; border-radius: 5px;
+          padding: 3px 6px; font: inherit; width: 11em; }
+  #say { margin-left: auto; color: #888; }
+  #say.bad { color: #f87; }
+  #stage { flex: 1; position: relative; background: #000; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #empty { position: absolute; inset: 0; display: grid; place-items: center; color: #666; }
 </style>
 </head>
 <body>
-
-<nav id="bar">
-  <label>Pi <input id="host" value="192.168.1.18"></label>
+<div id="bar">
+  <span>Pi</span><input id="host" value="192.168.1.18">
   <button id="follow" aria-current="true">Follow the Pi</button>
   <span id="paths"></span>
-  <button id="off">Stop</button>
-  <span id="say">starting…</span>
-</nav>
-
-<div id="stage"><video id="v" autoplay muted playsinline></video></div>
+  <button id="stop">Stop</button>
+  <span id="say"></span>
+</div>
+<div id="stage"><div id="empty">nothing yet</div></div>
 
 <script>
-// What the Pi is showing, shown here. The Pi publishes its camera and each effect to MediaMTX, which
-// serves them over WebRTC on 8889; which of those is the live picture is decided by the dashboard on
-// 8080, not by the names, so this page asks it rather than guessing.
+// The Pi's picture, shown here. It is drawn by the Pi's own pages rather than by anything in this
+// file, which is the whole point: the Pi already knows how to put its picture together, and a second
+// copy of that knowledge here would drift out of step with it.
 //
-// Following the Pi means repeating the dashboard's own choice, from two of its endpoints:
-//   /api/config  the tasks, each with the stream it publishes to
-//   /api/state   what is running now, which look and singer are on, and which streams are really up
-// The rule is the dashboard's: the running effect decides the task, a look or the singer override the
-// task's own stream, and only a stream that is really up is opened.
+// Two pages do the work, and which one is right depends on what the Pi is doing:
+//
+//   * With a Source video playing, the picture is a composite - the video underneath, the effect laid
+//     over it. An effect's stream is TWICE AS WIDE as its picture: the left half is the picture and
+//     the right half is how much it covers. Shown raw it looks like a person beside a white
+//     silhouette, which is what was happening here before. The Pi's /stage page composites the two
+//     properly in WebGL, as  shown = layer + (1 - cover) * video , so this page just points at it.
+//   * With no Source video there is nothing to composite, and the single stream is shown through
+//     MediaMTX's own player page at :8889/<path>/.
+//
+// The rule for which streams go where is copied from the dashboard's own renderPreview(), so this
+// tab shows what the dashboard shows. The dashboard's preview-only states (a preview of an effect
+// that is not on the projector, and the moment while one effect gives way to another) are left out:
+// this tab follows what is actually running.
+const DASH = 8080, WEBRTC = 8889, EVERY = 2000;
+let config = null, follow = true, showing = "", timer = 0, layout = "full";
+
 const $ = id => document.getElementById(id);
-const WEBRTC = 8889, DASH = 8080, EVERY = 2000;
-let pc = null, showing = "", follow = true, tasks = null, timer = 0;
+const host = () => $("host").value.trim() || "192.168.1.18";
+const say = (t, bad = false) => { $("say").textContent = t; $("say").className = bad ? "bad" : ""; };
+const get = async p => {
+  const r = await fetch(`http://${host()}:${DASH}${p}`, {cache: "no-store"});
+  if (!r.ok) throw new Error(`the Pi answered ${r.status} for ${p}`);
+  return r.json();
+};
 
-const say = (t, bad = false) => { $("say").textContent = t; $("say").classList.toggle("bad", bad); };
-const host = () => $("host").value.trim();
-const get = async path => (await fetch(`http://${host()}:${DASH}${path}`, {cache: "no-store"})).json();
+// Which effect is on the projector: the last one running that is not the plain camera feed.
+const effectNow = running => running.filter(t => t !== "feed").pop() ||
+                             (running.includes("feed") ? "feed" : null);
+const task = id => (config?.tasks || []).find(t => t.id === id);
 
-// The dashboard's own rule for which stream is the live picture, kept in step with it.
-function programStream(state) {
-  const running = state.running || [], up = state.up || {};
-  const effect = running.filter(t => t !== "feed").pop() || (running.includes("feed") ? "feed" : null);
-  if (!effect) return {stream: "", label: "nothing running"};
-  const base = state.source ? {id: "source", label: "Video", stream: "aw-source"} : null;
-  const t = (effect === "feed" && base) ? base : (tasks || []).find(x => x.id === effect);
-  if (!t) return {stream: "", label: effect};
-  // A look or the singer puts its own stream in front of the task's, exactly as on the projector.
+// What the Pi is showing, as a page to put in the frame. Returns the address, something to call it,
+// and the publisher's process id: that last one is why a restarted effect gets a fresh frame rather
+// than a dead one, because the address alone does not change when a publisher stops and starts again.
+function program(state) {
+  const running = state.running || [], up = state.up || {}, source = state.source;
+  const effect = effectNow(running);
+  const base = source ? {id: "source", label: source.kind === "youtube" ? "YouTube" : "Video",
+                         stream: "aw-source"} : null;
+  const t = (effect === "feed" && base) ? base : task(effect);
+  if (!t) return {src: "", label: effect ? `starting ${effect}…` : "nothing running", pid: ""};
+
+  // A look or the singer takes the effect's place, but only once its stream is really there.
   const wanted = [state.lookOn === t.id && "aw-vhs", state.singerOn === t.id && "aw-singer", t.stream];
-  return {stream: wanted.filter(Boolean).find(s => up[s]) || "", label: t.label || t.id};
+  const stream = wanted.filter(Boolean).find(s => up[s]);
+  if (!stream) return {src: "", label: `${t.label || t.id}, but its stream is not up yet`, pid: ""};
+
+  // With a Source video the projector is the stage: the video, the effect over it, and Chimera over
+  // that as its own layer when it is singing.
+  const staged = !!source;
+  const chimera = staged && state.singerOn === t.id && up["aw-singer"] ? "aw-singer" : "";
+  const below = !staged ? stream : (chimera ? t.stream : stream);
+  const src = staged
+    ? `http://${host()}:${DASH}/stage?video=aw-source&layer=${below === "aw-source" ? "" : below}` +
+      `&chimera=${chimera}&layout=${layout}`
+    : `http://${host()}:${WEBRTC}/${stream}/`;
+  return {src, label: (t.label || t.id) + (staged ? " over the video" : ""), pid: up[stream] || ""};
+}
+
+// The frame is replaced rather than re-pointed, so the page inside it starts clean every time.
+function frame(src, key) {
+  if (key === showing) return;
+  showing = key;
+  $("stage").replaceChildren();
+  if (!src) { const d = document.createElement("div"); d.id = "empty";
+              d.textContent = "nothing to show"; $("stage").append(d); return; }
+  const f = document.createElement("iframe");
+  f.setAttribute("allow", "autoplay");
+  f.src = src;
+  $("stage").append(f);
 }
 
 async function poll() {
   clearTimeout(timer);
   try {
-    if (!tasks) tasks = (await get("/api/config")).tasks || [];
+    if (!config) config = await get("/api/config");
     const state = await get("/api/state");
     const up = Object.keys(state.up || {});
-    // The buttons are the streams that really exist, so a hand-picked one is never a dead path.
+    // One button per stream that is really there, to look at a single stream raw. Raw means raw: an
+    // effect's layer will show its picture beside its cover, which is the stream and not a fault.
     $("paths").replaceChildren(...up.map(name => {
       const b = document.createElement("button");
       b.textContent = name;
-      b.setAttribute("aria-current", String(!follow && name === showing));
-      b.onclick = () => { follow = false; $("follow").setAttribute("aria-current", "false"); play(name); };
+      b.setAttribute("aria-current", String(!follow && showing === name));
+      b.onclick = () => {
+        follow = false; $("follow").setAttribute("aria-current", "false");
+        frame(`http://${host()}:${WEBRTC}/${name}/`, name);
+        say(`${name}, raw`);
+      };
       return b;
     }));
     if (follow) {
-      const {stream, label} = programStream(state);
-      if (!stream) { stop(); say(`the Pi is showing ${label}, but no stream for it is up yet`); }
-      else if (stream !== showing) { say(`the Pi switched to ${label}`); await play(stream, label); }
-      else if (pc?.connectionState === "connected") say(`following the Pi: ${label} (${stream})`);
+      const {src, label, pid} = program(state);
+      frame(src, src ? src + " " + pid : "");
+      say(src ? `following the Pi: ${label}` : `the Pi is showing ${label}`, !src);
     }
-  } catch {
-    say(`cannot reach the Pi at ${host()}:${DASH}`, true);
+  } catch (e) {
+    say(e.message || `cannot reach the Pi at ${host()}:${DASH}`, true);
   }
   timer = setTimeout(poll, EVERY);
 }
 
-async function play(path, label = "") {
-  close();
-  showing = path;
-  try {
-    pc = new RTCPeerConnection();
-    pc.addTransceiver("video", {direction: "recvonly"});
-    pc.addTransceiver("audio", {direction: "recvonly"});
-    pc.ontrack = e => { $("v").srcObject = e.streams[0]; };
-    pc.onconnectionstatechange = () => {
-      if (!pc) return;
-      if (pc.connectionState === "connected") say(follow ? `following the Pi: ${label || path}` : `playing ${path}`);
-      if (pc.connectionState === "failed") say(`the connection to ${path} failed`, true);
-    };
-    await pc.setLocalDescription(await pc.createOffer());
-    const r = await fetch(`http://${host()}:${WEBRTC}/${path}/whep`,
-      {method: "POST", headers: {"Content-Type": "application/sdp"}, body: pc.localDescription.sdp});
-    if (!r.ok) throw new Error(`the Pi answered ${r.status} for ${path}`);
-    await pc.setRemoteDescription({type: "answer", sdp: await r.text()});
-  } catch (e) {
-    close();
-    say(e.message, true);
-  }
-}
+$("follow").onclick = () => {
+  follow = true; $("follow").setAttribute("aria-current", "true"); showing = ""; poll();
+};
+$("stop").onclick = () => {
+  follow = false; $("follow").setAttribute("aria-current", "false");
+  frame("", "stopped"); say("stopped");
+};
+$("host").onchange = () => { config = null; showing = ""; poll(); };
+// esc hands the key up to the page around this one, which is what closes full screen there.
+addEventListener("keydown", e => {
+  if (e.key === "Escape") parent.postMessage("fullscreen", "*");
+});
 
-function close() { if (pc) { pc.close(); pc = null; } $("v").srcObject = null; }
-function stop() { close(); showing = ""; }
-
-$("follow").onclick = () => { follow = true; $("follow").setAttribute("aria-current", "true"); showing = ""; poll(); };
-$("off").onclick = () => { follow = false; $("follow").setAttribute("aria-current", "false"); stop(); say("stopped"); };
-$("host").onchange = () => { tasks = null; showing = ""; poll(); };
-addEventListener("keydown", e => { if (e.key === "Escape") parent.postMessage("fullscreen", "*"); });
+// The page around this one says when this is the projector, so the bar of controls goes away and
+// the audience sees only the picture, and what shape to draw at. The Pi has its own word for 4:3 -
+// its /stage page calls that layout "camera" - so the shape is turned into the Pi's word here
+// rather than anywhere else, and a stage already on screen is rebuilt to the new shape.
+addEventListener("message", e => {
+  if (e.data?.type !== "projector") return;
+  $("bar").hidden = !!e.data.on;
+  const want = e.data.shape === "1.3333" ? "camera" : "full";
+  if (want !== layout) { layout = want; showing = ""; poll(); }
+});
 poll();
 </script>
 </body>

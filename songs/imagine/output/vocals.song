@@ -1,0 +1,119 @@
+# Imagine, read by hand from songs/imagine/input/vocals.pdf on 2026-12-30.
+# Format: see README.md
+#
+# Ultimate Guitar vocal sheets are guitar notation: they sound an octave lower than they are
+# written. Every note below is written one octave down from the printed one, so the first sung
+# note, printed on the second line from the bottom as G4, is G3 here.
+#
+# The key signature is empty - no sharps, no flats - and the chords page's heading says "Key: C",
+# tuning E A D G B E with no capo. So this is C major, and there is not one accidental printed
+# anywhere in the two pages: every note below is a white key. The melody never touches F at all;
+# it uses only E G A B C D, which is why the list of letters here looks short.
+#
+# The sheet's tempo mark is a quarter note = 74, and the chords page says 74 bpm too.
+#
+# How the song is laid out, read off the notation's own bar numbers and its own section headings:
+#     Intro      1-4     a four-bar multirest
+#     Verse 1    5-12      Pre-Chorus 13-16
+#     Verse 2    17-24     Pre-Chorus 25-28     Chorus 29-36
+#     Verse 3    37-44     Pre-Chorus 45-48     Chorus 49-57
+# The sheet's last numbered bar is 57, a whole-bar rest after the final sung note, closed with a
+# double bar.
+#
+# Three times the voice carries a melisma over a bar line into the next section - "ah..." into
+# bar 17, "You..." into bars 29 and 49. A hold (~) has to sit on the same line as the word it
+# holds, so in each of those three places the new bar's first note is written at the end of the
+# line before, and the [section] heading follows it. That puts each of those three sections half
+# a beat into its own first bar, which is the price of keeping the melisma honest.
+#
+# Bars 51-57 are note for note the same as bars 31-36 plus the closing rest, and bars 49-50 the
+# same as 29-30; that was checked bar by bar against the engraving, not assumed. The only
+# difference is the last word: "be as one" the first time, "live as one" the last.
+#
+# The notation prints no words at all under its last system, bars 55-56. Those words are taken
+# from input/lyrics chords.pdf, which prints the line whole as "And the world will live as one",
+# and are spelled the way that page spells them. The lyric line is also cut off at the foot of
+# page 1, under bars 31-34; those words ("But I'm not the only one", "I hope some-day you'll
+# join us") are read off bars 51-54, which are the same music printed again on page 2 with the
+# words intact, and their syllable splits come from there.
+title: Imagine
+artist: John Lennon
+key: C
+# beat: ballad. The sheet is a slow 74 to the quarter with no backbeat written into it, the chords
+# page's strumming pattern is a plain down-beat eighth pattern, and the record is a piano ballad
+# with brushed drums. rock would stamp on it.
+beat: ballad
+bpm: 74
+time: 4/4
+bars: 57
+track: John Lennon - Imagine - Remastered 2010.mp3
+sheet: lyrics chords.pdf
+# track start: where bar 1 falls in the recording, worked out rather than guessed. At 74 bpm a beat
+# is 0.811 s and a 4/4 bar is 3.243 s, so the four-bar intro takes 12.97 s and the first word, "I-"
+# on the last sixteenth of beat 1 of bar 5, falls 13.58 s after bar 1. The recording is silent until
+# 1.08 s, where the first piano chord lands, and its own beat measures 0.805 s (74.5 bpm) - the same
+# tempo the sheet prints. Taking that first chord as bar 1 puts bar 5 at 14.05 s and "I-" at 14.66 s,
+# which is where the voice is heard. If the words run early or late, move this line by ear; a beat
+# here is 0.81 s.
+track start: 1.08
+
+[Intro]
+# bars 1-4: a four-bar multirest over C Cmaj7 | F | C Cmaj7 | F
+_/4 |
+_/4 |
+_/4 |
+_/4 |
+
+[Verse 1]
+# bars 5-12
+_/0.75 I-/.25/G3 ma-/.25/G3 gine/.5/G3 there's/1/G3 _/.25 no/.5/B3 hea-/.25/B3 ven/.25/A3 | ~/.5/A3 _/.5 _/1 _/2 |
+_/0.75 It's/.25/G3 ea-/.5/G3 sy/1/G3 if/1/B3 you/.25/B3 try/.25/A3 | ~/.5/A3 _/.5 _/1 _/2 |
+_/1 No/.5/G3 hell/1.5/G3 be-/.5/B3 low/.25/B3 us/.25/A3 | ~/.5/A3 _/.5 _/1 _/2 |
+_/1 _/0.75 A-/.25/G3 bove/.25/G3 us/0.75/G3 on-/.5/B3 ly/.25/B3 sky/.25/B3 | ~/.25/B3 ~/.5/A3 _/.25 _/1 _/2 |
+
+[Pre-Chorus]
+# bars 13-16
+_/.5 _/.25 I-/.25/A3 ma-/.25/C4 gine/.5/A3 all/1/C4 _/.25 the/.5/E4 peo-/.5/E4 | ple/.25/D4 ~/.25/C4 ~/.5/A3 _/1 _/2 |
+Li-/.5/B3 ving/1.5/B3 for/1/B3 to-/.5/C4 day.../.5/D4 | ~/1.5/D4 _/.5 Aha-/.5/E4 ah.../1/G4 ~/.25/E4 ~/.25/D4 | ~/.5/C4
+
+[Verse 2]
+# bars 17-24. Bar 17 opens with the last note of the "ah..." melisma, written at the end of the
+# line above so that the hold has its word in front of it.
+_/.25 I-/.25/G3 ma-/.25/G3 gine/.5/G3 there's/1/G3 _/.25 no/.5/B3 coun-/.25/B3 tries/.25/A3 | ~/.5/A3 _/.5 _/1 _/2 |
+_/0.75 It/.25/G3 is-/.25/G3 n't/.25/G3 hard/1/G3 _/.5 to/.5/B3 do/.25/B3 ~/.25/A3 | ~/.5/A3 _/.5 _/1 _/2 |
+_/1 No-/.25/G3 thing/.25/G3 to/.25/G3 kill/.25/G3 ~/1/G3 or/.5/B3 die/.5/B3 | ~/.25/B3 for/.5/A3 _/.25 _/3 |
+_/1 _/.25 And/.25/G3 no/.25/G3 re-/.25/G3 li-/.5/G3 gion,/1/B3 too/.25/B3 ~/.25/A3 | ~/.5/A3 _/.5 _/3 |
+
+[Pre-Chorus]
+# bars 25-28
+_/.5 I-/.5/A3 ma-/.5/C4 gine/.5/A3 all/1/C4 the/.5/E4 peo-/.5/E4 | ple/.25/D4 ~/.25/C4 ~/.5/A3 _/1 _/2 |
+Li-/.5/B3 ving/1.5/B3 life/1/B3 in/.5/C4 peace.../.5/D4 | ~/1.5/D4 _/.5 You.../.5/E4 ~/1/G4 ~/.25/E4 ~/.25/D4 | ~/.5/C4
+
+[Chorus]
+# bars 29-36. Bar 29 opens with the last note of the "You..." melisma, written at the end of the
+# line above.
+_/.5 _/.25 You/.25/A3 may/.5/C4 say/0.75/B3 ~/.125/C4 ~/.125/B3 ~/.5/A3 I'm/.25/A3 a/.25/B3 | drea-/.5/C4 mer/.5/C4 _/3 |
+_/1 _/.25 But/.25/A3 I'm/.5/C4 not/.5/B3 the/.25/B3 on-/.5/A3 ly/.25/A3 one/.5/E3 | _/4 |
+_/0.75 I/.25/A3 hope/.5/A3 some-/.5/C4 day/0.75/B3 ~/.125/C4 ~/.125/B3 ~/.5/A3 you'll/.5/B3 | join/.5/C4 us/.25/C4 ~/.25/A3 ~/.5/G3 _/.5 _/2 |
+_/1 _/.5 And/.25/C4 the/.25/C4 world/0.75/D4 ~/.125/E4 ~/.125/D4 ~/.5/C4 will/.5/D4 | be/.25/E4 as/.25/C4 one/.5/C4 _/3 |
+
+[Verse 3]
+# bars 37-44
+_/0.75 I-/.25/G3 ma-/.25/G3 gine/.5/G3 no/1/G3 _/.25 pos-/.5/B3 ses-/.25/B3 sions/.25/A3 | ~/.5/A3 _/.5 _/3 |
+_/1 _/.25 I/.25/G3 won-/.25/G3 der/.25/G3 if/.5/G3 you/1/B3 can/.25/B3 ~/.25/A3 | ~/.25/A3 _/.25 _/.5 _/3 |
+_/0.75 No/.25/G3 need/.25/G3 for/.5/G3 greed/1/G3 _/.25 or/.5/B3 hun-/.5/B3 | ~/.25/B3 ger/.5/A3 _/.25 _/3 |
+_/0.75 A/.25/G3 bro-/.25/G3 ther-/.25/G3 hood/1/G3 _/.5 of/.5/B3 man/.25/B3 ~/.25/A3 | ~/.5/A3 _/.5 _/3 |
+
+[Pre-Chorus]
+# bars 45-48
+_/0.75 I-/.25/A3 ma-/.5/C4 gine/.5/A3 all/1/C4 the/.5/E4 peo-/.5/E4 | ple/.25/D4 ~/.25/C4 ~/.5/A3 _/3 |
+Sha-/.5/B3 ring/1.5/B3 all/1/B3 the/.5/C4 world.../.5/D4 | ~/1.5/D4 _/.5 You.../.5/E4 ~/1/G4 ~/.25/E4 ~/.25/D4 | ~/.5/C4
+
+[Chorus]
+# bars 49-57. Bar 49 opens with the last note of the "You..." melisma, written at the end of the
+# line above. Bar 57 is the closing whole-bar rest the sheet prints before its double bar.
+_/.5 _/.25 You/.25/A3 may/.5/C4 say/0.75/B3 ~/.125/C4 ~/.125/B3 ~/.5/A3 I'm/.25/A3 a/.25/B3 | drea-/.5/C4 mer/.5/C4 _/3 |
+_/1 _/.25 But/.25/A3 I'm/.5/C4 not/.5/B3 the/.25/B3 on-/.5/A3 ly/.25/A3 one/.5/E3 | _/4 |
+_/0.75 I/.25/A3 hope/.5/A3 some-/.5/C4 day/0.75/B3 ~/.125/C4 ~/.125/B3 ~/.5/A3 you'll/.5/B3 | join/.5/C4 us/.25/C4 ~/.25/A3 ~/.5/G3 _/.5 _/2 |
+_/1 _/.5 And/.25/C4 the/.25/C4 world/0.75/D4 ~/.125/E4 ~/.125/D4 ~/.5/C4 will/.5/D4 | live/.25/E4 as/.25/C4 one/2/C4 _/1.5 |
+_/4 |

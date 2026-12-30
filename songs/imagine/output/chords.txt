@@ -1,0 +1,96 @@
+# Imagine, from input/lyrics chords.pdf.
+#
+# That page's heading says "Key: C", tuning E A D G B E with no capo, and 74 bpm, so its chords are
+# already in the key the notation is written in: an empty key signature, C major. Nothing had to be
+# moved, and the sheet's tempo and the chords page's tempo agree.
+#
+# Where a bar line falls is read off input/vocals.pdf, which is the half of the song that knows the
+# beats; the chords page only prints chord names over words, with no bars of its own. The notation's
+# own bar numbers and section headings give the layout:
+#
+#     Intro      bars 1-4     a four-bar multirest
+#     Verse 1    bars 5-12      Pre-Chorus bars 13-16
+#     Verse 2    bars 17-24     Pre-Chorus bars 25-28     Chorus bars 29-36
+#     Verse 3    bars 37-44     Pre-Chorus bars 45-48     Chorus bars 49-57
+#
+# The verses are firm: each printed line of words is two bars, the first carrying C then Cmaj7 and
+# the second the F that the held last syllable sits on.
+#
+# Two things to know about reading the chords page here. First, where a lyric line ends early the
+# page prints the next bar's chords at the end of that line rather than at the start of the next one:
+# the "C" after "Ahaah...", the "F" after each "You...", and the "C Cmaj7 E E7" that opens the chord
+# row over "I hope someday you'll join us" all belong to the bar before the words under them. That is
+# why Verse 2's first line shows no C of its own - its C was printed at the end of the line above.
+# Second, the chorus turnaround really does hold four chords in one bar, one to a beat:
+# C on 1, Cmaj7 on 2, E on 3, E7 on 4. The page prints them as a run of four and the player shares
+# the bar evenly between them.
+#
+# One reading rather than a certainty, worth a check by ear: the intro. It is a multirest with no
+# words to hang a chord on, and the page prints six chord names for it - C Cmaj7 F C Cmaj7 F - which
+# are laid out here as the song's own two-bar pattern, C Cmaj7 then F, played twice.
+#
+# A comment here has to be a whole line, so the words each line of bars carries are written above it.
+
+[Intro]
+# bars 1-4
+| C Cmaj7 | F | C Cmaj7 | F |
+
+[Verse 1]
+# bars 5-12: Imagine there's no heaven / It's easy if you try /
+#            No hell below us / Above us only sky
+| C Cmaj7 | F |
+| C Cmaj7 | F |
+| C Cmaj7 | F |
+| C Cmaj7 | F |
+
+[Pre-Chorus]
+# bars 13-14: Imagine all the people
+| F Am/E | Dm7 F/C |
+# bars 15-16: Living for today... Ahaah...
+| G | G7 |
+
+[Verse 2]
+# bars 17-24: Imagine there's no countries / It isn't hard to do /
+#             Nothing to kill or die for / And no religion, too
+| C Cmaj7 | F |
+| C Cmaj7 | F |
+| C Cmaj7 | F |
+| C Cmaj7 | F |
+
+[Pre-Chorus]
+# bars 25-26: Imagine all the people
+| F Am/E | Dm7 F/C |
+# bars 27-28: Living life in peace... You...
+| G | G7 |
+
+[Chorus]
+# bars 29-36: You may say I'm a dreamer / But I'm not the only one /
+#             I hope someday you'll join us / And the world will be as one
+| F G | C Cmaj7 E E7 |
+| F G | C Cmaj7 E E7 |
+| F G | C Cmaj7 E E7 |
+| F G | C |
+
+[Verse 3]
+# bars 37-44: Imagine no possessions / I wonder if you can /
+#             No need for greed or hunger / A brotherhood of man
+| C Cmaj7 | F |
+| C Cmaj7 | F |
+| C Cmaj7 | F |
+| C Cmaj7 | F |
+
+[Pre-Chorus]
+# bars 45-46: Imagine all the people
+| F Am/E | Dm7 F/C |
+# bars 47-48: Sharing all the world... You...
+| G | G7 |
+
+[Chorus]
+# bars 49-57: You may say I'm a dreamer / But I'm not the only one /
+#             I hope someday you'll join us / And the world will live as one
+| F G | C Cmaj7 E E7 |
+| F G | C Cmaj7 E E7 |
+| F G | C Cmaj7 E E7 |
+| F G | C |
+# bar 57, the closing whole-bar rest: the C carries on through it
+| - |

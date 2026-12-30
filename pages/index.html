@@ -19,6 +19,15 @@
   #hint { color: var(--dim); margin-left: auto; font-size: 12px; }
   #view { flex: 1 1 auto; min-height: 0; }
   iframe { width: 100%; height: 100%; border: 0; display: block; }
+  /* The projector's shape. "fill" gives the page the whole window, which is right when the window
+     already is the projector's shape. The other two pen the picture into 16:9 or 4:3 and put black
+     either side, for a projector whose shape is not the window's - a 4:3 beamer fed from a 16:9
+     laptop - so that nothing is stretched and nothing falls off the edge. */
+  #view.shape { display: grid; place-items: center; background: #000; container-type: size; }
+  #view.shape > .pen { aspect-ratio: var(--ar);
+                       width: min(100cqw, calc(100cqh * var(--ar))); }
+  #shape { display: flex; gap: 4px; }
+  #shape button { padding: 4px 9px; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -26,7 +35,12 @@
   <button data-v="karaoke" aria-current="false">Karaoke</button>
   <button data-v="chimera" aria-current="false">Chimera</button>
   <button data-v="video" aria-current="false">Video</button>
-  <span id="hint"><b>k</b> karaoke · <b>c</b> chimera · <b>v</b> video · <b>esc</b> full screen · <b>←</b> back · <b>h</b> hide this bar</span>
+  <span id="shape">
+    <button data-ar="fill" aria-current="true">Fill</button>
+    <button data-ar="1.7778">16:9</button>
+    <button data-ar="1.3333">4:3</button>
+  </span>
+  <span id="hint"><b>k</b> karaoke · <b>c</b> chimera · <b>v</b> video · <b>esc</b> full screen · <b>h</b> hide this bar</span>
 </nav>
 <div id="view"></div>
 
@@ -48,15 +62,47 @@
   const keep = (k, v) => localStorage.setItem("mac." + k, v);
   const read = (k, d) => localStorage.getItem("mac." + k) ?? d;
 
+  let now = "karaoke", shape = read("shape", "fill");
+
   function show(name) {
     if (name === "play") name = "chimera";      // what the Chimera tab used to be called here
     if (!SRC[name]) name = "karaoke";
-    view.innerHTML = SRC[name];                       // leaving a view throws its frame away, so
-    for (const b of bar.querySelectorAll("button"))   // nothing keeps playing behind the one you see
+    now = name;
+    // In a shape the frame goes inside a box of that shape, with black around it; filling, it is
+    // the whole of the view as before. Leaving a view throws its frame away, so nothing keeps
+    // playing behind the one you can see.
+    view.innerHTML = shape === "fill" ? SRC[name] : `<div class="pen">${SRC[name]}</div>`;
+    for (const b of bar.querySelectorAll("[data-v]"))
       b.setAttribute("aria-current", String(b.dataset.v === name));
     keep("view", name);
+    tellFrame();
   }
-  for (const b of bar.querySelectorAll("button")) b.onclick = () => show(b.dataset.v);
+  for (const b of bar.querySelectorAll("[data-v]")) b.onclick = () => show(b.dataset.v);
+
+  // The projector's shape. It changes two things at once, which is the point of having one setting
+  // rather than two: the box this page draws its view in, and the shape the Pi composites its own
+  // picture at, because the Pi has its own idea of 4:3 (its /stage page's "camera" layout) and the
+  // two would otherwise disagree.
+  function setShape(v) {
+    shape = v; keep("shape", v);
+    view.classList.toggle("shape", v !== "fill");
+    if (v !== "fill") view.style.setProperty("--ar", v);
+    for (const b of bar.querySelectorAll("[data-ar]"))
+      b.setAttribute("aria-current", String(b.dataset.ar === v));
+    show(now);                                   // the frame has to be rebuilt inside or outside the box
+  }
+  for (const b of bar.querySelectorAll("[data-ar]")) b.onclick = () => setShape(b.dataset.ar);
+
+  // What the page in the frame is told: whether this is the projector now, so it can put its own
+  // controls away, and which shape to draw at. Each page decides for itself what that means.
+  function tellFrame() {
+    const f = view.querySelector("iframe");
+    if (!f) return;
+    const send = () => f.contentWindow?.postMessage(
+      {type: "projector", on: !!document.fullscreenElement, shape}, "*");
+    f.addEventListener("load", send, {once: true});
+    send();                                      // in case it is loaded already
+  }
 
   // Full screen is the whole window, this bar and all, so it behaves the same whichever tab is in
   // front. Esc asks for it; Esc again leaves, which is the browser's own doing and cannot be taken
@@ -65,7 +111,10 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen().catch(() => {});
   }
-  document.addEventListener("fullscreenchange", () => { bar.hidden = !!document.fullscreenElement; });
+  document.addEventListener("fullscreenchange", () => {
+    bar.hidden = !!document.fullscreenElement;
+    tellFrame();                       // so the page inside puts its own controls away too
+  });
 
   // A page inside a frame cannot ask for full screen itself — the frames are not given that
   // permission — so each one sends word up here instead when Esc is pressed inside it.
@@ -80,6 +129,7 @@
     if (e.key === "h") bar.hidden = !bar.hidden;
   });
 
+  setShape(shape);                     // which draws the view, so show() need not be called as well
   show(read("view", "karaoke"));
 </script>
 </body>

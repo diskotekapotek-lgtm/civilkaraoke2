@@ -26,6 +26,16 @@ body[data-screen=play] #play{display:grid}
 body.cam[data-screen=play] #cam{display:block}
 body.cam[data-screen=play] :is(#head,#next,#cInfo,.syl i){color:var(--white);opacity:1}
 body.cam[data-screen=play] #lane{background:rgb(0 0 0/.55)}
+/* The song list over the video. The picture is the backdrop and the songs still have to be read off
+   it, so the list and the search line sit on their own dark panel: enough to hold the words steady
+   over whatever moves behind, little enough to still see the picture. body.cam is only on while the
+   video is really arriving, so if the Pi or the network goes the panels go with it and what is left
+   is the plain black background, which is the page's own. */
+body.cam[data-screen=menu] #cam{display:block}
+body.cam[data-screen=menu] #scroll{background:rgb(0 0 0/.58);border-radius:12px;padding:0 1.2vw}
+body.cam[data-screen=menu] #search{background:rgb(0 0 0/.58);border-radius:12px 12px 0 0;padding-left:.4em;padding-right:.4em}
+body.cam[data-screen=menu] #menu > .row{background:rgb(0 0 0/.58);border-radius:12px;padding:.5rem .8rem}
+body.cam[data-screen=menu] :is(.num,.art,.meta){color:#cfd2d6}
 body[data-screen=chimera] #chimera{display:block}
 #modes button{font-size:1.8rem}
 #why{margin:1.2vh 0 2vh;min-height:1.4em}
@@ -43,8 +53,7 @@ h1,h2,button,#search,.ttl,.num,.facts,#head b,.lyr,#count{font-family:Orbitron,s
 #search::placeholder{color:#777}
 #search:focus{border-color:var(--red)}
 #scroll{flex:1;min-height:0;overflow:auto;margin:2vh 0}
-#list{list-style:none;padding:0;columns:2;column-gap:4vw}
-@media(max-width:900px){#list{columns:1}}
+#list{list-style:none;padding:0}
 #list button{display:grid;grid-template-columns:3.2rem 1fr auto;gap:.2rem 1rem;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:.55rem .4rem;align-items:baseline;break-inside:avoid}
 #list li{break-inside:avoid}
 #list button[aria-current=true]{background:var(--red)}
@@ -67,6 +76,9 @@ h1,h2,button,#search,.ttl,.num,.facts,#head b,.lyr,#count{font-family:Orbitron,s
 /* play */
 #play{grid-template-rows:auto auto 1fr auto;gap:2vh;cursor:none}
 #head{display:flex;gap:2vw;font-size:1.4rem;color:var(--soft);align-items:baseline}
+/* On the projector the audience wants the words and the chords and nothing else, so the line of
+   title, key, tempo and the backing-track box is put away. It comes back on leaving full screen. */
+body.projector #head{display:none}
 #head b{color:var(--white)}
 #words{align-self:center;overflow:hidden;min-height:0;max-height:100%}
 .lyr{font-weight:700;letter-spacing:-.01em;line-height:1.05}
@@ -197,7 +209,8 @@ dialog [hidden]{display:none}
   <label>Send melody early by (ms) <input type="number" id="sLead" step="5" min="0" max="200"></label>
   <label>Play preview sound in the browser <input type="checkbox" id="sSound"></label>
   <label>Show lyrics later by (ms) <input type="number" id="sOff" step="10" min="-500" max="500"></label>
-  <label>Video behind the song <select id="sCam"><option value="">None</option><option value="aw-e600">Camera</option><option value="aw-person">Person effects</option><option value="aw-source">Source</option><option value="aw-vhs">VHS</option></select></label>
+  <label>Video behind the songs <select id="sCam"><option value="">None</option><option value="aw-e600">Camera</option><option value="aw-person">Person effects</option><option value="aw-source">Source</option><option value="aw-vhs">VHS</option></select></label>
+  <p class="note">One stream, taken as it comes. Camera and Source look right on their own; Person effects is a layer, twice as wide as its picture, and shows the person beside a white silhouette.</p>
   <label>The Pi's address <input type="text" id="sPi" spellcheck="false" autocomplete="off"></label>
   <label>Darken the video (%) <input type="number" id="sDark" step="5" min="0" max="90"></label>
   <p class="note" id="camSay"></p>
@@ -619,7 +632,16 @@ function buildEvents(s,shift,oct=0){
 
 /* ---------- storage and settings ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const cfg=Object.assign({port:"",drums:true,chords:true,melody:true,lead:30,sound:false,off:0,url:"",cam:"",pi:"192.168.0.10",dark:45,track:false},store.get("karaoke.cfg",{}));
+// The video behind the songs is on to start with, from the Pi's camera. It is ONE stream taken as it
+// comes, not the Pi's composited picture, so the stream chosen has to be one that reads properly on
+// its own: the camera (aw-e600) or a source video (aw-source). An effect's layer such as aw-person is
+// twice as wide as its picture - the picture, then how much it covers - and shown here it would be a
+// person beside a white silhouette. Settings has the list.
+const CAM_WAS="192.168.0.10";                     // the address this page used to come set to
+const cfg=Object.assign({port:"",drums:true,chords:true,melody:true,lead:30,sound:false,off:0,url:"",cam:"aw-e600",pi:"192.168.1.18",dark:45,track:false},store.get("karaoke.cfg",{}));
+// Anyone who used this page before has the old address saved and would see nothing. Where it was
+// never changed from that old default it is moved on; an address somebody typed is left alone.
+if(cfg.pi===CAM_WAS){cfg.pi="192.168.1.18";if(!cfg.cam) cfg.cam="aw-e600";store.set("karaoke.cfg",cfg)}
 let book=store.get("karaoke.book",null)||splitBook(STARTER);
 let songs=[];
 function reload(){songs=book.map((src,i)=>({...parseSong(src),i})).sort((a,b)=>a.title.localeCompare(b.title,"sv"));songs.forEach((s,n)=>s.no=n+1);}
@@ -1104,6 +1126,14 @@ function bringIn(text){
 // Tuned and Key Chimera need. This is only for the single file, which has no server to ask.
 const BUNDLED="";
 bringIn(BUNDLED);
+
+// The page around this one says when the whole thing is on the projector, and body.projector puts
+// away the line of title, key and tempo so that only the words and the chords are left. The shape
+// it also sends is not used here: this page lays itself out from the window it is given, whatever
+// shape that is, and the page around it is what makes the window the right shape.
+addEventListener("message",e=>{
+  if(e.data?.type==="projector") document.body.classList.toggle("projector",!!e.data.on);
+});
 </script>
 </body>
 </html>
