@@ -1,9 +1,11 @@
-"""Reads a .song file (words and note lengths from the sheet) and checks that every bar adds up. Format: README.md"""
+"""Reads a .song file (words and note lengths from the sheet) and checks that every bar adds up.
+It also knows the song store — where each song's own files live. The .song format is written out in
+.claude/skills/chimera-song/SKILL.md."""
 import re
 import sys
 from pathlib import Path
 
-SONGS = Path(__file__).with_name("songs")
+STORE = Path(__file__).resolve().parent.parent / "songs"    # the song store: one folder per song
 NOTES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
 
@@ -72,13 +74,81 @@ def load(path):
     pitches = [n["pitch"] for l in lines for s in l["syllables"] for n in s["notes"]]
     for i, s in enumerate(sections):
         s["end"] = sections[i + 1]["start"] if i + 1 < len(sections) else beat
-    return {"id": path.stem, "title": head["title"], "artist": head["artist"], "bpm": float(head["bpm"]), "beats": beat,
+    here = song_id(path)
+    return {"id": here, "title": head["title"], "artist": head["artist"], "bpm": float(head["bpm"]),
+            "key": head.get("key", ""), "beat": head.get("beat", ""), "beats": beat,
             "trackStart": float(head.get("track start", 0)), "low": min(pitches), "high": max(pitches), "bars": bars,
-            "sheet": media(head["sheet"], path.stem) if "sheet" in head else None, "sections": sections, "lines": lines,
-            "tracks": {k: media(head[key], path.stem) for k, key in (("music", "track"), ("vocals", "track vocals")) if key in head}}
+            "sheet": media(head["sheet"], here) if "sheet" in head else None, "sections": sections, "lines": lines,
+            "tracks": {k: media(head[key], here) for k, key in (("music", "track"), ("vocals", "track vocals")) if key in head}}
 
 
-MEDIA = Path.home() / "Music/songs"     # one folder per song, named like the song's id: ~/Music/songs/<id>/
+# ---------- the song store ----------
+# Every song is one folder in songs/, named by the song's id, with two halves:
+#
+#     songs/<id>/input/    what came from outside: info.txt, the sheets as PDFs, the recording
+#     songs/<id>/output/   what this repo makes from them, and what the players read:
+#                          vocals.song, chords.txt, songbook.txt, sheet/
+#
+# The id is the folder's name, so nothing inside a song's folder has to repeat it.
+
+
+def song_id(path):
+    """The id of a .song file: the name of its song folder, songs/<id>/output/vocals.song. A song file
+    kept anywhere else — the ones in docs/from-vision, say — is known by its own file name instead."""
+    path = Path(path).resolve()
+    if path.parent.name == "output" and path.parent.parent.parent == STORE:
+        return path.parent.parent.name
+    return path.stem
+
+
+def song_file(song_id):
+    """The Chimera song file for an id."""
+    return STORE / song_id / "output" / "vocals.song"
+
+
+def find(name):
+    """The song file a command line means: a song's id, such as dare, or a path to a song file
+    kept outside the store, such as docs/from-vision/agony.song."""
+    straight = Path(name)
+    if straight.suffix == ".song" or straight.is_file():
+        return straight
+    return song_file(name)
+
+
+def chord_file(song_id):
+    """The chord bars for an id, written out from the "lyrics chords" PDF."""
+    return STORE / song_id / "output" / "chords.txt"
+
+
+def sheet_folder(song_id):
+    """Where make-lyrics.py puts the sheet pictures. That is the song's output folder itself: everything
+    made for a song sits together there, with no folder inside a folder."""
+    return STORE / song_id / "output"
+
+
+def input_folder(song_id):
+    """Where the song's own PDFs and recording are kept."""
+    return STORE / song_id / "input"
+
+
+def recording(song_id, kind="music"):
+    """The song's own recording, for playing along to. The player's clock is this file, so without it
+    nothing moves. It is whatever sound file sits in songs/<id>/input/; kind "vocals" or "music" uses a
+    separated part instead, if one has been made in songs/<id>/input/parts/."""
+    folder = input_folder(song_id)
+    if not folder.is_dir():
+        return None
+    part = {"vocals": "vocals.mp3", "music": "no_vocals.mp3"}.get(kind)
+    apart = folder / "parts" / part if part else None
+    if apart and apart.is_file():
+        return apart
+    whole = sorted(folder.glob("*.mp3"))
+    return whole[0] if whole else None
+
+
+def ids():
+    """Every song in the store that has a song file, in order."""
+    return sorted(p.parent.parent.name for p in STORE.glob("*/output/vocals.song"))
 
 
 def text_lines(one):
@@ -86,26 +156,15 @@ def text_lines(one):
     return ["".join(s["text"] + ("" if s["joined"] else " ") for s in l["syllables"]).strip() for l in one["lines"]]
 
 
-def lyrics_files(one):
-    """Where the song's scrolling text is kept: (~/Music/songs/<id>/lyrics.png, lyrics.json), and what it must be made from
-    (a code of the PDF's bytes and the song's words). Made once by video/sheet.py; again only if the PDF or the words change."""
-    import hashlib
-    code = hashlib.sha1()
-    if one["sheet"] and Path(one["sheet"]).exists():
-        code.update(Path(one["sheet"]).read_bytes())
-    code.update("\n".join(text_lines(one)).encode())
-    folder = MEDIA / one["id"]
-    return folder / "lyrics.png", folder / "lyrics.json", code.hexdigest()[:16]
-
-
 def media(name, song_id):
-    """A sheet or track path from a .song file: a bare name is in the song's folder, ~/Music/songs/<id>/."""
+    """A sheet or recording named in the head of a .song file: a bare name is one of the song's own
+    input files, songs/<id>/input/<name>. A full path is left as it is."""
     path = Path(name).expanduser()
-    return str(path if path.is_absolute() else MEDIA / song_id / path)
+    return str(path if path.is_absolute() else input_folder(song_id) / path)
 
 
 if __name__ == "__main__":
-    for p in [Path(a) for a in sys.argv[1:]] or sorted(SONGS.glob("*.song")):
+    for p in [Path(a) for a in sys.argv[1:]] or [song_file(i) for i in ids()]:
         s = load(p)
-        print(f"{p.name}: OK. {len(s['bars'])} bars, {len(s['lines'])} lines, {sum(len(l['syllables']) for l in s['lines'])} syllables, "
+        print(f"{s['id']}: OK. {len(s['bars'])} bars, {len(s['lines'])} lines, {sum(len(l['syllables']) for l in s['lines'])} syllables, "
               f"{s['beats'] * 60 / s['bpm']:.0f} seconds")

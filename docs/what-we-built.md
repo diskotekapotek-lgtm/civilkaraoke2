@@ -6,6 +6,54 @@ importantly — which claims have been checked in a real browser and which have 
 
 `CLAUDE.md` says how to work here. This file says what happened.
 
+> **2026-12-30, later the same day: everything was moved.** The files that had been loose in the root
+> are now in four folders — `server/` (the server and `start.cmd`), `pages/` (every page and the two
+> player scripts), `tools/` (every script that makes a song), and `songs/`, which became a proper song
+> store: one folder per song, named by the song's id, with `input/` for what came from outside and
+> `output/` for everything made from it. The paths named further down this file are the old ones.
+> `CLAUDE.md` and `README.md` have the new layout. What each piece *does* did not change, and the
+> server was checked route by route afterwards: every page, the songbook, `/api/songs`, `/api/song/dare`,
+> the vendored engine, the word strip, and byte-ranges on the recording.
+>
+> Three things changed in substance rather than place:
+>
+> - **The songbook is made, not appended to.** Each song keeps its own chart in
+>   `songs/<id>/output/songbook.txt`, and `songs/karaoke-songs.txt` is all of them joined by
+>   `tools/songbook.py`. Running a script twice on a song replaces that song instead of needing
+>   `--again`, and nothing has to be found and edited inside the library.
+> - **A song file can name its key.** Dare's chart said `Gm`, but the chords alone hear G major: that key
+>   had been passed by hand on the command line and was silently lost the first time the chart was made
+>   again. `key: Gm` now sits in the head of its song file, where it survives.
+> - **The sheets are drawn as pictures too.** `tools/make-lyrics.py` already made the scrolling word
+>   strip, which is vision's `chimera/video/sheet.py` ported to pymupdf and Pillow. It now also writes
+>   `output/lyrics chords.png` — the PDF's pages trimmed of their margins and stacked into one tall
+>   readable strip — so preparing a song fully never needs a separate command for it. The drawing lives in
+>   `tools/sheets.py` so that `tools/pdf-to-png.py`, which does the same for a song that has no song file
+>   yet, makes exactly the same picture.
+> - **Twenty more songs went into the store.** Their recordings and sheets were filed by id, the sheets
+>   renamed to `vocals.pdf`, `lyrics chords.pdf` and `backing vocals.pdf` after looking inside each one
+>   rather than trusting its name. Eight have both sheets and can go the sheets route; one has only the
+>   chords page; the rest have a recording alone.
+> - **A song made from sheets was sending drums nobody asked for.** Comparing Dare's chart with the
+>   kit's own Amazing Grace showed that the examples declare `{beat: waltz}` or `{beat: shuffle}` while
+>   `song-to-songbook.py` never wrote a beat line at all — and the player, given none, quietly picks
+>   `rock` for any 4/4 song. Dare was therefore sending a rock kit to Logic on channel 10 on top of its
+>   own recording's drums. The song file can now say `beat:`, the chart always carries the line, and
+>   Dare is set to `beat: none` with a comment in its head saying why, for the user to review.
+> - **Two tabs, not three, and different keys.** The old Chimera tab (`pages/chimera.html`) was dropped and
+>   the New player took its name, so the tabs are Karaoke and Chimera. `pages/stage.html` went with it: it
+>   was an earlier try at the same screen and shared the same vendored pieces. The sixteen files under
+>   `chimera/web/chimera/` that only those two used (the `audio/` voice path, `ui/singing.js`, `ui/words.js`,
+>   `ui/speech.js`, `ui/skipped.js`, `song/fit.js`, `song/tunes.js`, `worklet/processor.js`, and the react
+>   and zustand copies they pulled in) were deleted. The thirty-three files the player that remains needs
+>   were worked out by following its imports, and every one was fetched over http afterwards to prove it is
+>   still there. **Esc** now asks for full screen instead of `f`, and the **back arrow** goes back a step —
+>   which is what Esc used to do inside the karaoke player.
+> - **The listening scripts put songs in the store.** `tools/listen.py` makes the song's folder,
+>   writes `input/info.txt` with the artist, the title and where the recording came from, copies the
+>   recording in beside it, and writes the chart. `tools/listen-radio.py` does the same when it is run
+>   here; installed alone on the radio box, where there is no store, it writes one flat file as before.
+
 
 ## The short version
 
@@ -72,7 +120,7 @@ what found it.
 
 Everything under `chimera/web/chimera/` — the wasm voice engine, the renderers, the rig, three.js,
 the fonts. `chimera/song.py`, `chimera/web/chimera-view.js`, `chimera.html`, `KaraokeKeyFollow.js`
-(which is byte-for-byte the same as the `vision` repo's copy), `song-to-karaoke.py`.
+(which is byte-for-byte the same as the `vision` repo's copy), `listen-radio.py`.
 
 `chimera/songs/dare.song` is **also original** — it came with the repo. It was not written in this
 session. It was checked against `songs/gorillaz/vocals.pdf` section by section instead, because
@@ -99,12 +147,14 @@ number matched, and an independent reading of bar 1 came out identical to it.
 button, so a freshly built song did not appear. It now brings in `karaoke-songs.txt` by itself,
 adding only songs it does not already have, and leaving your own edits alone.
 
-**`index.html`** — a third tab, **New player**.
+**`index.html`** — a third tab, **New player**. (It became the Chimera tab itself on 2026-12-30,
+when the old one was dropped; see the note at the top of this file.)
 
 **`chimera/songs/`** — six songs that came vendored from another repo (agony, american-boy,
-it-aint-me-babe, new-light, o-helga-natt, rock-with-you) were moved into
-`chimera/songs/from-vision/`. They are kept, but `serve.py` only looks for `chimera/songs/*.song`
-and does not look in folders, so they are never offered. Only the user's own songs should appear.
+it-aint-me-babe, new-light, o-helga-natt, rock-with-you) were moved out of the way. They are kept,
+but were never offered by the server: only the user's own songs should appear. They are now in
+`docs/from-vision/`, outside the song store altogether, because this repo has no sheets and no
+recordings for them — they are there as examples of how a song file is written.
 
 ### New
 
@@ -114,7 +164,7 @@ and does not look in folders, so they are never offered. Only the user's own son
 | `song-to-songbook.py` | puts a `.song` file and a chord file together into a karaoke chart |
 | `make-lyrics.py` | turns `lyrics chords.pdf` into the scrolling word strip |
 | `make-standalone.py` | writes the songs into a copy of the chart player, to keep as one file |
-| `mp3-to-karaoke.py` | listens to a recording and writes a chart, for songs with no sheet |
+| `listen.py` | listens to a recording and writes a chart, for songs with no sheet |
 | `chords/dare.txt` | Dare's chords, one line per bar |
 | `sheets/dare/` | Dare's word strip and the place of every word on it |
 | `.claude/skills/chimera-song/` | how to read a sheet and write a song file; carries `sheet.py` |
@@ -127,7 +177,8 @@ Copied in from `vision`, unchanged: `chimera/web/lab-layer/`, `backdrop.js`, `ch
 `live.js`, `singer.html`. `singer.html` is kept for reference only — it is bound to the Pi's API,
 its pre-sung audio and its video stream, and is not reachable from the tabs.
 
-`stage.html` is an earlier attempt at the same screen, kept but not on the tabs.
+`stage.html` was an earlier attempt at the same screen, kept but not on the tabs. It was dropped on
+2026-12-30 along with the old Chimera tab, which it shared its vendored pieces with.
 
 
 ## Three bugs that only running it could find
@@ -181,28 +232,33 @@ means teaching the chart and the player per-bar lengths.
 The sheet is a hard read and six of its fifteen systems were done before it was abandoned rather
 than invented. Dare replaced it.
 
-**`songs/civilpolis/` has only an mp3** — no sheets, so only the listening route could reach it,
-and that route cannot feed Chimera.
+**`songs/ha-det-kul/` has only an mp3** (it was `songs/civilpolis/`) — no sheets, so only the listening
+route could reach it, and that route cannot feed Chimera. An `input/info.txt` was written for it in the
+move, since every song in the store needs one.
 
-**`sheets/` is not in `.gitignore`** and each `text.png` is about a megabyte.
+~~**`sheets/` is not in `.gitignore`** and each `text.png` is about a megabyte.~~ Settled the other way,
+on 2026-12-30: the word strips are now `songs/<id>/output/` and everything a song's folder holds is
+kept in Git, made things included, so that a clone has the whole songbook without running anything. Only
+the recordings are left out. The readable pictures are drawn in sixteen greys instead of full colour,
+which took them from 18.8 MB to 6.1 MB across the twenty songs.
 
 
 ## Running it
 
-    start.cmd                     starts the server, opens http://localhost:8060
-    python serve.py               the same thing by hand
+    server/start.cmd              starts the server, opens http://localhost:8060
+    python server/serve.py        the same thing by hand
 
-Three tabs: the old chart, the Chimera tab, and **New player**.
+Two tabs: the karaoke chart, and Chimera (what was **New player**).
 
-Making a song, after writing `chimera/songs/<id>.song` and `chords/<id>.txt`:
+Making a song, after writing `songs/<id>/output/vocals.song` and `songs/<id>/output/chords.txt`:
 
-    python song-to-songbook.py                             the karaoke chart
-    python make-lyrics.py chimera/songs/<id>.song --pdf "songs/<folder>/lyrics chords.pdf"
-    python make-standalone.py --out "<somewhere>/Karaoke.html"    the chart as one file
+    python tools/song-to-songbook.py <id>                   the karaoke chart, and the library again
+    python tools/make-lyrics.py <id>                        the scrolling words
+    python tools/make-standalone.py --out "<somewhere>/Karaoke.html"    the chart as one file
 
 **A single local file can only ever be the chart.** The 3D singer, the voice and the falling notes
 load as modules and wasm over http, and a browser refuses both from a `file://` page. That is a
-rule of the browser, not something that can be coded around. `make-standalone.py` gives you the
+rule of the browser, not something that can be coded around. `tools/make-standalone.py` gives you the
 chart with the songs baked in, and that is the limit.
 
 **Web MIDI asks permission once per address.** Click Allow rather than dismissing it, or add

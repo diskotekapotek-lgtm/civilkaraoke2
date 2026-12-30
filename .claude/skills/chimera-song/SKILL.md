@@ -1,16 +1,18 @@
 ---
 name: chimera-song
 description: Write a Chimera song file from a song's vocals PDF and "lyrics chords" PDF, and turn it into an entry in the karaoke songbook. Use when the user asks to add, transcribe, prepare or convert a song, to write a chord file, or asks why a song will not load in the Chimera tab or the karaoke player.
-argument-hint: "<song-folder> | <song-id>"
+argument-hint: "<song-id>"
 ---
 
 Two pages read the same songs, and a song file feeds both:
 
-- the **Chimera tab** (`chimera.html`) reads `chimera/songs/<id>.song` through `serve.py` and sings it;
-- the **karaoke player** (`KaraokePlayer.html`) reads `karaoke-songs.txt`, which `song-to-songbook.py`
-  writes from a song file plus a chord file.
+- the **Chimera tab** (`pages/KaraokePlayer2.html`) reads `songs/<id>/output/vocals.song` through
+  `server/serve.py` and sings it, alongside the song's own recording;
+- the **karaoke player** (`pages/KaraokePlayer.html`) reads `songs/karaoke-songs.txt`, the library, which is
+  every song's `output/songbook.txt` one after another; `tools/song-to-songbook.py` writes a song's chart
+  from its song file plus its chord file, then makes the library again.
 
-`mp3-to-karaoke.py` and `song-to-karaoke.py` are the other way in: they listen to a recording instead.
+`tools/listen.py` and `tools/listen-radio.py` are the other way in: they listen to a recording.
 They reach only the karaoke player, they hear 40-88 % of the words, and they write whole words with no
 syllables, so they can never feed Chimera. Use them only when there is no sheet.
 
@@ -18,27 +20,51 @@ syllables, so they can never feed Chimera. Use them only when there is no sheet.
 
 ## The song's folder
 
-One folder per song under `songs/`, named by the user (`frank`, `gorillaz`, `civilpolis`). The song **id**
-is separate: it is the song file's name, lowercase with dashes (`my-way`, `dare`).
+One folder per song under `songs/`, named by the song's **id** — lowercase with dashes (`dare`, `my-way`,
+`ha-det-kul`). The folder's name *is* the id, so nothing inside it repeats the id. Two halves: `input/` is
+what came from outside, `output/` is everything written here.
 
 | File | What it is | Needed |
 |---|---|---|
-| `info.txt` | `artist:` and `title:`, one per line | yes |
-| `vocals.pdf` | the sung melody in notes, lyrics underneath (Ultimate Guitar "chords vocals") | to write the song file |
-| `lyrics chords.pdf` | chord names above the words, in typewriter text (Ultimate Guitar "karaoke" page) | to write the chord file |
-| `<anything>.mp3` | the recording | optional, and only for listening by ear |
+| `input/info.txt` | `artist:` and `title:`, one per line | yes |
+| `input/vocals.pdf` | the sung melody in notes, lyrics underneath (Ultimate Guitar "chords vocals") | to write the song file |
+| `input/lyrics chords.pdf` | chord names above the words, in typewriter text (Ultimate Guitar "karaoke" page) | to write the chord file |
+| `input/<anything>.mp3` | the recording | optional, and only for listening by ear |
+| `output/vocals.song` | the song file, written by hand from `input/vocals.pdf` | for the Chimera tab |
+| `output/chords.txt` | the chord bars, written by hand from `input/lyrics chords.pdf` | for the karaoke chart |
+| `output/songbook.txt` | the karaoke chart, made by `tools/song-to-songbook.py` | made, never written by hand |
+| `output/text.png` + `places.json` | the scrolling words, made by `tools/make-lyrics.py` | optional |
+| `output/lyrics chords.png` | the whole chords page as one tall picture | optional |
+
+Both pictures are **white ink on nothing**, to sit on the dark screen everything here is shown on. Opened
+in a viewer that puts them on white they look blank. That is the picture being right, not broken.
+
+A song that has no folder yet needs one: `input/` and `output/`, with `input/info.txt` written first, so
+that the id is settled before anything is transcribed.
 
 **Check what each PDF really is before trusting its name.** The user's downloads are often labelled the
-wrong way round — in `songs/gorillaz/` the file called "(chords)" was the notation and "(karaoke)" was the
+wrong way round — in `songs/dare/input/` the file called "(chords)" was the notation and "(karaoke)" was the
 lyrics page. Go by what is inside, rename to the names above, and tell the user what was renamed.
 
 ## Reading the sheets
 
 The PDFs are scans: pictures, with no fonts and no text inside. Nothing can be extracted; they have to be
-looked at. `sheet.py` beside this file renders any part of a page as big as needed:
+looked at.
 
-    python .claude/skills/chimera-song/sheet.py songs/frank/vocals.pdf 0 --y .15 .27 --zoom 4.5 --out sys1.png
-    python .claude/skills/chimera-song/sheet.py songs/frank/vocals.pdf 0 --x .25 .46 --y .16 .26 --zoom 18 --out bar2.png
+**Start with the whole chords page in one picture**, which saves rendering it a piece at a time while
+writing the chord file:
+
+    python tools/pdf-to-png.py <id>              songs/<id>/output/lyrics chords.png
+
+It trims the margins and stacks the pages, so three sheets of mostly nothing become one readable strip.
+It needs nothing but the PDF, so it works before a song has been transcribed at all. (Once the song has a
+song file, `make-lyrics.py` makes this same picture as part of its own run — see step 4.)
+
+For the notation, which has to be read a bar at a time, `sheet.py` beside this file renders any part of a
+page as big as needed:
+
+    python .claude/skills/chimera-song/sheet.py songs/my-way/input/vocals.pdf 0 --y .15 .27 --zoom 4.5 --out sys1.png
+    python .claude/skills/chimera-song/sheet.py songs/my-way/input/vocals.pdf 0 --x .25 .46 --y .16 .26 --zoom 18 --out bar2.png
 
 One staff system at `--zoom 4.5` shows the bar numbers, the lyrics and the rhythm. A pitch, or an eighth
 rest (one hook) against a sixteenth rest (two), needs one bar at `--zoom 12` or more. Expect two or three
@@ -49,10 +75,16 @@ Read the lyrics by their **x position**, not by their order: a note with no syll
 
 ## 1. Write the song file
 
-`chimera/songs/<id>.song`, note by note from `vocals.pdf`.
+`songs/<id>/output/vocals.song`, note by note from `input/vocals.pdf`.
 
 - Head first: `title`, `artist`, `bpm` (the sheet's tempo mark), `time`, `bars` (the sheet's own bar count).
   Then sections in `[ ]`.
+- `key:` if the key is known, such as `key: Gm`. The chart is made again from this file whenever anything
+  changes, so a key the chords alone would get wrong belongs here and not in a `--key` on the command line.
+- `beat:` the drum beat the karaoke player sends to Logic on channel 10. Left out it is **none**, which is
+  what a song played along to its own recording wants: the record has drums already. `rock`, `ballad`,
+  `disco`, `shuffle`, `bossa`, `rumba` for 4/4, `waltz` and `waltzrock` for 3/4. The player, left to
+  itself, would quietly pick `rock` for any 4/4 song, so this line is always written into the chart.
 - `word/beats/note` is a syllable, its length in quarter notes, and its note: `Take/.5/D#3`.
 - `cur-/.5/D4` joins to the next syllable. `~/.5/B3` holds the syllable before on a new note. `_/1` is a
   rest. `|` ends **every** bar. `{3/4}` changes the time signature from that bar on.
@@ -69,14 +101,15 @@ Read the lyrics by their **x position**, not by their order: a note with no syll
 
 It is refused unless every bar adds up, which catches arithmetic but not a wrong pitch:
 
-    python -c "import sys; sys.path.insert(0,'chimera'); import song; print(song.load('chimera/songs/<id>.song')['beats'])"
+    python -c "import sys; sys.path.insert(0,'chimera'); import song; print(song.load(song.song_file('<id>'))['beats'])"
 
-Pitch feeds only Chimera's singing and its falling-note guide. `song-to-songbook.py` never reads it — the
+Pitch feeds only Chimera's singing and its falling-note guide. `tools/song-to-songbook.py` never reads it — the
 songbook entry depends on the words, their syllable splits and their beats, and on nothing else.
 
 ## 2. Write the chord file
 
-`chords/<id>.txt`, from `lyrics chords.pdf`, bar by bar, as many bars as the song file has:
+`songs/<id>/output/chords.txt`, from `input/lyrics chords.pdf`, bar by bar, as many bars as the song file
+has:
 
     # My Way, from lyrics chords.pdf
     [Verse 1] | D | D | Dmaj7 | D/C |
@@ -88,19 +121,39 @@ bar numbers rather than guessing.
 
 ## 3. Into the songbook, and into the browser
 
-    python song-to-songbook.py chimera/songs/<id>.song --chords chords/<id>.txt
-    python serve.py
+    python tools/song-to-songbook.py <id>
+    python server/serve.py
 
-`serve.py` opens the page: the karaoke player for the songbook (Open songbook, then Add new songs), and the
-Chimera tab for the song file itself. `--again` replaces a song already in the songbook. The key is worked
-out from the chords; pass `--key` if it comes out wrong.
+The song is named by its id alone: its song file and its chord file are both found in its own folder. It
+writes `songs/<id>/output/songbook.txt` and then makes the library, `songs/karaoke-songs.txt`, again from
+every song's chart — so running it twice on the same song simply replaces that song, and nothing has to be
+found and edited inside the library. `server/serve.py` opens the page: the karaoke player for the songbook
+(Open songbook, then Add new songs), and the Chimera tab for the song file itself.
+
+The key is taken from the song file's `key:` line, or worked out from the chords when there is none. If it
+comes out wrong, put the right one in the song file rather than passing `--key`, so that it survives the
+next time the chart is made.
+
+## 4. The sheet pictures
+
+    python tools/make-lyrics.py <id>
+
+One command, three files in `songs/<id>/output/`: `text.png` and `places.json`, the words white on
+nothing with the place of every word, which the stage scrolls behind the singer; and `lyrics chords.png`,
+the page itself, trimmed and stacked, to read. The PDF it uses is the one named in the song file's
+`sheet:` line, so no path has to be given. `--no-page` leaves the readable picture out; `--no-pdf` sets the
+words in type instead of reading the PDF, and then no readable picture is made, because a picture of
+type set from the song file would say nothing the song file does not already say.
+
+So preparing a song fully is two commands — the chart, then the pictures — and neither has to be told
+where anything is.
 
 ## What it refuses, and why
 
 - **"N bars, but the song file has M"** — the chord file's `|` count. Every bar needs one, even an empty
   bar written `| - |`.
 - **"bar N has X beats, not Y"** — the song file's arithmetic, with the line number.
-- **"The bars are not all the same length"** — `song-to-songbook.py` needs one time signature for the whole
+- **"The bars are not all the same length"** — `tools/song-to-songbook.py` needs one time signature for the whole
   song. A song with a `{2/4}` bar in it (Dare has one at bar 78) cannot go through as it is; the user has to
   decide what to do about that bar.
 

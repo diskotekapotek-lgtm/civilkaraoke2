@@ -1,14 +1,19 @@
-# The sheet path needs nothing at all beyond Python 3.11 or newer: serve.py,
-# song-to-songbook.py and chimera/song.py are standard library only.
+# Making a song from its sheets needs nothing at all beyond Python 3.11 or newer: server/serve.py,
+# tools/song-to-songbook.py, tools/songbook.py and chimera/song.py are standard library only.
 #
-#     python serve.py
-#     python song-to-songbook.py songs/frank/my-way.song --chords songs/frank/chords.txt
+#     python server/serve.py
+#     python tools/song-to-songbook.py dare
 #
-# The two listening scripts, mp3-to-karaoke.py and song-to-karaoke.py, already carry the
+# Only the pictures of the sheets need anything, and only these three:
+#
+#     python tools/make-lyrics.py dare        the scrolling words and the readable page
+#     python tools/pdf-to-png.py dare         the readable page on its own
+#
+# The two listening scripts, listen.py and listen-radio.py, already carry the
 # list below inside them (PEP 723) and are meant to be run with uv, which installs it into
 # a throwaway environment and picks the CPU build of torch on Linux:
 #
-#     uv run mp3-to-karaoke.py "My song.mp3"
+#     uv run listen.py "My song.mp3"
 #
 # The same set is spelled out here for pip, if uv is not an option. Those two scripts want
 # Python 3.11 or 3.12 — not 3.13 or newer — and on Linux add
@@ -27,5 +32,7 @@ faster-whisper==1.2.1
 imageio-ffmpeg
 certifi
 
-# Only for writing a song file by hand: renders a vocals PDF large enough to read the notes.
+# The pictures of a song's sheets: tools/sheets.py, tools/make-lyrics.py, tools/pdf-to-png.py, and
+# the skill's sheet.py, which renders part of a vocals PDF big enough to read the notes by.
 pymupdf
+pillow

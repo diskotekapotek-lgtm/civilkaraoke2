@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Renders part of a sheet PDF large enough to read the notes one by one.
 
-    python .claude/skills/chimera-song/sheet.py songs/frank/vocals.pdf 0 --out bars.png
-    python .claude/skills/chimera-song/sheet.py songs/frank/vocals.pdf 0 --y .15 .27 --zoom 6
-    python .claude/skills/chimera-song/sheet.py songs/frank/vocals.pdf 0 --x .25 .46 --y .16 .26 --zoom 18
+    python .claude/skills/chimera-song/sheet.py songs/my-way/input/vocals.pdf 0 --out bars.png
+    python .claude/skills/chimera-song/sheet.py songs/my-way/input/vocals.pdf 0 --y .15 .27 --zoom 6
+    python .claude/skills/chimera-song/sheet.py songs/my-way/input/vocals.pdf 0 --x .25 .46 --y .16 .26 --zoom 18
 
 The Ultimate Guitar PDFs are scans: pictures, with no notes and no text inside them. Nothing can be
 pulled out of them, so they have to be looked at. One staff system at --zoom 4.5 is enough to see the

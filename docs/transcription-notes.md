@@ -1,7 +1,12 @@
 # My Way: how the song file was made (2026-12-30)
 
-How `~/vision/chimera/songs/my-way.song` was written from this folder's PDFs: what was needed, the steps, and
-what was hard. Preparing the voices and the lyrics picture afterwards is a separate step and not covered here.
+How My Way's song file was written from its PDFs: what was needed, the steps, and what was hard.
+Preparing the voices and the lyrics picture afterwards is a separate step and not covered here.
+
+> The paths in these notes are the ones that were true when they were written — the `vision` repo's, and
+> this repo's own before everything was moved on 2026-12-30. Here, My Way's sheets are
+> `songs/my-way/input/`, its song file would be `songs/my-way/output/vocals.song`, and Dare, the song that
+> was used as the template, is `songs/dare/output/vocals.song`.
 
 ## What was needed
 

@@ -1,15 +1,15 @@
-# The songbook, if you save one next to the player
-karaoke-songs.txt
+# Everything a song's folder holds is kept in Git, both what was written by hand and what was made
+# from it — the chart, the library, the sheet pictures. The one exception is the recordings:
 
-# The scrolling words: made from the song's PDF by make-lyrics.py, about a megabyte a song
-sheets/
-
-# song-to-karaoke.py working files
-civil-radio/
+# The recordings. Each song keeps its own in songs/<id>/input/ so that it stands on its own,
+# but they are far too big for Git.
 *.mp3
 *.wav
 *.m4a
 *.flac
+
+# listen-radio.py working files
+civil-radio/
 
 __pycache__/
 .venv/
