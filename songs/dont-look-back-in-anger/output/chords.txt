@@ -1,0 +1,27 @@
+# Don't Look Back in Anger's chords, made from notes.txt by tools/transcribe.py. Correct them there, not here.
+# One bar between every |, and - carries the last chord on.
+
+# bars 1-8
+| C | F | C | F | C G | Am E | F G | C C Am G |
+# bars 9-16
+| C G | Am E | F G | C C Am G | F Fm7add13 | C | F Fm7add13 | C |
+# bars 17-24
+| F Fm7add13 | C | G | E7/G# | Am G | F | G | - |
+# bars 25-32
+| C Cadd9/B | Am E | F G | C C Am G | C Cadd9/B | Am E | F G | C G |
+# bars 33-40
+| Am E | F G | C C Am G | C G | Am E | F G | C C Am G | C G |
+# bars 41-48
+| Am E | F G | C C Am G | F Fm7add13 | C | F Fm7add13 | C | F Fm7add13 |
+# bars 49-56
+| C | G | E7/G# | Am G | F | G | - | C Cadd9/B |
+# bars 57-64
+| Am E | F G | C C Am G | C Cadd9/B | Am E | F G | C C Am G | F Fm7add13 |
+# bars 65-72
+| C | F Fm7add13 | C | F Fm7add13 | C | G | E7/G# | Am G |
+# bars 73-80
+| F | G | - | C Cadd9/B | Am E | F G | C C Am G | C Cadd9/B |
+# bars 81-88
+| Am E | F G | C C Am G | C Cadd9/B | Am E | F G | C C Am G | C Cadd9/B |
+# bars 89-96
+| Am | F | Fm | - | C G | Am E | F Fm | C |
