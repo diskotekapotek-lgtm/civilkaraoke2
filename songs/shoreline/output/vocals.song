@@ -1,0 +1,168 @@
+# Shoreline, read by hand from songs/shoreline/input/vocals.pdf on 2026-12-30.
+# Format: see .claude/skills/chimera-song/SKILL.md
+#
+# OCTAVE. This sheet is an Ultimate Guitar tab - its header says "OFFICIAL SHORELINE CHORDS & TABS
+# by Broder Daniel @ Ultimate-Guitar.Com" and it prints "Tuning: E A D G B E" above the first staff -
+# so the guitar rule applies: it sounds one octave below what it prints. Every pitch below is already
+# written one octave down. The printed first sung note, "E-" of "Ever", is on the fourth line of the
+# treble staff, D5; it is D4 here. That is the right octave by ear as well: D4 is 294 Hz, a plain
+# tenor note, and Henrik Berggren sings the verse in exactly that register on
+# input/Broder Daniel - Shoreline.mp3. D5 at 587 Hz would be a falsetto the record does not contain.
+#
+# KEY. The chords page prints "Key: Gm" and the staff carries two flats, which agree. Every printed B
+# is therefore B flat and every printed E is E flat; the sheet has no accidentals of its own anywhere,
+# so the melody is diatonic all the way through and the key signature was applied straight.
+# Listening agreed about the tempo: output/heard.txt measured 113.2 bpm against the sheet's 114.
+#
+# TEMPO. The sheet's tempo mark is a quarter note = 114, and that is the bpm here. The sheet also
+# prints a second mark, quarter = 105, at bar 117 - the last four bars slow down. A song file carries
+# one tempo, so that ritardando is not in this file; it costs about a third of a second over those
+# four bars and only the final held note is affected.
+#
+# THE TWO STAVES. On this sheet the guitar's own notes are printed in round brackets beside the sung
+# note, and they sit above it as often as below, so the melody cannot be found by taking the highest
+# or the lowest note of a chord. The brackets are also not drawn consistently - bar 84 has the same
+# figure bracketed on one beat and plain on the next. The melody was read from the bars where there is
+# no doubt (bar 15, bar 17, bar 18 at high magnification), and those turn out to be four figures that
+# the verse repeats exactly: bars 15/19/23 = 43/47 = 78/82, bars 17/21/25 = 45/49 = 80/84, and so on.
+# The ambiguous bars were settled by which figure they belong to.
+#
+# THE WORDS. Ultimate Guitar's syllable splitter is broken in this sheet: it prints "s-tan-ding",
+# "la-s-ting", "wa-i-ting", "Th-is", "to-wn", "ho-llow", "a-lley", "yo-ung". Where it gives a word
+# more pieces than it has syllables, the extra note is written here as a hold (~) on the real
+# syllable, so the karaoke page shows "standing" and "lasting" rather than "s-tan-ding".
+# The words under three systems are cut off at the foot of the page in this PDF - bars 38 and 42
+# (Pre-Verse), bars 79-83 (Verse 3) and bars 115-116 (the second Outro line). Their spelling is taken
+# from input/lyrics chords.pdf, which prints the same lines whole, and placed on the notes by the
+# figure each bar repeats. Those are the bars I am least sure of.
+#
+# THE SHAPE. The backing-vocal sheet, input/backing vocals 1.pdf, is almost all multirests and so
+# lays the whole song out in one line. It was used as the map and it agrees with the vocal sheet bar
+# for bar: Intro 14, Verse 1 at 15 for 12, Bridge 1 at 27 for 8, Pre-Verse at 35 for 8, Verse 2 at 43
+# for 8, Bridge 2 at 51 for 2, Chorus at 53 for 13, Bridge 3 at 66 for 4, Solo at 70 for 8, Verse 3 at
+# 78 for 8, Bridge 3 at 86 for 2, Chorus at 88 for 18, Post-Chorus at 106, Outro at 112, ending at 120.
+title: Shoreline
+artist: Broder Daniel
+key: Gm
+# beat: rock. Shoreline is played straight through on a loud kit with the backbeat on 2 and 4 - it is
+# the plainest four-four rock beat there is, and the band plays it live as often as to the record.
+beat: rock
+bpm: 114
+time: 4/4
+bars: 120
+track: Broder Daniel - Shoreline.mp3
+sheet: lyrics chords.pdf
+# track start: 0.5. Bar 1 is where the record's first chord is struck, half a second in, and three
+# measurements agree on it. The recording is silent until 0.35 s and then a chord is hit hard at
+# 0.499 s and rings on, quieting steadily, until the band comes in at 4.05 s - which is exactly what
+# the chord page asks for, a Gm held over bars 1 and 2. Fourteen bars of intro at 114 bpm is 29.47
+# seconds, so bar 15 falls at 29.97, and the voice enters at 30.0: the high frequencies that only a
+# singer makes step up sharply there and nowhere near it. And the end agrees - the chart is 252.6
+# seconds long, so it finishes at 253.1, and the record's last struck sound begins to die away at
+# 253.9 and is silent by 256. The alternative, taking the band's entry at 4.05 as bar 1, would run
+# the chart to 256.7, past the end of the sound. tools/find-start.py could not choose - it called it
+# "too close to call", with its five best moments all between 0.82 and 2.30 seconds and a hair
+# between them - but all five sit at the very top of the record, which is the same answer less
+# precisely. Note that the band plays at 113.7 bpm against the sheet's 114, so the chart gains about
+# three seconds over the song; it is dead on through the first verse and drifts after that.
+track start: 0.5
+
+[Intro]
+# bars 1-14: the band alone, printed as a fourteen-bar multirest
+_/4 | _/4 | _/4 | _/4 | _/4 | _/4 | _/4 |
+_/4 | _/4 | _/4 | _/4 | _/4 | _/4 | _/4 |
+
+[Verse 1]
+# bars 15-26
+E-/1/D4 ver/.5/D4 since/1/D4 I/.5/Bb3 was/1/Bb3 | eight/1/Eb4 or/1/D4 nine/2/C4 |
+I've/1/G4 been/.5/G4 stan-/1/G4 ding/.5/F4 on/.5/F4 the/.5/F4 | shore-/1/D4 ~/1/D4 line/1.5/C4 For/.5/Bb3 |
+all/1/D4 my/.5/D4 life/1/D4 I've/.5/Bb3 been/1/Bb3 | wai-/1/Eb4 ~/.5/D4 ting/.5/C4 ~/2/C4 |
+for/1/G4 ~/.5/G4 so-/.5/G4 me-/1/F4 thing/1/F4 | las-/1/D4 ~/1/D4 ting/1.5/C4 You/.5/Bb3 |
+loose/1/D4 your/.5/D4 hun-/1/D4 ger/.5/Bb3 and/.5/Bb3 you/.5/D4 | loose/1/Eb4 your/1/D4 way/1.5/C4 You/.5/F4 |
+get/1/G4 con-/.5/G4 fu-/1/G4 sed/.5/F4 and/.25/F4 then/.25/F4 you/.5/F4 | fade/1/D4 a-/1/D4 way/2/C4 |
+
+[Bridge 1]
+# bars 27-34
+Oh/2/Eb4 this/1.5/D4 town/.5/C4 | ~/3/C4 _/.5 it/.5/C4 |
+kills/1.5/D4 you/.5/D4 when/.5/C4 you/.5/C4 are/1/D4 | young/3/Bb3 Oh/.5/C4 oh/.5/D4 |
+oh/2/Eb4 this/1.5/D4 town/.5/C4 | ~/3/C4 _/.5 it/.5/C4 |
+kills/1.5/D4 you/.5/D4 when/.5/C4 you/.5/C4 are/1/D4 | yo-/.5/Bb3 ung/.5/G3 ~/2.5/G3 _/.5 |
+
+[Pre-Verse]
+# bars 35-42. Bars 35-37 and 39-41 are three-bar multirests; the words of bars 38 and 42 are cut off
+# at the foot of page 1 and come from input/lyrics chords.pdf. The "I'm" at the end of bar 42 is the
+# pickup into Verse 2, which is where the chords page puts it too.
+_/4 | _/4 | _/4 |
+This/.5/Bb3 town/1.5/Bb3 this/.5/Bb3 town/1.5/Bb3 |
+_/4 | _/4 | _/4 |
+This/.5/Bb3 town/1.5/Bb3 this/.5/Bb3 town/1/Bb3 I'm/.5/Bb3 |
+
+[Verse 2]
+# bars 43-50
+not/1/D4 the/.5/D4 boy/1/D4 that/.5/Bb3 I/1/Bb3 | used/1/Eb4 to/1/D4 be/2/C4 |
+This/1/G4 ~/.5/G4 town/1/G4 has/.5/F4 got/.5/F4 the/.5/F4 | youth/1/D4 of/1/D4 me/1.5/C4 _/.5 |
+All/1/D4 the/.5/D4 eyes/1.5/D4 turn/1/Bb3 | ho-/1/Eb4 ~/.5/D4 llow/.5/C4 ~/2/C4 |
+From/1/G4 the/.5/G4 work/.75/G4 ~/.75/F4 of/.5/F4 ~/.5/D4 | so-/1/D4 rrow/1/D4 ~/2/C4 |
+
+[Bridge 2]
+# bars 51-52: a two-bar multirest
+_/4 | _/4 |
+
+[Chorus]
+# bars 53-65
+_/1.5 You/.5/D4 die/.5/D4 ~/1/Bb3 you-/.5/Bb3 | ng/1/Bb3 _/.5 You/.5/Bb3 die/.75/D4 when/.75/Eb4 you're/.5/D4 |
+you-/1.5/D4 ng/.5/D4 ~/2/C4 | ~/.5/C4 _/1 You/.5/Bb3 die/.75/C4 when/.75/D4 you're/.5/C4 |
+you-/.5/C4 ~/.5/Bb3 ng/3/G3 |
+_/4 |
+_/2 We/.5/D4 are/.5/C4 sha-/.5/C4 ~/.5/Bb3 | dows/1.5/Bb3 _/.5 Oh/.5/D4 oh/1/Eb4 we're/.5/D4 |
+sha-/1.5/D4 dows/.5/C4 ~/2/C4 | ~/.5/C4 _/1 Just/.5/Bb3 sha-/.5/C4 dows/.5/C4 in/.5/D4 the/.5/C4 |
+a-/.5/C4 ~/.5/Bb3 ~/.5/Bb3 lley/.5/G3 ~/2/G3 |
+This/.5/Bb3 town/1.5/Bb3 this/.5/Bb3 town/1.5/Bb3 |
+_/4 |
+
+[Bridge 3]
+# bars 66-69: a four-bar multirest
+_/4 | _/4 | _/4 | _/4 |
+
+[Solo]
+# bars 70-77. The sheet gives the solo a single word, "Ahh...", over eight bars of held notes, so
+# every note after the first is a hold of it.
+Ahh/4/G3 | ~/1/Bb3 ~/1/Bb3 ~/1/C4 ~/.5/C4 ~/.5/Bb3 | ~/4/D4 | ~/.5/Eb4 ~/1/D4 ~/1/C4 ~/1.5/Bb3 | ~/4/G3 | ~/1/Bb3 ~/1/Bb3 ~/1/C4 ~/.5/C4 ~/.5/Bb3 | ~/4/D4 | ~/.5/Eb4 ~/1/D4 ~/1/C4 ~/1/Bb3 ~/.5/Bb3 |
+
+[Verse 3]
+# bars 78-85. The words under this system are cut off at the foot of page 2 - only the tops of the
+# letters survive - so they come from input/lyrics chords.pdf and are placed by the figure each bar
+# repeats from Verse 1. These are the bars I am least sure of.
+Stan-/1/D4 ~/.5/D4 ding/1/D4 on/.5/Bb3 the/1/Bb3 | pa-/1/Eb4 ving/1/D4 ~/2/C4 |
+By/1/G4 the/.5/G4 o-/1/G4 ffice/.5/F4 ~/1/F4 | buil-/1/D4 ding/1/D4 ~/1.5/C4 _/.5 |
+They've/1/D4 got/.5/D4 so/1.5/D4 much/1/Bb3 | to/1/Eb4 do/.5/D4 ~/.5/C4 ~/2/C4 |
+Ne-/.5/G4 ver/.5/G4 the/.5/G4 ti-/.75/G4 me/.75/G4 for/.5/F4 ~/.5/D4 | you/1/D4 ~/1/D4 ~/2/C4 |
+
+[Bridge 3]
+# bars 86-87: a two-bar multirest
+_/4 | _/4 |
+
+[Chorus]
+# bars 88-105
+_/1.5 You/.5/D4 die/.5/D4 ~/1/Bb3 you-/.5/Bb3 | ng/1/Bb3 _/.5 You/.5/Bb3 die/.75/D4 when/.75/Eb4 you're/.5/D4 |
+you-/1.5/D4 ng/.5/D4 ~/2/C4 | ~/.5/C4 _/1 You/.5/Bb3 die/.75/C4 when/.75/D4 you're/.5/C4 |
+you-/.5/C4 ~/.5/Bb3 ng/3/G3 |
+_/4 |
+_/2 We/.5/D4 are/.5/C4 sha-/.5/C4 ~/.5/Bb3 | dows/1.5/Bb3 _/.5 Oh/.5/D4 oh/1/Eb4 we're/.5/D4 |
+sha-/1.5/D4 dows/.5/C4 ~/2/C4 | ~/.5/C4 _/1 Just/.5/Bb3 sha-/.5/C4 dows/.5/C4 in/.5/D4 the/.5/C4 |
+a-/.5/C4 ~/.5/Bb3 ~/.5/Bb3 lley/.5/G3 ~/2/G3 |
+This/.5/Bb3 town/1.5/Bb3 this/.5/Bb3 town/1.5/Bb3 |
+_/2 I've/.5/D4 got/.5/C4 no-/.5/C4 ~/.5/Bb3 | thing/1.5/Bb3 _/.5 No-/.5/D4 thing/1/Eb4 to/.5/D4 |
+wait/1.5/D4 for/.5/C4 ~/2/C4 | ~/.5/C4 _/1.5 No-/.75/F4 thing/.75/Eb4 to/.5/D4 | wa-/.5/Eb4 it/1/D4 for/1.5/F4 ~/1/F4 | ~/4/F4 |
+
+[Post-Chorus]
+# bars 106-111. One word, "Ooh...", held over six bars, so everything after it is a hold.
+_/2 Ooh/.5/D4 ~/.5/C4 ~/.5/Bb3 ~/.5/Bb3 | ~/2/Bb3 ~/.5/D4 ~/1/Eb4 ~/.5/D4 | ~/1.5/D4 ~/.5/C4 ~/2/C4 | ~/.5/C4 _/1.5 ~/.75/F4 ~/.75/Eb4 ~/.5/D4 | ~/.5/Eb4 ~/1/D4 ~/.5/Bb3 ~/2/Bb3 | ~/4/Bb3 |
+
+[Outro]
+# bars 112-120. The words of the second line, bars 115-116, are cut off at the foot of page 3 and
+# come from input/lyrics chords.pdf. Bar 117 is where the sheet slows to quarter = 105; the last
+# three bars are the held note and silence.
+_/2 Whe-/.5/D4 re/.5/C4 is/.5/Bb3 life/.5/D4 | ~/2/D4 in/.5/D4 ~/1/Eb4 this/.5/D4 | town/1.5/D4 ~/.5/C4 ~/2/C4 | ~/.5/C4 _/.5 Whe-/.5/F4 re/.5/F4 is/1/F4 life/.5/Eb4 in/.5/D4 |
+this/.5/D4 ~/.5/Eb4 town/1/D4 ~/2/Bb3 | ~/2/Bb3 ~/2/A3 | ~/4/Bb3 | ~/1/Bb3 _/3 |
+_/4 |

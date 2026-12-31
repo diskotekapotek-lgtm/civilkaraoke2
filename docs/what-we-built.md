@@ -361,6 +361,18 @@ which took them from 18.8 MB to 6.1 MB across the twenty songs.
 twice in a browser, once as "Clown" and once as "Clown (bass)". The player now keeps one of such a pair: the one under
 the name its file has, with the bass line. This was tried in a test browser holding both.
 
+**Five more came from sheets later on 2026-12-31:** In The Midnight Hour, Dreams, The Best, I Want You Back and Don't Let
+Me Down. Nobody has heard them yet. The waiting is cut in four of them, and each `output/notes.txt` says which bars. Two had bars
+of another length: Don't Let Me Down has four 5/4 bars, whose extra beat is taken from the pause before the line, and I Want You
+Back has two half bars, which are filled up. The beat is therefore 4/4 all the way, but a recording will not line up with either.
+Somebody To Love was left out: only its chords page came, and no melody.
+
+**The last eight Civil Polis songs came on 2026-12-31** from the other chat, made by listening, with tune, chords and bass
+line: Mitten av allting, Spice Bar, Uffe sa, Duva lämna hasch, Ha det kul, PFAS, Så mycket pengar and Lagt kort ligger. Their beats
+were chosen here without hearing the songs. In My Place, Shoreline and Yours to Keep were taken from `main`, with "young" and
+"shouldn't" joined into one word. Varje dag and Love Will Tear Us Apart were left there: the first has guessed notes and almost
+no chords, the second has no tune.
+
 ## Running it
 
     server/start.cmd              starts the server, opens http://localhost:8060

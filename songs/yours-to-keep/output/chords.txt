@@ -1,0 +1,66 @@
+# Yours to Keep, read by hand on 2026-12-30.
+#
+# Where these came from. songs/yours-to-keep/input/lyrics chords.pdf is an Ultimate Guitar page, and
+# it is printed a fifth above the record: C, G and Am. The page says so itself, at the top --
+# "Original version is in different key: F C F / Dm C F" -- so its C is really F, its G really C and
+# its Am really Dm. The vocals lead sheet prints those same three chords, F, Dm and C, over the staff
+# and over exact bars, so the chord names below are the chords page's own set and their placing is the
+# lead sheet's. The Ultimate Guitar page puts a chord over a word rather than over a bar, and spells
+# the verse as F C F where the lead sheet has Dm C F; where the two disagree the lead sheet wins,
+# because it is the publisher's and it says which bar a chord starts in.
+#
+# The whole song is one four-bar turn: Dm, C, F, F. The bars are numbered as the song file numbers
+# them, with the repeats unrolled -- 103 bars. A # comment has to be a whole line here, so the bar
+# numbers sit above their row rather than beside it.
+
+[Intro]
+# bars 1-2
+| F | - |
+
+[Verse 1]
+# bars 3-10
+| Dm | C | F | - | Dm | C | F | - |
+# bars 11-18
+| Dm | C | F | - | Dm | C | F | - |
+# bars 19-21
+| Dm | C | F |
+
+[Verse 2]
+# bar 22, the pickup "Well, I hear"
+| - |
+# bars 23-30
+| Dm | C | F | - | Dm | C | F | - |
+# bars 31-38
+| Dm | C | F | - | Dm | C | F | - |
+# bars 39-41
+| Dm | C | F |
+
+[Chorus tag]
+# bar 42, the pickup "'Cause I'm yours", then bars 43-45
+| - | Dm | C | F |
+
+[Break]
+# bars 46-53, the one bar's rest and the seven-bar multirest
+| - | Dm | C | F | - | Dm | C | F |
+
+[Verse 3]
+# bar 54, the pickup "We can have"
+| - |
+# bars 55-62
+| Dm | C | F | - | Dm | C | F | - |
+# bars 63-70
+| Dm | C | F | - | Dm | C | F | - |
+# bars 71-73
+| Dm | C | F |
+
+[Coda]
+# bar 74, then the breakdown: the sheet writes N.C. over bars 75-84 and prints no chord until bar 85
+| - |
+# bars 75-84
+| N.C. | N.C. | N.C. | N.C. | N.C. | N.C. | N.C. | N.C. | N.C. | N.C. |
+# bars 85-92
+| Dm | C | F | - | Dm | C | F | - |
+# bars 93-100
+| Dm | C | F | - | Dm | C | F | - |
+# bars 101-103
+| Dm | C | F |
